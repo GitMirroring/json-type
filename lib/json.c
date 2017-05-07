@@ -94,7 +94,7 @@ static bool json_encode_utf8(uchar_t* buf, size_t* len)
     return true;
 }
 
-static bool json_validate_utf8(const uchar_t* buf, size_t len, size_t* err)
+bool json_validate_utf8(const uchar_t* buf, size_t len, size_t* err)
 {
     const uchar_t *ptr, *end;
 

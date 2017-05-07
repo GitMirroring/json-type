@@ -67,6 +67,7 @@ static void obj_json_base_init_base(
     json_debug_set_level(json_debug_type_class, opts->debug_type);
     json_debug_set_level(json_debug_type_lib_class, opts->debug_type_lib);
     json_debug_set_level(json_debug_type_ruler_class, opts->debug_type_ruler);
+    json_debug_set_level(json_debug_escape_class, opts->debug_escape);
 #endif
 #endif
 
@@ -85,17 +86,57 @@ static void obj_json_base_init_base(
     this->buf = NULL;
 }
 
-static void obj_json_base_init_json(
-    struct obj_json_base_t* this, const struct options_t* opts)
+enum obj_json_base_config_type_t
 {
-    json_intf_config_set_param(
-        this->json, json_allow_literal_value_config, opts->liter_value);
-    json_intf_config_set_param(
-        this->json, json_disallow_non_ascii_config, opts->ascii_only);
-    json_intf_config_set_param(
-        this->json, json_allow_multi_objects_config, opts->multi_obj);
-    json_intf_config_set_param(
-        this->json, json_validate_utf8_config, opts->valid_utf8);
+    obj_json_base_config_obj_type,
+    obj_json_base_config_esc_type,
+};
+
+static void obj_json_base_init_json(
+    struct obj_json_base_t* this, const struct options_t* opts,
+    enum obj_json_base_config_type_t type)
+{
+#define CONF_BIT(t) (SZ(1) << t)
+
+#define CONF_DEF(n, t) [json_ ## n ## _config] = t
+
+#define CONF_SET(n, v)                          \
+    do {                                        \
+        size_t p =                              \
+            INT_AS_SIZE(json_ ## n ## _config); \
+        const size_t* t =                       \
+            ARRAY_NULL_ELEM_REF(types, p);      \
+        ASSERT(t != NULL);                      \
+        if (*t & CONF_BIT(type))                \
+            json_intf_config_set_param(         \
+                this->json,                     \
+                json_ ## n ## _config,          \
+                opts->v);                       \
+    } while (0)
+
+    enum {
+        obj = CONF_BIT(obj_json_base_config_obj_type),
+        esc = CONF_BIT(obj_json_base_config_esc_type),
+    };
+    static const size_t types[] = {
+        CONF_DEF(allow_literal_value, obj),
+        CONF_DEF(disallow_non_ascii, obj),
+        CONF_DEF(allow_multi_objects, obj),
+        CONF_DEF(validate_utf8, obj|esc),
+        CONF_DEF(trim_spaces, esc),
+        CONF_DEF(quote_text, esc),
+    };
+
+    CONF_SET(allow_literal_value, liter_value);
+    CONF_SET(disallow_non_ascii, ascii_only);
+    CONF_SET(allow_multi_objects, multi_obj);
+    CONF_SET(validate_utf8, valid_utf8);
+    CONF_SET(trim_spaces, trim_spaces);
+    CONF_SET(quote_text, quote_text);
+
+#undef CONF_SET
+#undef CONF_DEF
+#undef CONF_BIT
 }
 
 #define OBJ_JSON_OBJ_SIZES(n)                          \
@@ -124,11 +165,22 @@ static void obj_json_base_init_json(
         .var_stack_max = opts->sizes_ ## n ## _var_stack_max,  \
         .var_stack_init = opts->sizes_ ## n ## _var_stack_init \
     }
+#define OBJ_JSON_ESC_SIZES(n)                       \
+    {                                               \
+        .buf_max = opts->sizes_ ## n ## _buf_max,   \
+        .buf_init = opts->sizes_ ## n ## _buf_init, \
+    }
 
-#define OBJ_JSON_BASE_INIT_OBJ(n, ...)                    \
+#define OBJ_JSON_BASE_INIT_OBJ_(t, n, ...)                \
     do {                                                  \
         this->json = json_intf_create_ ## n(__VA_ARGS__); \
+        obj_json_base_init_json(this, opts,               \
+            obj_json_base_config_ ## t ## _type);         \
     } while (0)
+#define OBJ_JSON_BASE_INIT_OBJ(n, ...) \
+    OBJ_JSON_BASE_INIT_OBJ_(obj, n, ## __VA_ARGS__)
+#define OBJ_JSON_BASE_INIT_ESC(...) \
+    OBJ_JSON_BASE_INIT_OBJ_(esc, esc, ## __VA_ARGS__)
 
 void obj_json_base_init_obj(
     struct obj_json_base_t* this, const struct options_t* opts,
@@ -139,8 +191,6 @@ void obj_json_base_init_obj(
     obj_json_base_init_base(this, opts);
 
     OBJ_JSON_BASE_INIT_OBJ(obj, handler, obj, &s);
-
-    obj_json_base_init_json(this, opts);
 }
 
 void obj_json_base_init_ast(
@@ -151,8 +201,6 @@ void obj_json_base_init_ast(
     obj_json_base_init_base(this, opts);
 
     OBJ_JSON_BASE_INIT_OBJ(ast, &s);
-
-    obj_json_base_init_json(this, opts);
 }
 
 void obj_json_base_init_type(
@@ -183,8 +231,6 @@ void obj_json_base_init_type(
             "invalid type-check: %d",
             opts->type_check);
     }
-
-    obj_json_base_init_json(this, opts);
 }
 
 void obj_json_base_init_text_type_lib(
@@ -195,8 +241,6 @@ void obj_json_base_init_text_type_lib(
     obj_json_base_init_base(this, opts);
 
     OBJ_JSON_BASE_INIT_OBJ(text_type_lib, &s);
-
-    obj_json_base_init_json(this, opts);
 
     this->fixed_size_buf = false;
 }
@@ -209,8 +253,16 @@ void obj_json_base_init_sobj_type_lib(
     obj_json_base_init_base(this, opts);
 
     OBJ_JSON_BASE_INIT_OBJ(sobj_type_lib, opts->input, &s);
+}
 
-    obj_json_base_init_json(this, opts);
+void obj_json_base_init_esc(
+    struct obj_json_base_t* this, const struct options_t* opts)
+{
+    struct json_esc_sizes_t s = OBJ_JSON_ESC_SIZES(esc);
+
+    obj_json_base_init_base(this, opts);
+
+    OBJ_JSON_BASE_INIT_ESC(&s);
 }
 
 void obj_json_base_done(struct obj_json_base_t* this)
@@ -921,6 +973,12 @@ struct json_type_lib_t* obj_json_base_get_type_lib(
     struct obj_json_base_t* this)
 {
     return json_intf_get_as_type_lib(this->json);
+}
+
+struct json_esc_t* obj_json_base_get_esc(
+    struct obj_json_base_t* this)
+{
+    return json_intf_get_as_esc(this->json);
 }
 
 

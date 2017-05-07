@@ -28,7 +28,8 @@ enum json_intf_type_t
     json_obj_intf_type,
     json_ast_intf_type,
     json_type_intf_type,
-    json_type_lib_intf_type
+    json_type_lib_intf_type,
+    json_esc_intf_type
 };
 
 struct json_intf_t
@@ -40,6 +41,7 @@ struct json_intf_t
         struct json_ast_t*      ast;
         struct json_type_t*     type;
         struct json_type_lib_t* type_lib;
+        struct json_esc_t*      esc;
     } ptr;
 
     void (*config_set_param)(struct json_intf_t*,
@@ -98,6 +100,13 @@ static void json_intf_config_set_param_type_lib(
     // stev: nop!
 }
 
+static void json_intf_config_set_param_esc(
+    struct json_intf_t* intf, enum json_config_param_t param,
+    bool val)
+{
+    json_esc_config_set_param(JSON_INTF_OBJ(esc), param, val);
+}
+
 static enum json_parse_status_t json_intf_parse_obj(
     struct json_intf_t* intf, const uchar_t* buf, size_t len)
 {
@@ -120,6 +129,12 @@ static enum json_parse_status_t json_intf_parse_type_lib(
     struct json_intf_t* intf, const uchar_t* buf, size_t len)
 {
     return json_type_lib_parse(JSON_INTF_OBJ(type_lib), buf, len);
+}
+
+static enum json_parse_status_t json_intf_parse_esc(
+    struct json_intf_t* intf, const uchar_t* buf, size_t len)
+{
+    return json_esc_parse(JSON_INTF_OBJ(esc), buf, len);
 }
 
 static enum json_parse_status_t json_intf_parse_done_obj(
@@ -146,6 +161,12 @@ static enum json_parse_status_t json_intf_parse_done_type_lib(
     return json_type_lib_parse_done(JSON_INTF_OBJ(type_lib));
 }
 
+static enum json_parse_status_t json_intf_parse_done_esc(
+    struct json_intf_t* intf)
+{
+    return json_esc_parse_done(JSON_INTF_OBJ(esc));
+}
+
 static bool json_intf_get_is_error_obj(
     struct json_intf_t* intf)
 {
@@ -168,6 +189,12 @@ static bool json_intf_get_is_error_type_lib(
     struct json_intf_t* intf)
 {
     return json_type_lib_get_is_error(JSON_INTF_OBJ(type_lib));
+}
+
+static bool json_intf_get_is_error_esc(
+    struct json_intf_t* intf)
+{
+    return json_esc_get_is_error(JSON_INTF_OBJ(esc));
 }
 
 static struct json_error_pos_t json_intf_get_error_pos_obj(
@@ -194,6 +221,12 @@ static struct json_error_pos_t json_intf_get_error_pos_type_lib(
     return json_type_lib_get_error_pos(JSON_INTF_OBJ(type_lib));
 }
 
+static struct json_error_pos_t json_intf_get_error_pos_esc(
+    struct json_intf_t* intf)
+{
+    return json_esc_get_error_pos(JSON_INTF_OBJ(esc));
+}
+
 static const struct json_file_info_t* json_intf_get_error_file_obj(
     struct json_intf_t* intf)
 {
@@ -218,6 +251,12 @@ static const struct json_file_info_t* json_intf_get_error_file_type_lib(
     return json_type_lib_get_error_file(JSON_INTF_OBJ(type_lib));
 }
 
+static const struct json_file_info_t* json_intf_get_error_file_esc(
+    struct json_intf_t* intf)
+{
+    return json_esc_get_error_file(JSON_INTF_OBJ(esc));
+}
+
 static void json_intf_print_error_desc_obj(
     struct json_intf_t* intf, FILE* file)
 {
@@ -240,6 +279,12 @@ static void json_intf_print_error_desc_type_lib(
     struct json_intf_t* intf, FILE* file)
 {
     json_type_lib_print_error_desc(JSON_INTF_OBJ(type_lib), file);
+}
+
+static void json_intf_print_error_desc_esc(
+    struct json_intf_t* intf, FILE* file)
+{
+    json_esc_print_error_desc(JSON_INTF_OBJ(esc), file);
 }
 
 #ifdef JSON_DEBUG
@@ -268,6 +313,12 @@ static void json_intf_print_error_debug_type_lib(
     json_type_lib_print_error_debug(JSON_INTF_OBJ(type_lib), file);
 }
 
+static void json_intf_print_error_debug_esc(
+    struct json_intf_t* intf, FILE* file)
+{
+    json_esc_print_error_debug(JSON_INTF_OBJ(esc), file);
+}
+
 #endif
 
 static void json_intf_destroy_obj(struct json_intf_t* intf)
@@ -288,6 +339,11 @@ static void json_intf_destroy_type(struct json_intf_t* intf)
 static void json_intf_destroy_type_lib(struct json_intf_t* intf)
 {
     json_type_lib_destroy(JSON_INTF_OBJ(type_lib));
+}
+
+static void json_intf_destroy_esc(struct json_intf_t* intf)
+{
+    json_esc_destroy(JSON_INTF_OBJ(esc));
 }
 
 #ifdef JSON_DEBUG
@@ -405,6 +461,17 @@ struct json_intf_t* json_intf_create_sobj_type_lib(
     return intf;
 }
 
+struct json_intf_t* json_intf_create_esc(
+    const struct json_esc_sizes_t* sizes)
+{
+    struct json_intf_t* intf;
+
+    intf = json_intf_create();
+    JSON_INTF_INIT_OBJ(esc, sizes);
+
+    return intf;
+}
+
 void json_intf_destroy(struct json_intf_t* intf)
 {
     intf->destroy(intf);
@@ -465,5 +532,10 @@ struct json_type_t* json_intf_get_as_type(struct json_intf_t* intf)
 struct json_type_lib_t* json_intf_get_as_type_lib(struct json_intf_t* intf)
 {
     return JSON_INTF_OBJ_AS(type_lib);
+}
+
+struct json_esc_t* json_intf_get_as_esc(struct json_intf_t* intf)
+{
+    return JSON_INTF_OBJ_AS(esc);
 }
 

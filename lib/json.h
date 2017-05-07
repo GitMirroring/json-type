@@ -62,6 +62,7 @@ enum json_debug_class_t
     json_debug_type_class,
     json_debug_type_lib_class,
     json_debug_type_ruler_class,
+    json_debug_escape_class,
 };
 
 JSON_API size_t json_debug_get_level(
@@ -129,6 +130,8 @@ enum json_config_param_t {
     json_allow_multi_objects_config,
     json_disallow_non_ascii_config,
     json_validate_utf8_config,
+    json_trim_spaces_config,
+    json_quote_text_config,
 };
 
 JSON_API bool json_config_get_param(
@@ -382,6 +385,39 @@ JSON_API bool json_type_lib_print(struct json_type_lib_t*);
 JSON_API bool json_type_lib_print_attr(struct json_type_lib_t*);
 JSON_API bool json_type_lib_check_attr(struct json_type_lib_t*);
 JSON_API bool json_type_lib_gen_def(struct json_type_lib_t*);
+
+struct json_esc_sizes_t
+{
+    size_t buf_max;
+    size_t buf_init;
+};
+
+JSON_API struct json_esc_t* json_esc_create(
+    const struct json_esc_sizes_t* sizes);
+JSON_API void json_esc_destroy(struct json_esc_t* esc);
+
+JSON_API bool json_esc_config_get_param(
+    struct json_esc_t* esc, enum json_config_param_t param);
+JSON_API void json_esc_config_set_param(
+    struct json_esc_t* esc, enum json_config_param_t param, bool val);
+
+JSON_API enum json_parse_status_t json_esc_parse(
+    struct json_esc_t* esc, const uchar_t* buf, size_t len);
+JSON_API enum json_parse_status_t json_esc_parse_done(
+    struct json_esc_t* esc);
+
+JSON_API bool json_esc_get_is_error(
+    struct json_esc_t*);
+JSON_API struct json_error_pos_t json_esc_get_error_pos(
+    struct json_esc_t*);
+JSON_API const struct json_file_info_t* json_esc_get_error_file(
+    struct json_esc_t*);
+JSON_API void json_esc_print_error_desc(
+    struct json_esc_t*, FILE*);
+#ifdef JSON_DEBUG
+JSON_API void json_esc_print_error_debug(
+    struct json_esc_t*, FILE*);
+#endif
 
 enum json_file_error_type_t
 {

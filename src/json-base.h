@@ -74,6 +74,10 @@ void obj_json_base_init_sobj_type_lib(
     struct obj_json_base_t* this,
     const struct options_t* opts);
 
+void obj_json_base_init_esc(
+    struct obj_json_base_t* this,
+    const struct options_t* opts);
+
 void obj_json_base_done(struct obj_json_base_t* this);
 
 int obj_json_base_run(struct obj_json_base_t* this);
@@ -90,6 +94,9 @@ struct json_type_t* obj_json_base_get_type(
     struct obj_json_base_t* this);
 
 struct json_type_lib_t* obj_json_base_get_type_lib(
+    struct obj_json_base_t* this);
+
+struct json_esc_t* obj_json_base_get_esc(
     struct obj_json_base_t* this);
 
 #define JSON_BASE(obj) (&(obj)->json_base)

@@ -242,4 +242,16 @@ CASE(BUF,                                                                      \
                    "      ", , "type-lib text file maximum size", ,            \
 1, MB(1), KB(512)                                                              \
 )
+CASE(BUF,                                                                      \
+ esc_buf_max,                                                                  \
+"esc-buf-max",                                                                 \
+             "            ", , "JSON-escape spaces buffer maximum size", ,     \
+1, KB(8), KB(1)                                                                \
+)
+CASE(BUF,                                                                      \
+ esc_buf_init,                                                                 \
+"esc-buf-init",                                                                \
+              "           ", , "JSON-escape spaces buffer initial size", ,     \
+1, KB(8), SZ(128)                                                              \
+)
 

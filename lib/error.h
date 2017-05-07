@@ -307,6 +307,19 @@ struct json_type_error_info_t
     };
 };
 
+enum json_esc_error_type_t
+{
+    json_esc_error_none,
+    json_esc_error_invalid_utf8,
+    json_esc_error_non_bmp_utf8
+};
+
+struct json_esc_error_info_t
+{
+    enum json_esc_error_type_t type;
+    struct json_error_pos_t    pos;
+};
+
 const char* json_error_info_get_name(
     const struct json_error_info_t*);
 
@@ -382,6 +395,17 @@ void json_type_error_info_print_error_debug(
         STATIC(JSON_TYPEOF_IS_SIZES(p, type));  \
         JSON_OBJ_SIZES_VALIDATE_(p->obj.);      \
         JSON_TYPE_LIB_SIZES_VALIDATE_(p->lib.); \
+    } while (0)
+
+#define JSON_ESC_SIZES_VALIDATE_(o)     \
+    do {                                \
+        JSON_SIZE_VALIDATE(o buf_max);  \
+        JSON_SIZE_VALIDATE(o buf_init); \
+    } while (0)
+#define JSON_ESC_SIZES_VALIDATE(p)            \
+    do {                                      \
+        STATIC(JSON_TYPEOF_IS_SIZES(p, esc)); \
+        JSON_ESC_SIZES_VALIDATE_(p->);        \
     } while (0)
 
 #endif/*__ERROR_H*/

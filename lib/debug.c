@@ -36,6 +36,7 @@ static size_t json_debug_levels[] = {
     CASE(type),
     CASE(type_lib),
     CASE(type_ruler),
+    CASE(escape),
 };
 
 size_t json_debug_get_level(

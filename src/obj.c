@@ -23,6 +23,7 @@
 extern const struct obj_type_t obj_json_parser;
 extern const struct obj_type_t obj_json_printer;
 extern const struct obj_type_t obj_json_typelib;
+extern const struct obj_type_t obj_json_escape;
 extern const struct obj_type_t obj_json2;
 //!!!2JSON extern const struct obj_type_t obj_2json;
 
@@ -34,6 +35,8 @@ const struct obj_type_t* get_obj_type(enum obj_name_t name)
         return &obj_json_printer;
     if (name == OBJ_JSON_TYPELIB)
         return &obj_json_typelib;
+    if (name == OBJ_JSON_ESCAPE)
+        return &obj_json_escape;
     if (name == OBJ_JSON2)
         return &obj_json2;
 //!!!2JSON	if (name == OBJ_2JSON)

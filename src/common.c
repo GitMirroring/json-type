@@ -462,6 +462,8 @@ static void usage(void)
         "                                   d|gen-def     generate the type def code for\n"
         "                                                 the constructed type\n"
         "                                 the default is validate\n"
+        "  -S|--escape-json             run 'json-escape': produce the JSON-escaped text\n"
+        "                                 of the input UTF8 text given\n"
         "  -J|--json2                   run 'json2' (default)\n"
 //!!!2JSON		"  -2|--2json                 run '2json'\n"
         "the options are:\n"
@@ -495,6 +497,12 @@ static void usage(void)
         "                                 `-A|--ast-print' or `F|--from-ast-print'\n"
         "                                 (default: plain form); the chars BS, FF, LF,\n"
         "                                 CR and HT are always printed in quoted form\n"
+        "  -Q|--[no-]quote-text         print out double quote chars surrounding the\n"
+        "                                 text produced by action `-S|--escape-json'\n"
+        "                                 or otherwise do not (default not)\n"
+        "  -r|--[no-]trim-spaces        trim out heading and trailing space chars in the\n"
+        "                                 input text when action is `-S|--escape-json'\n"
+        "                                 or otherwise do not (default not)\n"
         "     --[no-]newline-sep        separate the top values on terse JSON print outs\n"
         "                                 by newline or otherwise do not (default not)\n"
         "     --[no-]error              print out error reports on stderr or otherwise\n"
@@ -508,7 +516,7 @@ static void usage(void)
 #ifdef DEBUG
         "     --debug-CLASS [LEVEL]     do print some debugging output for the named\n"
         "                                 class, which can be any of: base, printer,\n"
-        "                                 obj, ast, type, type-lib or type-ruler;\n"
+        "                                 obj, ast, type, type-lib, type-ruler or escape;\n"
         "                                 the level can be [0-9], 1 being the default\n"
         "     --no-debug                do not print debugging output at all (default)\n"
 #endif
@@ -711,6 +719,7 @@ static void dump_options(const struct options_t* opts)
         [OBJ_JSON_PARSER]  = "json-parser",
         [OBJ_JSON_PRINTER] = "json-printer",
         [OBJ_JSON_TYPELIB] = "json-typelib",
+        [OBJ_JSON_ESCAPE]  = "json-escape",
         [OBJ_JSON2]        = "json2"
 //!!!2JSON		[OBJ_2JSON]        = "2json"
     };
@@ -776,6 +785,8 @@ static void dump_options(const struct options_t* opts)
         "ascii-only:                    %s\n"
         "multi-obj:                     %s\n"
         "print-dots:                    %s\n"
+        "quote-text:                    %s\n"
+        "trim-spaces:                   %s\n"
         "newline-sep:                   %s\n"
         "no-error:                      %s\n"
         "verbose:                       %s\n"
@@ -791,6 +802,7 @@ static void dump_options(const struct options_t* opts)
         "debug-type:                    %d\n"
         "debug-type-lib:                %d\n"
         "debug-type-ruler:              %d\n"
+        "debug-escape:                  %d\n"
 #endif
         "argc:                          %zu\n",
         opts->input ? opts->input : stdin_name,
@@ -816,6 +828,8 @@ static void dump_options(const struct options_t* opts)
         NOYES(ascii_only),
         NOYES(multi_obj),
         NOYES(print_dots),
+        NOYES(quote_text),
+        NOYES(trim_spaces),
         NOYES(newline_sep),
         NOYES(no_error),
         NOYES(verbose),
@@ -831,6 +845,7 @@ static void dump_options(const struct options_t* opts)
         opts->debug_type,
         opts->debug_type_lib,
         opts->debug_type_ruler,
+        opts->debug_escape,
 #endif
 #undef  NOYES
 #undef  NNUL
@@ -1176,6 +1191,8 @@ const struct options_t* options(int argc, char* argv[])
         .ascii_only       = false,
         .multi_obj        = false,
         .print_dots       = false,
+        .quote_text       = false,
+        .trim_spaces      = false,
         .newline_sep      = false,
         .no_error         = false,
         .verbose          = false,
@@ -1191,6 +1208,7 @@ const struct options_t* options(int argc, char* argv[])
         .debug_type       = 0,
         .debug_type_lib   = 0,
         .debug_type_ruler = 0,
+        .debug_escape     = 0,
 #endif
         .argc             = 0,
         .argv             = NULL
@@ -1205,6 +1223,7 @@ const struct options_t* options(int argc, char* argv[])
         terse_printer_act    = 'R',
         type_printer_act     = 'Y',
         ast_printer_act      = 'A',
+        escape_json_act      = 'S',
         json2_act            = 'J',
         //!!!2JON two_json_act = '2',
         typelib_func_act     = 'T',
@@ -1220,6 +1239,8 @@ const struct options_t* options(int argc, char* argv[])
         ascii_only_opt       = 'a',
         multi_obj_opt        = 'm',
         print_dots_opt       = 'o',
+        quote_text_opt       = 'Q',
+        trim_spaces_opt      = 'r',
         version_opt          = 'v',
         verbose_opt          = 'V',
         help_opt             = '?',
@@ -1245,6 +1266,8 @@ const struct options_t* options(int argc, char* argv[])
         no_ascii_only_opt,
         no_multi_obj_opt,
         no_print_dots_opt,
+        no_quote_text_opt,
+        no_trim_spaces_opt,
         no_newline_sep_opt,
         no_no_error_opt,
         no_verbose_opt,
@@ -1259,6 +1282,7 @@ const struct options_t* options(int argc, char* argv[])
         debug_type_opt,
         debug_type_lib_opt,
         debug_type_ruler_opt,
+        debug_escape_opt,
 #endif
         help_sizes_opt,
     };
@@ -1272,6 +1296,7 @@ const struct options_t* options(int argc, char* argv[])
         { "type-print",             0,       0, type_printer_act },
         { "ast-print",              0,       0, ast_printer_act },
         { "typelib-func",           2,       0, typelib_func_act },
+        { "escape-json",            0,       0, escape_json_act },
         { "json2",                  0,       0, json2_act },
 //!!!2JSON		{ "2json",                  0,       0, two_json_act },
 
@@ -1298,6 +1323,10 @@ const struct options_t* options(int argc, char* argv[])
         { "no-print-dots",          0,       0, no_print_dots_opt },
         { "dots",                   0,       0, print_dots_opt },
         { "no-dots",                0,       0, no_print_dots_opt },
+        { "quote-text",             0,       0, quote_text_opt },
+        { "no-quote-text",          0,       0, no_quote_text_opt },
+        { "trim-spaces",            0,       0, trim_spaces_opt },
+        { "no-trim-spaces",         0,       0, no_trim_spaces_opt },
         { "newline-sep",            0,       0, newline_sep_opt },
         { "no-newline-sep",         0,       0, no_newline_sep_opt },
         { "dump-options",           0,       0, dump_opts_opt },
@@ -1319,6 +1348,7 @@ const struct options_t* options(int argc, char* argv[])
         { "debug-type",             2,       0, debug_type_opt },
         { "debug-type-lib",         2,       0, debug_type_lib_opt },
         { "debug-type-ruler",       2,       0, debug_type_ruler_opt },
+        { "debug-escape",           2,       0, debug_escape_opt },
         { "no-debug",               0,       0, no_debug_opt },
 #endif
         { "help-sizes",             0,       0, help_sizes_opt },
@@ -1327,12 +1357,12 @@ const struct options_t* options(int argc, char* argv[])
     };
     static const char short_opts[] =
         ":"
-        "AEFJOPRT::Y"
+        "AEFJOPRST::Y"
 #undef  CASE
 #define CASE(type, id, name, pad, letter, desc, help, min, max, def) \
         ARG_LETTER(letter)
 #include "opt-sizes.def"
-        "ad:i:lmN::oqt:uvV";
+        "ad:i:lmN::orqQt:uvV";
 
     struct bits_opts_t {
         bits_t dump: 1;
@@ -1430,6 +1460,18 @@ const struct options_t* options(int argc, char* argv[])
         case no_print_dots_opt:
             opts.print_dots = false;
             break;
+        case quote_text_opt:
+            opts.quote_text = true;
+            break;
+        case no_quote_text_opt:
+            opts.quote_text = false;
+            break;
+        case trim_spaces_opt:
+            opts.trim_spaces = true;
+            break;
+        case no_trim_spaces_opt:
+            opts.trim_spaces = false;
+            break;
         case newline_sep_opt:
             opts.newline_sep = true;
             break;
@@ -1465,6 +1507,7 @@ const struct options_t* options(int argc, char* argv[])
         CASE_DEBUG(type)
         CASE_DEBUG2(type_lib, "type-lib")
         CASE_DEBUG2(type_ruler, "type-ruler")
+        CASE_DEBUG(escape)
 
         case no_debug_opt:
             opts.debug_base = 0;
@@ -1474,6 +1517,7 @@ const struct options_t* options(int argc, char* argv[])
             opts.debug_type = 0;
             opts.debug_type_lib = 0;
             opts.debug_type_ruler = 0;
+            opts.debug_escape = 0;
             break;
 #endif
         case input_file_opt:
@@ -1511,6 +1555,9 @@ const struct options_t* options(int argc, char* argv[])
         //!!!2JSONcase two_json_act:
         //!!!2JSON	opts.object = OBJ_2JSON;
         //!!!2JSON	break;
+        case escape_json_act:
+            opts.object = OBJ_JSON_ESCAPE;
+            break;
 
 #undef  CASE
 #define CASE(n)                                       \

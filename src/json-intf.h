@@ -39,6 +39,8 @@ struct json_intf_t* json_intf_create_text_type_lib(
     const struct json_type_lib_sizes_t* sizes);
 struct json_intf_t* json_intf_create_sobj_type_lib(
     const char* lib_name, const struct json_type_lib_sizes_t* sizes);
+struct json_intf_t* json_intf_create_esc(
+    const struct json_esc_sizes_t* sizes);
 
 void json_intf_destroy(struct json_intf_t*);
 
@@ -68,6 +70,9 @@ struct json_type_t* json_intf_get_as_type(
     struct json_intf_t*);
 
 struct json_type_lib_t* json_intf_get_as_type_lib(
+    struct json_intf_t*);
+
+struct json_esc_t* json_intf_get_as_esc(
     struct json_intf_t*);
 
 #endif/*__JSON_INTF_H*/

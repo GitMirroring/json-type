@@ -189,6 +189,8 @@ struct options_t
     bits_t            ascii_only: 1;
     bits_t            multi_obj: 1;
     bits_t            print_dots: 1;
+    bits_t            quote_text: 1;
+    bits_t            trim_spaces: 1;
     bits_t            newline_sep: 1;
     bits_t            no_error: 1;
     bits_t            verbose: 1;
@@ -206,6 +208,7 @@ struct options_t
     bits_t            debug_type:       debug_bits;
     bits_t            debug_type_lib:   debug_bits;
     bits_t            debug_type_ruler: debug_bits;
+    bits_t            debug_escape:     debug_bits;
 #endif
 
     size_t            argc;
