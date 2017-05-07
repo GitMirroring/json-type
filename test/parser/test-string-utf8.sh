@@ -215,9 +215,9 @@ json: error: <stdin>:1:3: "\xed\x7f"
 json: error: <stdin>:1:3:      ^
 command failed: echo -e '\''"\xed\x7f"'\''|json
 $ echo -e '\''"\xed\xa0"'\''|json
-json: error: <stdin>:1:4: lex error: invalid utf-8 encoding
-json: error: <stdin>:1:4: "\xed\xa0"
-json: error: <stdin>:1:4:          ^
+json: error: <stdin>:1:3: lex error: invalid utf-8 encoding
+json: error: <stdin>:1:3: "\xed\xa0"
+json: error: <stdin>:1:3:      ^
 command failed: echo -e '\''"\xed\xa0"'\''|json
 $ echo -e '\''"\xed\x80"'\''|json
 json: error: <stdin>:1:4: lex error: invalid utf-8 encoding

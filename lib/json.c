@@ -121,7 +121,8 @@ static bool json_validate_utf8(const uchar_t* buf, size_t len, size_t* err)
         else
         if (ch < 0xf0) {
             if (((*INC(ptr) ^ 0x80) >= 0x40) ||
-                (ch < 0xe1 && *ptr < 0xa0) ||
+                (ch == 0xe0 && *ptr < 0xa0) ||
+                (ch == 0xed && *ptr > 0x9f) ||
                 ((*INC(ptr) ^ 0x80) >= 0x40))
                 return ERR();
         }
