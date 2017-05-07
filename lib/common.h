@@ -29,8 +29,6 @@
 #define PRINTF(F) __attribute__((format(printf, F, F + 1)))
 #define NORETURN  __attribute__((noreturn))
 
-#define WEAK      __attribute__((weak))
-
 #define STRINGIFY_(s) #s
 #define STRINGIFY(s)  STRINGIFY_(s)
 
