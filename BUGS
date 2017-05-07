@@ -24,6 +24,18 @@
 --------------------------------------------------------------------------------
 
 $ date
+Sat May  6 16:19:48 EEST 2017
+
+# stev: yet another bug in lib/json.c:json_validate_utf8:
+
+# stev: BUG: the following UTF-8 sequence is invalid, yet accepted by 'json':
+$ echo -ne '"\xed\xa0\x80"'|json -luOV && echo OK
+OK
+$
+
+--------------------------------------------------------------------------------
+
+$ date
 Fri Apr 28 01:23:23 EEST 2017
 
 # stev: the following bug was introduced in 'src/json2.c' by commit dae87fb9
