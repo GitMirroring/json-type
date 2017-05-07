@@ -149,7 +149,8 @@ static void print_string(
 
         if ((n = !mem_find(str, len, '\n', &s)))
             s = len;
-        ASSERT(s <= len);
+        else
+            ASSERT(s < len);
 
         print_path(this);
         print_fmt("=%.*s\n", SIZE_AS_INT(s), str);
