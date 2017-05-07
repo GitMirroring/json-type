@@ -64,9 +64,9 @@ static bool json_encode_utf8(uchar_t* buf, size_t* len)
     // The Unicode Standard Version 8.0 - Core Specification, Chapter 3, p. 125
     // http://www.unicode.org/versions/Unicode8.0.0/ch03.pdf
 
-    if ((c >= 0xd800u && c <= 0xdfffu)
-        || c == 0xfffeu || c == 0xffffu
-        || c >= 0x200000u)
+    // stev: TODO: decode surrogate code point pairs to non-BMP
+    // 4-byte UTF-8 (the test below rejects such code points)
+    if (c >= 0xd800u && c <= 0xdfffu)
         return false;
 
     p = buf;
@@ -78,17 +78,17 @@ static bool json_encode_utf8(uchar_t* buf, size_t* len)
         *p ++ = (uchar_t) ((c & 0x3f) | 0x80u);
     }
     else
-    if (c < 0x10000u) {
+    /* if (c < 0x10000u) */ {
         *p ++ = (uchar_t) ((c >> 12) | 0xe0u);
         *p ++ = (uchar_t) (((c >> 6) & 0x3fu) | 0x80u);
         *p ++ = (uchar_t) ((c & 0x3fu) | 0x80u);
     }
-    else {
-        *p ++ = (uchar_t) ((c >> 18) | 0xf0u);
-        *p ++ = (uchar_t) (((c >> 12) & 0x3fu) | 0x80u);
-        *p ++ = (uchar_t) (((c >> 6) & 0x3fu) | 0x80u);
-        *p ++ = (uchar_t) ((c & 0x3fu) | 0x80u);
-    }
+    // else {
+    // 	*p ++ = (uchar_t) ((c >> 18) | 0xf0u);
+    // 	*p ++ = (uchar_t) (((c >> 12) & 0x3fu) | 0x80u);
+    // 	*p ++ = (uchar_t) (((c >> 6) & 0x3fu) | 0x80u);
+    // 	*p ++ = (uchar_t) ((c & 0x3fu) | 0x80u);
+    // }
     *len = PTR_DIFF(p, buf);
 
     return true;
@@ -692,7 +692,7 @@ static bool json_mem_buf_encode_utf8(struct json_mem_buf_t* buf,
     ASSERT(buf->ptr + buf->size > ptr);
     ASSERT(buf->ptr + buf->len == ptr + 4);
 
-    if (json_encode_utf8((uchar_t*) ptr, &w)) {
+    if (json_encode_utf8(CONST_CAST(ptr, uchar_t), &w)) {
         ASSERT(w <= 4U && w > 0);
         buf->len -= 4U - w;
         return true;
@@ -985,7 +985,7 @@ static bool json_parse_number_end_token(struct json_obj_t* obj)
 }
 
 #define JSON_OBJECT_CONF(p) \
-    ((obj->current_conf & (1U << json_ ## p ## _config)) != 0)
+    ((obj->current_conf & (SZ(1) << json_ ## p ## _config)) != 0)
 
 #define JSON_STR_STATE(n) (json_token_string_ ## n ## _state)
 
@@ -1790,7 +1790,7 @@ bool json_config_get_param(
     case json_allow_multi_objects_config:
     case json_disallow_non_ascii_config:
     case json_validate_utf8_config:
-        return obj->config & (1U << param);
+        return obj->config & (SZ(1) << param);
     default:
         INVALID_ARG("%d", param);
     }
@@ -1806,9 +1806,9 @@ void json_config_set_param(
     case json_disallow_non_ascii_config:
     case json_validate_utf8_config:
         if (val)
-            obj->config |= (1U << param);
+            obj->config |= (SZ(1) << param);
         else
-            obj->config &= ~(1U << param);
+            obj->config &= ~(SZ(1) << param);
         break;
     default:
         INVALID_ARG("%d", param);
