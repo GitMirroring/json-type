@@ -50,8 +50,8 @@
 typedef unsigned char uchar_t;
 #endif
 
-JSON_API size_t json_version();
-JSON_API const char* json_build_datetime();
+JSON_API size_t json_version(void);
+JSON_API const char* json_build_datetime(void);
 
 #ifdef JSON_DEBUG
 

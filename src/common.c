@@ -280,7 +280,7 @@ struct lib_version_t
     const char*    build;
 };
 
-static struct lib_version_t lib_version()
+static struct lib_version_t lib_version(void)
 {
     enum { M = 10000, m = 100 };
     struct lib_version_t r;
@@ -302,7 +302,7 @@ static struct lib_version_t lib_version()
     return r;
 }
 
-static void lib_version_check()
+static void lib_version_check(void)
 {
     struct lib_version_t lib;
 
@@ -324,7 +324,7 @@ static void lib_version_check()
 #error "JSON_VERSION has an invalid value"
 #endif
 
-static void version()
+static void version(void)
 {
     struct lib_version_t v;
 
@@ -435,7 +435,7 @@ static void version()
 #define OPT_NON_LETTER(id, letter) \
     NON_LETTER(id ## _opt, letter)
 
-static void usage()
+static void usage(void)
 {
     fprintf(stdout,
         "usage: %s [ACTION|OPTION]... [FILE]\n"
@@ -586,7 +586,7 @@ static size_t size_to_string(
     }
 }
 
-static void usage_sizes()
+static void usage_sizes(void)
 {
     enum sizes_param_type_t {
         NONE, BUF, STACK, POOL, WIDTH

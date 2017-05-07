@@ -181,7 +181,7 @@ size_t json_timeval_to_usecs(
 
 #ifndef JSON_NO_LIB_MAIN
 
-int main()
+int main(void)
 {
     const char* b;
     struct json_lib_version_t v;

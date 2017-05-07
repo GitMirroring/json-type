@@ -4799,7 +4799,7 @@ static void json_type_lib_done(struct json_type_lib_t* lib)
         UNEXPECT_VAR("%d", lib->impl.type);
 }
 
-static struct json_type_lib_t* json_type_lib_create_base()
+static struct json_type_lib_t* json_type_lib_create_base(void)
 {
     struct json_type_lib_t* lib;
 
@@ -7600,7 +7600,7 @@ typedef void (*json_type_node_printer_func_t)(
     const struct json_type_node_t*, FILE*);
 
 static json_type_node_printer_func_t
-    json_type_check_error_get_node_printer()
+    json_type_check_error_get_node_printer(void)
 {
     static const json_type_node_printer_func_t
         printers[]= {

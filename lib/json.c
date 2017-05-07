@@ -34,12 +34,12 @@
 #include "debug.h"
 #endif
 
-size_t json_version()
+size_t json_version(void)
 {
     return JSON_VERSION;
 }
 
-const char* json_build_datetime()
+const char* json_build_datetime(void)
 {
     return __DATE__ " " __TIME__;
 }

@@ -57,12 +57,12 @@ static void error(const char* fmt, ...)
     exit(1);
 }
 
-static void version()
+static void version(void)
 {
     fprintf(stdout, "%s: version %s\n", program, verdate);
 }
 
-static void usage()
+static void usage(void)
 {
     fprintf(stdout, help, program);
 }
