@@ -210,7 +210,6 @@
 #define TRIE_NODE_HAS_NON_NULL_SIB \
                              TRIE_MAKE_NAME(TRIE_NAME, node_has_non_null_sib)
 
-#define TRIE_VALIDATE        TRIE_MAKE_NAME(TRIE_NAME, validate)
 #define TRIE_NODE_VALIDATE   TRIE_MAKE_NAME(TRIE_NAME, node_validate)
 #define TRIE_VALIDATE        TRIE_MAKE_NAME(TRIE_NAME, validate)
 #define TRIE_NODE_GEN_DEF    TRIE_MAKE_NAME(TRIE_NAME, node_gen_def)
