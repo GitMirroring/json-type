@@ -25,6 +25,12 @@
 #error  VSTACK_NODE_NAME is not defined
 #endif
 
+#ifdef  VSTACK_NEED_HEAD
+#ifndef VSTACK_HEAD_TYPE
+#error  VSTACK_HEAD_TYPE is not defined
+#endif
+#endif
+
 #ifndef VSTACK_ELEM_TYPE
 #define VSTACK_ELEM_TYPE uchar_t
 #endif
@@ -77,6 +83,9 @@ struct VSTACK_NODE_TYPE
     struct VSTACK_NODE_TYPE* prev;
 #ifdef VSTACK_NEED_CIRCULAR_LINKS
     struct VSTACK_NODE_TYPE* next;
+#endif
+#ifdef VSTACK_NEED_HEAD
+    VSTACK_HEAD_TYPE head;
 #endif
     VSTACK_ELEM_TYPE ptr[0];
 };
