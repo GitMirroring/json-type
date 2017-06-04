@@ -157,6 +157,25 @@ void bit_set_print_debug(
         : UINTPTR_MAX                       \
     )
 
+#define BIT_SET_PTR_SIZE(n)                 \
+    (                                       \
+        STATIC(TYPEOF_IS_SIZET(n)),         \
+        (n) > BIT_SET_VAL_BITS              \
+        ? BIT_SET_WIDTH_(n)                 \
+        : 0                                 \
+    )
+
+#define BIT_SET_MEM_SIZE(n)                 \
+    ({                                      \
+        size_t __r =                        \
+            sizeof(struct bit_set_t);       \
+        if ((n) > BIT_SET_VAL_BITS) {       \
+            size_t __w = BIT_SET_WIDTH_(n); \
+            SIZE_ADD_EQ(__r, __w);          \
+        }                                   \
+        __r;                                \
+    })
+
 #define BIT_SET_POS_END_(b)                 \
     (                                       \
         BIT_SET_WIDTH_((b)->size)           \
