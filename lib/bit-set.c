@@ -95,7 +95,7 @@ uchar_t bit_set_sizes[256] = {
 size_t bit_set_get_size(
     const struct bit_set_t* set)
 {
-    size_t r = 0;
+    size_t m, r = 0;
 
     // stev: the 'bit_set_sizes' table
     // above was generated on an 8-bit
@@ -106,8 +106,10 @@ size_t bit_set_get_size(
     // using the 'main' function below!
     STATIC(CHAR_BIT == 8);
 
+    m = BIT_SET_VAL_MASK_(set);
+
     if (BIT_SET_IS_VAL_(set)) {
-        uintptr_t v = set->u.val;
+        uintptr_t v = set->u.val & m;
         size_t i;
 
         // stev: expecting the compiler
@@ -123,12 +125,18 @@ size_t bit_set_get_size(
     }
     else {
         const uchar_t *p, *e;
+        size_t n;
+
+        n = BIT_SET_POS_END_(set);
+        ASSERT_SIZE_DEC_NO_OVERFLOW(n);
 
         for (p = set->u.ptr,
-             e = p + BIT_SET_POS_END_(set);
+             e = p + (n - 1);
              p < e;
              p ++)
              r += bit_set_sizes[*p];
+
+        r += bit_set_sizes[(*p) & m];
     }
 
     return r;
