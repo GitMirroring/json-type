@@ -107,7 +107,7 @@ size_t bit_set_get_size(
     STATIC(CHAR_BIT == 8);
 
     if (BIT_SET_IS_VAL_(set)) {
-        uintptr_t v = set->val;
+        uintptr_t v = set->u.val;
         size_t i;
 
         // stev: expecting the compiler
@@ -124,7 +124,7 @@ size_t bit_set_get_size(
     else {
         const uchar_t *p, *e;
 
-        for (p = set->ptr,
+        for (p = set->u.ptr,
              e = p + BIT_SET_POS_END_(set);
              p < e;
              p ++)

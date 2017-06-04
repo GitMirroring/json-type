@@ -32,7 +32,7 @@ struct bit_set_t
     union {
         uintptr_t      val;
         const uchar_t* ptr;
-    };
+    } u;
 };
 
 #endif // BITSET_NEED_DECL_ONLY
@@ -81,14 +81,14 @@ void bit_set_print_debug(
         STATIC(TYPEOF_IS_SIZET(s));         \
         STATIC(TYPEOF_IS_BIT_SET(b));       \
         if ((s) <= BIT_SET_VAL_BITS)        \
-            (b)->val = SZ(0);               \
+            (b)->u.val = SZ(0);             \
         else {                              \
             size_t __s =                    \
                 BIT_SET_WIDTH_(s);          \
             uchar_t* __p =                  \
                 a(__s, ## __VA_ARGS__);     \
             memset(__p, 0, __s);            \
-            (b)->ptr = __p;                 \
+            (b)->u.ptr = __p;               \
         }                                   \
         (b)->size = s;                      \
     } while (0)
@@ -101,7 +101,7 @@ void bit_set_print_debug(
         STATIC(TYPEOF_IS_BIT_SET(b));       \
         if (!BIT_SET_IS_VAL_(b))            \
             d(BIT_SET_CONST_CAST_(          \
-                (b)->ptr), ##               \
+                (b)->u.ptr), ##             \
                 __VA_ARGS__);               \
     } while (0)
 
@@ -211,9 +211,9 @@ void bit_set_print_debug(
         STATIC(TYPEOF_IS_SIZET(i));         \
         BIT_SET_ASSERT_POS_(b, i);          \
         BIT_SET_IS_VAL_(b)                  \
-        ? (b)->val & BIT_SET_NTH_(i)        \
-        : (b)->ptr[BIT_SET_POS_(i)] &       \
-                   BIT_SET_BIT_(i);         \
+        ? (b)->u.val & BIT_SET_NTH_(i)      \
+        : (b)->u.ptr[BIT_SET_POS_(i)] &     \
+                     BIT_SET_BIT_(i);       \
     })
 
 #define BIT_SET_SET(b, i)                   \
@@ -222,9 +222,9 @@ void bit_set_print_debug(
         STATIC(TYPEOF_IS_SIZET(i));         \
         BIT_SET_ASSERT_POS_(b, i);          \
         if (BIT_SET_IS_VAL_(b))             \
-            (b)->val |= BIT_SET_NTH_(i);    \
+            (b)->u.val |= BIT_SET_NTH_(i);  \
         else                                \
-            BIT_SET_CONST_CAST_((b)->ptr)   \
+            BIT_SET_CONST_CAST_((b)->u.ptr) \
                       [BIT_SET_POS_(i)] |=  \
                        BIT_SET_BIT_(i);     \
     })
@@ -235,9 +235,9 @@ void bit_set_print_debug(
         STATIC(TYPEOF_IS_SIZET(i));         \
         BIT_SET_ASSERT_POS_(b, i);          \
         if (BIT_SET_IS_VAL_(b))             \
-            (b)->val &= BIT_SET_NTH_(i);    \
+            (b)->u.val &= BIT_SET_NTH_(i);  \
         else                                \
-            BIT_SET_CONST_CAST_((b)->ptr)   \
+            BIT_SET_CONST_CAST_((b)->u.ptr) \
                       [BIT_SET_POS_(i)] &=  \
                       ~BIT_SET_BIT_(i);     \
     })
@@ -253,13 +253,13 @@ void bit_set_print_debug(
         STATIC(TYPEOF_IS_BIT_SET_CONST(c)); \
         ASSERT((b)->size == (c)->size);     \
         if (BIT_SET_IS_VAL_(b))             \
-            (b)->val o ## = (c)->val;       \
+            (b)->u.val o ## = (c)->u.val;   \
         else {                              \
             uchar_t* __p =                  \
                 BIT_SET_CONST_CAST_(        \
-                    (b)->ptr);              \
+                    (b)->u.ptr);            \
             const uchar_t* __q =            \
-                    (c)->ptr;               \
+                    (c)->u.ptr;             \
             const uchar_t* __e =            \
                 __p + BIT_SET_POS_END_(b);  \
             while (__p < __e)               \
@@ -280,11 +280,11 @@ void bit_set_print_debug(
     ({                                      \
         STATIC(TYPEOF_IS_BIT_SET(b));       \
         if (BIT_SET_IS_VAL_(b))             \
-            (b)->val = o (b)->val;          \
+            (b)->u.val = o (b)->u.val;      \
         else {                              \
             uchar_t* __p =                  \
                 BIT_SET_CONST_CAST_(        \
-                    (b)->ptr);              \
+                    (b)->u.ptr);            \
             const uchar_t* __e =            \
                 __p + BIT_SET_POS_END_(b);  \
             for (; __p < __e; __p ++)       \
@@ -299,11 +299,11 @@ void bit_set_print_debug(
     ({                                      \
         STATIC(TYPEOF_IS_BIT_SET(b));       \
         if (BIT_SET_IS_VAL_(b))             \
-            (b)->val = v;                   \
+            (b)->u.val = v;                 \
         else                                \
             memset(                         \
                 BIT_SET_CONST_CAST_(        \
-                    (b)->ptr), v,           \
+                    (b)->u.ptr), v,         \
                 BIT_SET_POS_END_(b));       \
     })
 
@@ -320,14 +320,14 @@ void bit_set_print_debug(
         size_t __m = BIT_SET_VAL_MASK_(b);  \
         ASSERT((b)->size == (c)->size);     \
         BIT_SET_IS_VAL_(b)                  \
-        ? !(((b)->val & __m) o              \
-            ((c)->val & __m))               \
+        ? !(((b)->u.val & __m) o            \
+            ((c)->u.val & __m))             \
         : !({                               \
             const uchar_t* __p =            \
                 BIT_SET_CONST_CAST_(        \
-                    (b)->ptr);              \
+                    (b)->u.ptr);            \
             const uchar_t* __q =            \
-                    (c)->ptr;               \
+                    (c)->u.ptr;             \
             const size_t __n =              \
                 BIT_SET_POS_END_(b);        \
             ASSERT(__n > 0);                \
@@ -357,14 +357,14 @@ void bit_set_print_debug(
         size_t __m = BIT_SET_VAL_MASK_(b);  \
         ASSERT((b)->size == (c)->size);     \
         BIT_SET_IS_VAL_(b)                  \
-        ? ((((b)->val & __m) o              \
-            ((c)->val & __m)) ==            \
-            ((c)->val & __m))               \
+        ? ((((b)->u.val & __m) o            \
+            ((c)->u.val & __m)) ==          \
+            ((c)->u.val & __m))             \
         : ({                                \
             const uchar_t* __p =            \
-                (b)->ptr;                   \
+                (b)->u.ptr;                 \
             const uchar_t* __q =            \
-                (c)->ptr;                   \
+                (c)->u.ptr;                 \
             const size_t __n =              \
                 BIT_SET_POS_END_(b);        \
             ASSERT(__n > 0);                \
@@ -377,7 +377,7 @@ void bit_set_print_debug(
                     break;                  \
             }                               \
             (__p == __l) &&                 \
-           (((*__p & __m) o                \
+            (((*__p & __m) o                \
               (*__q & __m)) ==              \
               (*__q & __m));                \
         });                                 \
