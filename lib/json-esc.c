@@ -231,11 +231,11 @@ enum json_parse_status_t json_esc_do_parse(
             if (JSON_ESC_CURRENT_CONF(validate_utf8))
                 return JSON_ESC_ERROR(invalid_utf8);
 
-            if (esc->n_utf8) {
+            if (esc->n_utf8)
                 printb(esc->utf8, esc->n_utf8);
-                esc->printed = true;
-                esc->n_utf8 = 0;
-            }
+
+            esc->printed = true;
+            esc->n_utf8 = 0;
         }
 
         if (JSON_ESC_CURRENT_CONF(quote_text))
@@ -388,6 +388,7 @@ enum json_parse_status_t json_esc_do_parse(
 
             if (esc->n_utf8)
                 printb(esc->utf8, esc->n_utf8);
+
             if (*buf < ascii_size &&
                 (c = json_esc_escapes[*buf]) &&
                 (c &= ~esc_bit))
@@ -448,8 +449,10 @@ enum json_parse_status_t json_esc_do_parse(
                 esc->printed = true;
             }
             else
-            if (esc->contn == 0 && esc->n_utf8) {
+            if (esc->contn == 0) {
+                ASSERT(esc->n_utf8);
                 printb(esc->utf8, esc->n_utf8);
+
                 esc->printed = true;
                 esc->n_utf8 = 0;
             }
