@@ -142,7 +142,7 @@ size_t bit_set_get_size(
     return r;
 }
 
-void bit_set_print(
+static void bit_set_print_bits(
     const struct bit_set_t* set, FILE* file)
 {
     size_t i;
@@ -153,14 +153,32 @@ void bit_set_print(
     }
 }
 
+void bit_set_print(
+    const struct bit_set_t* set, FILE* file)
+{
+    if (set == NULL)
+        fputs("null", file);
+    else {
+        fprintf(file, "{\"size\":%zu,\"bits\":\"",
+            set->size);
+        bit_set_print_bits(set, file);
+        fputs("\"}", file);
+    }
+}
+
 #ifdef JSON_DEBUG
 
 void bit_set_print_debug(
     const struct bit_set_t* set, FILE* file)
 {
-    fprintf(file, "{.size=%zu .bits=\"", set->size);
-    bit_set_print(set, file);
-    fputs("\"}", file);
+    if (set == NULL)
+        fputs("(nil)", file);
+    else {
+        fprintf(file, "{.size=%zu .bits=\"",
+            set->size);
+        bit_set_print_bits(set, file);
+        fputs("\"}", file);
+    }
 }
 
 #endif
