@@ -47,6 +47,9 @@
 #define VSTACK_PUSH       VSTACK_MAKE_NAME(VSTACK_NAME, push)
 #define VSTACK_POP        VSTACK_MAKE_NAME(VSTACK_NAME, pop)
 
+#define VSTACK_GET_MEM_SIZE \
+                          VSTACK_MAKE_NAME(VSTACK_NAME, get_mem_size)
+
 #define VSTACK_MAKE_NODE_NAME_(n, s) n ## _ ## s
 #define VSTACK_MAKE_NODE_NAME(n, s)  VSTACK_MAKE_NODE_NAME_(n, s)
 
@@ -425,5 +428,27 @@ assert_top:
     VSTACK_ASSERT_TOP_POOL_INVARIANTS(
         stack);
 }
+
+#ifdef VSTACK_NEED_GET_MEM_SIZE
+
+static size_t VSTACK_GET_MEM_SIZE(
+    size_t size, size_t count)
+{
+    const size_t m =
+        MEM_ALIGNOF(struct VSTACK_NODE_TYPE);
+    const size_t n =
+        sizeof(struct VSTACK_NODE_TYPE);
+    size_t r = 0;
+
+    SIZE_ADD_EQ(r, n);
+    SIZE_ADD_EQ(r, m);
+    SIZE_ADD_EQ(r, size);
+
+    SIZE_MUL_EQ(r, count);
+
+    return r;
+}
+
+#endif // VSTACK_NEED_GET_MEM_SIZE
 
 
