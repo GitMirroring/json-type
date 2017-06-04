@@ -380,6 +380,28 @@ void bit_set_print_debug(
 #define BIT_SET_IS_AND_EQUAL(b, c)          \
     BIT_SET_IS_BIN_OP_EQUAL_(b, c, &)
 
+#define BIT_SET_DECL_AUTO(n, v, s)          \
+    struct n ## _bit_set_t                  \
+    {                                       \
+        struct bit_set_t set;               \
+        uchar_t ptr[BIT_SET_PTR_SIZE(s)];   \
+    } v ## _bs__;                           \
+    const size_t v ## _sz__ = (s);          \
+
+#define BIT_SET_ALLOC_AUTO_(s, v)           \
+    ({                                      \
+        ASSERT(sizeof(v.ptr) == (s));       \
+        v.ptr;                              \
+    })
+#define BIT_SET_INIT_AUTO(v)                \
+    ({                                      \
+        BIT_SET_INIT(                       \
+            &v ## _bs__.set,                \
+            BIT_SET_ALLOC_AUTO_,            \
+            v ## _sz__, v ## _bs__);        \
+        &v ## _bs__.set;                    \
+    })
+
 #endif /* __BIT_SET_H */
 
 
