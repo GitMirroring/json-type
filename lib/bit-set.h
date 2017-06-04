@@ -67,7 +67,7 @@ void bit_set_print_debug(
         (b)->size <= BIT_SET_VAL_BITS       \
     )
 
-#define BIT_SET_INIT(b, a, s)               \
+#define BIT_SET_INIT(b, a, s, ...)          \
     do {                                    \
         STATIC(TYPEOF_IS_SIZET(s));         \
         STATIC(TYPEOF_IS_BIT_SET(b));       \
@@ -75,17 +75,18 @@ void bit_set_print_debug(
             (b)->val = SZ(0);               \
         else {                              \
             size_t __s = BIT_SET_WIDTH_(s); \
-            (b)->ptr = a(__s);              \
+            (b)->ptr =                      \
+                a(__s, ## __VA_ARGS__);     \
             memset((b)->ptr, 0, __s);       \
         }                                   \
         (b)->size = s;                      \
     } while (0)
 
-#define BIT_SET_DONE(b, d)                  \
+#define BIT_SET_DONE(b, d, ...)             \
     do {                                    \
         STATIC(TYPEOF_IS_BIT_SET(b));       \
         if (!BIT_SET_IS_VAL_(b))            \
-            d((b)->ptr);                    \
+            d((b)->ptr, ## __VA_ARGS__);    \
     } while (0)
 
 // stev: BIT_SET_NTH_(n) is well-defined <=> n < SIZE_BIT,
