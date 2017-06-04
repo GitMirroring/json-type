@@ -269,7 +269,7 @@ static const struct options_t* options(
         .div         = 4,
     };
 
-    static struct option longs[] = {
+    static const struct option longs[] = {
         { "gen-type",    0, 0, options_gen_type_act },
         { "gen-value",   0, 0, options_gen_value_act },
         { "plain-types", 0, 0, options_plain_types_opt },

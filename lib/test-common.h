@@ -67,7 +67,7 @@ void options_illegal_opt_arg(
 void options_parse_args(void* opts,
     const struct options_funcs_t* funcs,
     const char* shorts, size_t n_shorts,
-    struct option* longs, size_t n_longs,
+    const struct option* longs, size_t n_longs,
     int argc, char* argv[]);
 
 #define OPTIONS_NAME_(x, t)          \

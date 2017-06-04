@@ -216,7 +216,7 @@ size_t options_parse_su_size_optarg(
 void options_parse_args(void* opts,
     const struct options_funcs_t* funcs,
     const char* shorts, size_t n_shorts,
-    struct option* longs, size_t n_longs,
+    const struct option* longs, size_t n_longs,
     int argc, char* argv[])
 {
     struct bits_opts_t
