@@ -261,8 +261,7 @@ static struct VSTACK_NODE_TYPE* VSTACK_PUSH(
     }
 
     u = stack->max_size - stack->used;
-    ASSERT_SIZE_ADD_NO_OVERFLOW(s, l);
-    ENSURE(s + l <= u, "stack overflow (by %zu bytes)",
+    ENSURE(s <= u, "stack overflow (by %zu bytes)",
         SIZE_SUB(s, u));
 
     if (p == NULL) {
