@@ -32,8 +32,8 @@ struct bit_set_t
 {
     size_t size;
     union {
-        uintptr_t val;
-        uchar_t*  ptr;
+        uintptr_t      val;
+        const uchar_t* ptr;
     };
 };
 
@@ -74,19 +74,26 @@ void bit_set_print_debug(
         if ((s) <= BIT_SET_VAL_BITS)        \
             (b)->val = SZ(0);               \
         else {                              \
-            size_t __s = BIT_SET_WIDTH_(s); \
-            (b)->ptr =                      \
+            size_t __s =                    \
+                BIT_SET_WIDTH_(s);          \
+            uchar_t* __p =                  \
                 a(__s, ## __VA_ARGS__);     \
-            memset((b)->ptr, 0, __s);       \
+            memset(__p, 0, __s);            \
+            (b)->ptr = __p;                 \
         }                                   \
         (b)->size = s;                      \
     } while (0)
+
+#define BIT_SET_CONST_CAST_(p)              \
+    CONST_CAST(p, uchar_t)
 
 #define BIT_SET_DONE(b, d, ...)             \
     do {                                    \
         STATIC(TYPEOF_IS_BIT_SET(b));       \
         if (!BIT_SET_IS_VAL_(b))            \
-            d((b)->ptr, ## __VA_ARGS__);    \
+            d(BIT_SET_CONST_CAST_(          \
+                (b)->ptr), ##               \
+                __VA_ARGS__);               \
     } while (0)
 
 // stev: BIT_SET_NTH_(n) is well-defined <=> n < SIZE_BIT,
@@ -175,8 +182,9 @@ void bit_set_print_debug(
         if (BIT_SET_IS_VAL_(b))             \
             (b)->val |= BIT_SET_NTH_(i);    \
         else                                \
-            (b)->ptr[BIT_SET_POS_(i)] |=    \
-                     BIT_SET_BIT_(i);       \
+            BIT_SET_CONST_CAST_((b)->ptr)   \
+                      [BIT_SET_POS_(i)] |=  \
+                       BIT_SET_BIT_(i);     \
     })
 
 #define BIT_SET_RESET(b, i)                 \
@@ -187,8 +195,9 @@ void bit_set_print_debug(
         if (BIT_SET_IS_VAL_(b))             \
             (b)->val &= BIT_SET_NTH_(i);    \
         else                                \
-            (b)->ptr[BIT_SET_POS_(i)] &=    \
-                    ~BIT_SET_BIT_(i);       \
+            BIT_SET_CONST_CAST_((b)->ptr)   \
+                      [BIT_SET_POS_(i)] &=  \
+                      ~BIT_SET_BIT_(i);     \
     })
 
 #endif /* __BIT_SET_H */
