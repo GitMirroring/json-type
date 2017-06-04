@@ -113,19 +113,24 @@ void bit_set_print_debug(
 //       BIT_SET_NTH_(i mod CHAR_BIT) is well-defined:
 // indeed: (i mod CHAR_BIT) < CHAR_BIT <= SIZE_BIT
 
-#define BIT_SET_BIT_(i)                     \
+#define BIT_SET_MOD_(i)                     \
     (                                       \
         STATIC(SIZE_BIT >= CHAR_BIT),       \
         STATIC(SIZE_MAX >= UINTPTR_MAX),    \
         STATIC(SIZE_IS_POW2((size_t)        \
             CHAR_BIT)),                     \
-        BIT_SET_NTH_((i) & (CHAR_BIT - 1))  \
+        (i) & (CHAR_BIT - 1)                \
+    )
+
+#define BIT_SET_BIT_(i)                     \
+    (                                       \
+        BIT_SET_NTH_(BIT_SET_MOD_(i))       \
     )
 
 #define BIT_SET_WIDTH_(n)                   \
     ({                                      \
         size_t __r = BIT_SET_POS_(n);       \
-        BIT_SET_BIT_(n)                     \
+        BIT_SET_MOD_(n)                     \
         ? __r + 1                           \
         : __r;                              \
     })
