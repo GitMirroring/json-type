@@ -15,13 +15,11 @@
 // You should have received a copy of the GNU General Public License
 // along with Json-Type.  If not, see <http://www.gnu.org/licenses/>.
 
-#ifndef __BIT_SET_H
-#define __BIT_SET_H
+#ifndef BITSET_NEED_DECL_ONLY
 
-#include <limits.h>
+#include <stdint.h>
 
 #include "json-defs.h"
-#include "int-traits.h"
 
 // stev: the discriminator of the union
 // below is 'size' by the conditions:
@@ -36,6 +34,17 @@ struct bit_set_t
         const uchar_t* ptr;
     };
 };
+
+#endif // BITSET_NEED_DECL_ONLY
+
+#ifndef BITSET_NEED_STRUCT_ONLY
+
+#ifndef __BIT_SET_H
+#define __BIT_SET_H
+
+#include <limits.h>
+
+#include "int-traits.h"
 
 size_t bit_set_get_size(
     const struct bit_set_t* set);
@@ -401,6 +410,8 @@ void bit_set_print_debug(
             v ## _sz__, v ## _bs__);        \
         &v ## _bs__.set;                    \
     })
+
+#endif // BITSET_NEED_STRUCT_ONLY
 
 #endif /* __BIT_SET_H */
 
