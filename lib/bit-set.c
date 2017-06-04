@@ -183,6 +183,12 @@ void bit_set_print_debug(
 
 #endif
 
+size_t bit_set_get_ptr_count(
+    const struct bit_set_t* set)
+{
+    return !BIT_SET_IS_VAL_(set);
+}
+
 #else // MAIN
 
 #define BIT_SET_SIZE_LEN (SZ(1) << CHAR_BIT)

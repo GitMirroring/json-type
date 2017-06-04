@@ -57,6 +57,9 @@ void bit_set_print_debug(
     const struct bit_set_t* set, FILE* file);
 #endif
 
+size_t bit_set_get_ptr_count(
+    const struct bit_set_t* set);
+
 #define TYPEOF_IS_BIT_SET_(q, x)            \
     (                                       \
         TYPEOF_IS(x, q struct bit_set_t*)   \
