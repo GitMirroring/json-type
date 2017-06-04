@@ -185,7 +185,7 @@ void mem_buf_update(
     SIZE_ADD_EQ(buf->len, len);
 }
 
-JSON_API void mem_buf_shift_fit(
+void mem_buf_shift_fit(
     struct mem_buf_t* buf, size_t len)
 {
     if (len == 0)
