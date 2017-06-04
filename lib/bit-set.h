@@ -143,6 +143,20 @@ void bit_set_print_debug(
         : __r;                              \
     })
 
+#define BIT_SET_VAL_MASK_(b)                \
+    (                                       \
+        STATIC(                             \
+          SIZE_BIT >= BIT_SET_VAL_BITS),    \
+        ! (b)->size > BIT_SET_VAL_BITS      \
+        ? BIT_SET_BIT_((b)->size) - 1       \
+        /* stev: avoid undef behaviour */   \
+        /* in BIT_SET_NTH_ when size_t */   \
+        /* is identical with uintptr_t */   \
+        : (b)->size < BIT_SET_VAL_BITS      \
+        ? BIT_SET_NTH_((b)->size) - 1       \
+        : UINTPTR_MAX                       \
+    )
+
 #define BIT_SET_POS_END_(b)                 \
     (                                       \
         BIT_SET_WIDTH_((b)->size)           \
@@ -199,6 +213,153 @@ void bit_set_print_debug(
                       [BIT_SET_POS_(i)] &=  \
                       ~BIT_SET_BIT_(i);     \
     })
+
+// stev: purposedly don't care about leaving
+// trashed bits outside the range of set bits;
+// mask out those trashy bits only when need,
+// e.g. in IS_BIN_OP_EMPTY_ or IS_BIN_OP_EQUAL_
+
+#define BIT_SET_BIN_OP_(b, c, o)            \
+    ({                                      \
+        STATIC(TYPEOF_IS_BIT_SET(b));       \
+        STATIC(TYPEOF_IS_BIT_SET_CONST(c)); \
+        ASSERT((b)->size == (c)->size);     \
+        if (BIT_SET_IS_VAL_(b))             \
+            (b)->val o ## = (c)->val;       \
+        else {                              \
+            uchar_t* __p =                  \
+                BIT_SET_CONST_CAST_(        \
+                    (b)->ptr);              \
+            const uchar_t* __q =            \
+                    (c)->ptr;               \
+            const uchar_t* __e =            \
+                __p + BIT_SET_POS_END_(b);  \
+            while (__p < __e)               \
+                 *__p ++ o ## = *__q ++;    \
+        }                                   \
+    })
+
+#define BIT_SET_ASSIGN(b, c)                \
+    BIT_SET_BIN_OP_(b, c, )
+
+#define BIT_SET_OR(b, c)                    \
+    BIT_SET_BIN_OP_(b, c, |)
+
+#define BIT_SET_AND(b, c)                   \
+    BIT_SET_BIN_OP_(b, c, &)
+
+#define BIT_SET_UN_OP_(b, o)                \
+    ({                                      \
+        STATIC(TYPEOF_IS_BIT_SET(b));       \
+        if (BIT_SET_IS_VAL_(b))             \
+            (b)->val = o (b)->val;          \
+        else {                              \
+            uchar_t* __p =                  \
+                BIT_SET_CONST_CAST_(        \
+                    (b)->ptr);              \
+            const uchar_t* __e =            \
+                __p + BIT_SET_POS_END_(b);  \
+            for (; __p < __e; __p ++)       \
+                 *__p = o *__p;             \
+        }                                   \
+    })
+
+#define BIT_SET_NEG(b)                      \
+    BIT_SET_UN_OP_(b, ~)
+
+#define BIT_SET_CONST_OP_(b, v)             \
+    ({                                      \
+        STATIC(TYPEOF_IS_BIT_SET(b));       \
+        if (BIT_SET_IS_VAL_(b))             \
+            (b)->val = v;                   \
+        else                                \
+            memset(                         \
+                BIT_SET_CONST_CAST_(        \
+                    (b)->ptr), v,           \
+                BIT_SET_POS_END_(b));       \
+    })
+
+#define BIT_SET_SET_ALL(b)                  \
+    BIT_SET_CONST_OP_(b, ~0)
+
+#define BIT_SET_RESET_ALL(b)                \
+    BIT_SET_CONST_OP_(b, 0)
+
+#define BIT_SET_IS_BIN_OP_EMPTY_(b, c, o)   \
+    ({                                      \
+        STATIC(TYPEOF_IS_BIT_SET_CONST(b)); \
+        STATIC(TYPEOF_IS_BIT_SET_CONST(c)); \
+        size_t __m = BIT_SET_VAL_MASK_(b);  \
+        ASSERT((b)->size == (c)->size);     \
+        BIT_SET_IS_VAL_(b)                  \
+        ? !(((b)->val & __m) o              \
+            ((c)->val & __m))               \
+        : !({                               \
+            const uchar_t* __p =            \
+                BIT_SET_CONST_CAST_(        \
+                    (b)->ptr);              \
+            const uchar_t* __q =            \
+                    (c)->ptr;               \
+            const size_t __n =              \
+                BIT_SET_POS_END_(b);        \
+            ASSERT(__n > 0);                \
+            const uchar_t* __l =            \
+                __p + (__n - 1);            \
+            /* __n > 0 => __p <= __l */     \
+            while (__p < __l) {             \
+                 if (*__p ++ o *__q ++)     \
+                    break;                  \
+            }                               \
+            /* __p >= __l => __p == __l */  \
+            (__p < __l) ||                  \
+            ((*__p & __m) o (*__q & __m));  \
+        });                                 \
+    })
+
+#define BIT_SET_IS_OR_EMPTY(b, c)           \
+    BIT_SET_IS_BIN_OP_EMPTY_(b, c, |)
+
+#define BIT_SET_IS_AND_EMPTY(b, c)          \
+    BIT_SET_IS_BIN_OP_EMPTY_(b, c, &)
+
+#define BIT_SET_IS_BIN_OP_EQUAL_(b, c, o)   \
+    ({                                      \
+        STATIC(TYPEOF_IS_BIT_SET_CONST(b)); \
+        STATIC(TYPEOF_IS_BIT_SET_CONST(c)); \
+        size_t __m = BIT_SET_VAL_MASK_(b);  \
+        ASSERT((b)->size == (c)->size);     \
+        BIT_SET_IS_VAL_(b)                  \
+        ? ((((b)->val & __m) o              \
+            ((c)->val & __m)) ==            \
+            ((c)->val & __m))               \
+        : ({                                \
+            const uchar_t* __p =            \
+                (b)->ptr;                   \
+            const uchar_t* __q =            \
+                (c)->ptr;                   \
+            const size_t __n =              \
+                BIT_SET_POS_END_(b);        \
+            ASSERT(__n > 0);                \
+            const uchar_t* __l =            \
+                __p + (__n - 1);            \
+            /* __n > 0 => __p <= __l */     \
+            for (; __p < __l; __q ++) {     \
+                 if ((*__p ++ o *__q)       \
+                             != *__q)       \
+                    break;                  \
+            }                               \
+            (__p == __l) &&                 \
+           (((*__p & __m) o                \
+              (*__q & __m)) ==              \
+              (*__q & __m));                \
+        });                                 \
+    })
+
+#define BIT_SET_IS_OR_EQUAL(b, c)           \
+    BIT_SET_IS_BIN_OP_EQUAL_(b, c, |)
+
+#define BIT_SET_IS_AND_EQUAL(b, c)          \
+    BIT_SET_IS_BIN_OP_EQUAL_(b, c, &)
 
 #endif /* __BIT_SET_H */
 
