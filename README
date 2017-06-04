@@ -141,7 +141,8 @@ its own. It will produce a diff between expected and actual output of 'json'.
 Note that any user's explicit invocation of these bash test scripts must be
 initiated from within the 'test' directory.
 
-The programs used by the testing scripts 'test/*/test-*.sh' are the following:
+The programs used by the testing scripts 'test/test*.sh' and 'test/*/test-*.sh'
+are the following:
 
   * GNU bash 3.2.51,
   * GNU Coreutils 8.12 (shuf and tee),
