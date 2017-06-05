@@ -184,7 +184,7 @@ json: error: <stdin>:1:1: {"type":"list"}
 json: error: <stdin>:1:1: ^
 command failed: json <<< '\''{"type":"list"}'\''
 $ json <<< '\''{"type":"dict"}'\''
-json: error: <stdin>:1:1: meta error: invalid "type" object: arguments not of size two
+json: error: <stdin>:1:1: meta error: invalid "type" object: arguments not of size two or three
 json: error: <stdin>:1:1: {"type":"dict"}
 json: error: <stdin>:1:1: ^
 command failed: json <<< '\''{"type":"dict"}'\''

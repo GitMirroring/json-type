@@ -859,7 +859,12 @@ $ json <<< '\''{"type":"dict","args":[]}'\''
 {
     "type": "dict",
     "args": [],
-    "attr": null
+    "expr": null,
+    "attr": {
+        "args": null,
+        "expr": [],
+        "size": 0
+    }
 }
 $ json <<< '\''{"type":"dict","args":["foo","bar"]}'\''
 json: error: <stdin>:1:24: meta error: invalid array: element is neither a type nor a "name" object
@@ -875,25 +880,30 @@ $ json <<< '\''{"type":"dict","args":[{"name":"baz","type":"object"}]}'\''
             "type": "object"
         }
     ],
+    "expr": null,
     "attr": {
-        "sym": "b",
-        "lo": null,
-        "eq": {
-            "sym": "a",
+        "args": {
+            "sym": "b",
             "lo": null,
             "eq": {
-                "sym": "z",
+                "sym": "a",
                 "lo": null,
                 "eq": {
-                    "val": 0,
+                    "sym": "z",
                     "lo": null,
+                    "eq": {
+                        "val": 0,
+                        "lo": null,
+                        "hi": null
+                    },
                     "hi": null
                 },
                 "hi": null
             },
             "hi": null
         },
-        "hi": null
+        "expr": [],
+        "size": 0
     }
 }
 $ json <<< '\''{"type":"dict","args":["boolean","number"]}'\''

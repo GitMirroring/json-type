@@ -62,25 +62,30 @@ $ json <<< '\''{"type":"dict","args":[{"name":"baz","type":"type"}]}'\''
             "type": "type"
         }
     ],
+    "expr": null,
     "attr": {
-        "sym": "b",
-        "lo": null,
-        "eq": {
-            "sym": "a",
+        "args": {
+            "sym": "b",
             "lo": null,
             "eq": {
-                "sym": "z",
+                "sym": "a",
                 "lo": null,
                 "eq": {
-                    "val": 0,
+                    "sym": "z",
                     "lo": null,
+                    "eq": {
+                        "val": 0,
+                        "lo": null,
+                        "hi": null
+                    },
                     "hi": null
                 },
                 "hi": null
             },
             "hi": null
         },
-        "hi": null
+        "expr": [],
+        "size": 0
     }
 }
 $ json <<< '\''{"type":"dict","args":[{"name":"baz","type":"null"}]}'\''
@@ -92,25 +97,30 @@ $ json <<< '\''{"type":"dict","args":[{"name":"baz","type":"null"}]}'\''
             "type": "null"
         }
     ],
+    "expr": null,
     "attr": {
-        "sym": "b",
-        "lo": null,
-        "eq": {
-            "sym": "a",
+        "args": {
+            "sym": "b",
             "lo": null,
             "eq": {
-                "sym": "z",
+                "sym": "a",
                 "lo": null,
                 "eq": {
-                    "val": 0,
+                    "sym": "z",
                     "lo": null,
+                    "eq": {
+                        "val": 0,
+                        "lo": null,
+                        "hi": null
+                    },
                     "hi": null
                 },
                 "hi": null
             },
             "hi": null
         },
-        "hi": null
+        "expr": [],
+        "size": 0
     }
 }
 $ json <<< '\''{"type":"dict","args":[{"name":"baz","type":"boolean"}]}'\''
@@ -122,25 +132,30 @@ $ json <<< '\''{"type":"dict","args":[{"name":"baz","type":"boolean"}]}'\''
             "type": "boolean"
         }
     ],
+    "expr": null,
     "attr": {
-        "sym": "b",
-        "lo": null,
-        "eq": {
-            "sym": "a",
+        "args": {
+            "sym": "b",
             "lo": null,
             "eq": {
-                "sym": "z",
+                "sym": "a",
                 "lo": null,
                 "eq": {
-                    "val": 0,
+                    "sym": "z",
                     "lo": null,
+                    "eq": {
+                        "val": 0,
+                        "lo": null,
+                        "hi": null
+                    },
                     "hi": null
                 },
                 "hi": null
             },
             "hi": null
         },
-        "hi": null
+        "expr": [],
+        "size": 0
     }
 }
 $ json <<< '\''{"type":"dict","args":[{"name":"baz","type":"number"}]}'\''
@@ -152,25 +167,30 @@ $ json <<< '\''{"type":"dict","args":[{"name":"baz","type":"number"}]}'\''
             "type": "number"
         }
     ],
+    "expr": null,
     "attr": {
-        "sym": "b",
-        "lo": null,
-        "eq": {
-            "sym": "a",
+        "args": {
+            "sym": "b",
             "lo": null,
             "eq": {
-                "sym": "z",
+                "sym": "a",
                 "lo": null,
                 "eq": {
-                    "val": 0,
+                    "sym": "z",
                     "lo": null,
+                    "eq": {
+                        "val": 0,
+                        "lo": null,
+                        "hi": null
+                    },
                     "hi": null
                 },
                 "hi": null
             },
             "hi": null
         },
-        "hi": null
+        "expr": [],
+        "size": 0
     }
 }
 $ json <<< '\''{"type":"dict","args":[{"name":"baz","type":"string"}]}'\''
@@ -182,25 +202,30 @@ $ json <<< '\''{"type":"dict","args":[{"name":"baz","type":"string"}]}'\''
             "type": "string"
         }
     ],
+    "expr": null,
     "attr": {
-        "sym": "b",
-        "lo": null,
-        "eq": {
-            "sym": "a",
+        "args": {
+            "sym": "b",
             "lo": null,
             "eq": {
-                "sym": "z",
+                "sym": "a",
                 "lo": null,
                 "eq": {
-                    "val": 0,
+                    "sym": "z",
                     "lo": null,
+                    "eq": {
+                        "val": 0,
+                        "lo": null,
+                        "hi": null
+                    },
                     "hi": null
                 },
                 "hi": null
             },
             "hi": null
         },
-        "hi": null
+        "expr": [],
+        "size": 0
     }
 }
 $ json <<< '\''{"type":"dict","args":[{"name":"baz","type":"object"}]}'\''
@@ -212,25 +237,30 @@ $ json <<< '\''{"type":"dict","args":[{"name":"baz","type":"object"}]}'\''
             "type": "object"
         }
     ],
+    "expr": null,
     "attr": {
-        "sym": "b",
-        "lo": null,
-        "eq": {
-            "sym": "a",
+        "args": {
+            "sym": "b",
             "lo": null,
             "eq": {
-                "sym": "z",
+                "sym": "a",
                 "lo": null,
                 "eq": {
-                    "val": 0,
+                    "sym": "z",
                     "lo": null,
+                    "eq": {
+                        "val": 0,
+                        "lo": null,
+                        "hi": null
+                    },
                     "hi": null
                 },
                 "hi": null
             },
             "hi": null
         },
-        "hi": null
+        "expr": [],
+        "size": 0
     }
 }
 $ json <<< '\''{"type":"dict","args":[{"name":"baz","type":"array"}]}'\''
@@ -242,25 +272,30 @@ $ json <<< '\''{"type":"dict","args":[{"name":"baz","type":"array"}]}'\''
             "type": "array"
         }
     ],
+    "expr": null,
     "attr": {
-        "sym": "b",
-        "lo": null,
-        "eq": {
-            "sym": "a",
+        "args": {
+            "sym": "b",
             "lo": null,
             "eq": {
-                "sym": "z",
+                "sym": "a",
                 "lo": null,
                 "eq": {
-                    "val": 0,
+                    "sym": "z",
                     "lo": null,
+                    "eq": {
+                        "val": 0,
+                        "lo": null,
+                        "hi": null
+                    },
                     "hi": null
                 },
                 "hi": null
             },
             "hi": null
         },
-        "hi": null
+        "expr": [],
+        "size": 0
     }
 }
 $ json <<< '\''{"type":"dict","args":[{"name":"baz","type":"list"}]}'\''

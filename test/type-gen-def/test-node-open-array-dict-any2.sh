@@ -80,7 +80,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -90,24 +93,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"type"},{"name":"bar","type":"null"}]}}'\''
 \#define EQ  cell.eq
@@ -160,7 +163,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -170,24 +176,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"type"},{"name":"bar","type":"boolean"}]}}'\''
 \#define EQ  cell.eq
@@ -240,7 +246,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -250,24 +259,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"type"},{"name":"bar","type":"number"}]}}'\''
 \#define EQ  cell.eq
@@ -320,7 +329,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -330,24 +342,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"type"},{"name":"bar","type":"string"}]}}'\''
 \#define EQ  cell.eq
@@ -400,7 +412,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -410,24 +425,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"type"},{"name":"bar","type":"object"}]}}'\''
 \#define EQ  cell.eq
@@ -480,7 +495,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -490,24 +508,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"type"},{"name":"bar","type":"array"}]}}'\''
 \#define EQ  cell.eq
@@ -560,7 +578,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -570,24 +591,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"null"},{"name":"bar","type":"type"}]}}'\''
 \#define EQ  cell.eq
@@ -640,7 +661,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -650,24 +674,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"null"},{"name":"bar","type":"null"}]}}'\''
 \#define EQ  cell.eq
@@ -720,7 +744,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -730,24 +757,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"null"},{"name":"bar","type":"boolean"}]}}'\''
 \#define EQ  cell.eq
@@ -800,7 +827,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -810,24 +840,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"null"},{"name":"bar","type":"number"}]}}'\''
 \#define EQ  cell.eq
@@ -880,7 +910,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -890,24 +923,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"null"},{"name":"bar","type":"string"}]}}'\''
 \#define EQ  cell.eq
@@ -960,7 +993,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -970,24 +1006,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"null"},{"name":"bar","type":"object"}]}}'\''
 \#define EQ  cell.eq
@@ -1040,7 +1076,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -1050,24 +1089,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"null"},{"name":"bar","type":"array"}]}}'\''
 \#define EQ  cell.eq
@@ -1120,7 +1159,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -1130,24 +1172,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"boolean"},{"name":"bar","type":"type"}]}}'\''
 \#define EQ  cell.eq
@@ -1200,7 +1242,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -1210,24 +1255,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"boolean"},{"name":"bar","type":"null"}]}}'\''
 \#define EQ  cell.eq
@@ -1280,7 +1325,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -1290,24 +1338,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"boolean"},{"name":"bar","type":"boolean"}]}}'\''
 \#define EQ  cell.eq
@@ -1360,7 +1408,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -1370,24 +1421,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"boolean"},{"name":"bar","type":"number"}]}}'\''
 \#define EQ  cell.eq
@@ -1440,7 +1491,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -1450,24 +1504,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"boolean"},{"name":"bar","type":"string"}]}}'\''
 \#define EQ  cell.eq
@@ -1520,7 +1574,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -1530,24 +1587,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"boolean"},{"name":"bar","type":"object"}]}}'\''
 \#define EQ  cell.eq
@@ -1600,7 +1657,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -1610,24 +1670,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"boolean"},{"name":"bar","type":"array"}]}}'\''
 \#define EQ  cell.eq
@@ -1680,7 +1740,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -1690,24 +1753,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"number"},{"name":"bar","type":"type"}]}}'\''
 \#define EQ  cell.eq
@@ -1760,7 +1823,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -1770,24 +1836,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"number"},{"name":"bar","type":"null"}]}}'\''
 \#define EQ  cell.eq
@@ -1840,7 +1906,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -1850,24 +1919,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"number"},{"name":"bar","type":"boolean"}]}}'\''
 \#define EQ  cell.eq
@@ -1920,7 +1989,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -1930,24 +2002,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"number"},{"name":"bar","type":"number"}]}}'\''
 \#define EQ  cell.eq
@@ -2000,7 +2072,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -2010,24 +2085,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"number"},{"name":"bar","type":"string"}]}}'\''
 \#define EQ  cell.eq
@@ -2080,7 +2155,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -2090,24 +2168,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"number"},{"name":"bar","type":"object"}]}}'\''
 \#define EQ  cell.eq
@@ -2160,7 +2238,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -2170,24 +2251,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"number"},{"name":"bar","type":"array"}]}}'\''
 \#define EQ  cell.eq
@@ -2240,7 +2321,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -2250,24 +2334,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"string"},{"name":"bar","type":"type"}]}}'\''
 \#define EQ  cell.eq
@@ -2320,7 +2404,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -2330,24 +2417,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"string"},{"name":"bar","type":"null"}]}}'\''
 \#define EQ  cell.eq
@@ -2400,7 +2487,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -2410,24 +2500,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"string"},{"name":"bar","type":"boolean"}]}}'\''
 \#define EQ  cell.eq
@@ -2480,7 +2570,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -2490,24 +2583,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"string"},{"name":"bar","type":"number"}]}}'\''
 \#define EQ  cell.eq
@@ -2560,7 +2653,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -2570,24 +2666,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"string"},{"name":"bar","type":"string"}]}}'\''
 \#define EQ  cell.eq
@@ -2640,7 +2736,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -2650,24 +2749,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"string"},{"name":"bar","type":"object"}]}}'\''
 \#define EQ  cell.eq
@@ -2720,7 +2819,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -2730,24 +2832,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"string"},{"name":"bar","type":"array"}]}}'\''
 \#define EQ  cell.eq
@@ -2800,7 +2902,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -2810,24 +2915,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"object"},{"name":"bar","type":"type"}]}}'\''
 \#define EQ  cell.eq
@@ -2880,7 +2985,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -2890,24 +2998,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"object"},{"name":"bar","type":"null"}]}}'\''
 \#define EQ  cell.eq
@@ -2960,7 +3068,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -2970,24 +3081,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"object"},{"name":"bar","type":"boolean"}]}}'\''
 \#define EQ  cell.eq
@@ -3040,7 +3151,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -3050,24 +3164,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"object"},{"name":"bar","type":"number"}]}}'\''
 \#define EQ  cell.eq
@@ -3120,7 +3234,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -3130,24 +3247,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"object"},{"name":"bar","type":"string"}]}}'\''
 \#define EQ  cell.eq
@@ -3200,7 +3317,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -3210,24 +3330,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"object"},{"name":"bar","type":"object"}]}}'\''
 \#define EQ  cell.eq
@@ -3280,7 +3400,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -3290,24 +3413,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"object"},{"name":"bar","type":"array"}]}}'\''
 \#define EQ  cell.eq
@@ -3360,7 +3483,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -3370,24 +3496,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"array"},{"name":"bar","type":"type"}]}}'\''
 \#define EQ  cell.eq
@@ -3440,7 +3566,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -3450,24 +3579,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"array"},{"name":"bar","type":"null"}]}}'\''
 \#define EQ  cell.eq
@@ -3520,7 +3649,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -3530,24 +3662,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"array"},{"name":"bar","type":"boolean"}]}}'\''
 \#define EQ  cell.eq
@@ -3600,7 +3732,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -3610,24 +3745,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"array"},{"name":"bar","type":"number"}]}}'\''
 \#define EQ  cell.eq
@@ -3680,7 +3815,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -3690,24 +3828,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"array"},{"name":"bar","type":"string"}]}}'\''
 \#define EQ  cell.eq
@@ -3760,7 +3898,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -3770,24 +3911,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"array"},{"name":"bar","type":"object"}]}}'\''
 \#define EQ  cell.eq
@@ -3840,7 +3981,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -3850,24 +3994,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };
 $ json <<< '\''{"type":"array","args":{"type":"dict","args":[{"name":"foo","type":"array"},{"name":"bar","type":"array"}]}}'\''
 \#define EQ  cell.eq
@@ -3920,7 +4064,10 @@ static const struct json_type_dict_trie_node_t __9 = {
 static const struct json_type_dict_trie_t __10 = {
     .root = &__9
 };
-static const struct json_type_dict_node_arg_t __11[] = {
+static const struct json_type_dict_attr_t __11 = {
+    .args = &__10
+};
+static const struct json_type_dict_node_arg_t __12[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__0
@@ -3930,24 +4077,24 @@ static const struct json_type_dict_node_arg_t __11[] = {
         .type = &__1
     }
 };
-static const struct json_type_node_t __12 = {
+static const struct json_type_node_t __13 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__10,
+    .attr.dict = &__11,
     .node.dict = {
-        .args = __11,
+        .args = __12,
         .size = 2
     }
 };
-static const struct json_type_node_t __13 = {
+static const struct json_type_node_t __14 = {
     .type = json_type_array_node_type,
     .node.array = {
         .type = json_type_open_array_node_type,
-        .val.open.arg = &__12
+        .val.open.arg = &__13
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__13
+    .val.node = &__14
 };'
 ) -L node-open-array-dict-any2.new <(
 echo '$ set -o pipefail'

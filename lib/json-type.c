@@ -38,7 +38,10 @@
 #include "pool-alloc.h"
 #include "pretty-print.h"
 #include "file-buf.h"
+#define BITSET_NEED_DECL_ONLY
 #include "bit-set.h"
+#undef  BITSET_NEED_DECL_ONLY
+#include "va-args.h"
 #include "common.h"
 #include "error.h"
 
@@ -110,8 +113,18 @@ typedef void (*json_type_ruler_boolean_rule_t)(void*,
 typedef void (*json_type_ruler_string_rule_t)(void*,
     const struct json_text_pos_t*,
     const uchar_t*);
+typedef void (*json_type_ruler_string2_rule_t)(void*,
+    const struct json_text_pos_t*,
+    const uchar_t*, size_t);
 typedef void (*json_type_ruler_size_rule_t)(void*,
     const struct json_text_pos_t*,
+    size_t);
+typedef void (*json_type_ruler_expr_op_rule_t)(void*,
+    const struct json_text_pos_t*,
+    enum json_type_dict_expr_op_t);
+typedef void (*json_type_ruler_sz2_str_rule_t)(void*,
+    const struct json_text_pos_t*,
+    size_t, const uchar_t*,
     size_t);
 
 struct json_type_ruler_rules_t
@@ -126,7 +139,10 @@ struct json_type_ruler_rules_t
     json_type_ruler_empty_rule_t   mono_array_rule;
     json_type_ruler_size_rule_t    args_array_rule;
     json_type_ruler_size_rule_t    args_list_rule;
-    json_type_ruler_size_rule_t    args_dict_rule;
+    json_type_ruler_string2_rule_t expr_num_rule;
+    json_type_ruler_string2_rule_t expr_key_rule;
+    json_type_ruler_expr_op_rule_t expr_oper_rule;
+    json_type_ruler_sz2_str_rule_t args_dict_rule;
     json_type_ruler_size_rule_t    args_top_rule;
 };
 
@@ -281,8 +297,11 @@ static bool json_type_ruler_lookup_obj_type(
         __r;                                         \
     })
 
+#define JSON_TYPE_RULER_ERROR_POS_(p, e) \
+    JSON_TYPE_RULER_RESULT(err, p, e)
+
 #define JSON_TYPE_RULER_ERROR_POS(p, e) \
-    JSON_TYPE_RULER_RESULT(err, p,      \
+    JSON_TYPE_RULER_ERROR_POS_(p,       \
         json_type_ruler_error_ ## e)
 
 #define JSON_TYPE_RULER_ERROR_NODE(n, t, e)     \
@@ -321,15 +340,16 @@ static bool json_type_ruler_lookup_obj_type(
         }                                        \
     } while (0)
 
-#define JSON_TYPE_RULER_CALL_RULE_POS(n, p, ...) \
-    do {                                         \
-        if (ruler->rules != NULL &&              \
-            ruler->rules->n ## _rule != NULL) {  \
-            ruler->rules->n ## _rule(            \
-                ruler->rules_obj, &p,            \
-                ## __VA_ARGS__);                 \
-        }                                        \
+#define JSON_TYPE_RULER_CALL_RULE_POS_(r, n, p, ...) \
+    do {                                             \
+        if (r->rules != NULL &&                      \
+            r->rules->n ## _rule != NULL) {          \
+            r->rules->n ## _rule(r->rules_obj, &p,   \
+                ## __VA_ARGS__);                     \
+        }                                            \
     } while (0)
+#define JSON_TYPE_RULER_CALL_RULE_POS(n, p, ...) \
+    JSON_TYPE_RULER_CALL_RULE_POS_(ruler, n, p, ## __VA_ARGS__)
 
 #define JSON_TYPE_RULER_VAL_BASIC(v)                      \
     ({                                                    \
@@ -385,10 +405,10 @@ static bool json_type_ruler_lookup_obj_type(
         JSON_TYPE_RULER_VAL(object, list_obj);           \
     })
 
-#define JSON_TYPE_RULER_VAL_DICT_OBJ(v)                  \
-    ({                                                   \
-        JSON_TYPE_RULER_CALL_RULE(object, args_dict, v); \
-        JSON_TYPE_RULER_VAL(object, dict_obj);           \
+#define JSON_TYPE_RULER_VAL_DICT_OBJ(v, e, l)                  \
+    ({                                                         \
+        JSON_TYPE_RULER_CALL_RULE(object, args_dict, v, e, l); \
+        JSON_TYPE_RULER_VAL(object, dict_obj);                 \
     })
 
 #define JSON_TYPE_RULER_VAL_NAME_OBJ(p, v)             \
@@ -575,10 +595,12 @@ static const char* json_type_ruler_error_type_get_name(
     CASE(empty_obj_not_allowed);
     CASE(invalid_obj_first_key);
     CASE(invalid_type_obj_size_not_two);
+    CASE(invalid_type_obj_size_not_two_or_three);
     CASE(invalid_name_obj_size_not_two);
     CASE(invalid_plain_obj_size_not_one);
     CASE(invalid_type_obj_type_not_obj_arr_list_dict);
     CASE(invalid_type_obj_2nd_arg_not_args);
+    CASE(invalid_type_obj_3rd_arg_not_expr);
     CASE(invalid_name_obj_2nd_arg_not_type);
     CASE(invalid_plain_obj_type_not_null_bool_num_str);
     CASE(invalid_name_obj_name_not_str);
@@ -586,9 +608,14 @@ static const char* json_type_ruler_error_type_get_name(
     CASE(invalid_object_obj_args_not_array_of_name_objs);
     CASE(invalid_list_obj_args_not_of_type_array_of_types);
     CASE(invalid_dict_obj_args_not_array_of_name_objs);
+    CASE(invalid_dict_obj_expr_not_string);
     CASE(invalid_array_obj_args_neither_type_nor_array_of_types);
     CASE(invalid_array_elem_is_neither_type_nor_name_obj);
     CASE(invalid_array_elem_is_either_type_xor_name_obj);
+    CASE(invalid_dict_expr_unexpected_char);
+    CASE(invalid_dict_expr_unexpected_token);
+    CASE(invalid_dict_expr_unexpected_end_of_expr);
+    CASE(invalid_dict_expr_empty_quoted_key);
     default:
         UNEXPECT_VAR("%d", type);
     }
@@ -670,6 +697,561 @@ static void json_type_ruler_result_print_debug(
     do {} while (0)
 #endif
 
+#undef  PRINT_DEBUG_COND
+#define PRINT_DEBUG_COND expr->ruler->debug
+
+struct json_type_ruler_dict_expr_range_t
+{
+    const uchar_t* beg;
+    const uchar_t* end;
+};
+
+enum json_type_ruler_dict_expr_token_type_t
+{
+    json_type_ruler_dict_expr_token_type_bos    = SZ(1) << 0,
+    json_type_ruler_dict_expr_token_type_eos    = SZ(1) << 1,
+    json_type_ruler_dict_expr_token_type_alt    = SZ(1) << 2,
+    json_type_ruler_dict_expr_token_type_or     = SZ(1) << 3,
+    json_type_ruler_dict_expr_token_type_and    = SZ(1) << 4,
+    json_type_ruler_dict_expr_token_type_not    = SZ(1) << 5,
+    json_type_ruler_dict_expr_token_type_lparen = SZ(1) << 6,
+    json_type_ruler_dict_expr_token_type_rparen = SZ(1) << 7,
+    json_type_ruler_dict_expr_token_type_key    = SZ(1) << 8,
+    json_type_ruler_dict_expr_token_type_num    = SZ(1) << 9,
+};
+
+struct json_type_ruler_dict_expr_token_t
+{
+    enum json_type_ruler_dict_expr_token_type_t type;
+    struct json_type_ruler_dict_expr_range_t    lexeme;
+    struct json_text_pos_t                      pos;
+};
+
+struct json_type_ruler_dict_expr_t
+{
+    const struct json_type_ruler_t*          ruler;
+    struct json_type_ruler_dict_expr_range_t input;
+    const uchar_t*                           input_ptr;
+    struct json_text_pos_t                   input_pos;
+    struct json_type_ruler_dict_expr_token_t token;
+    struct json_type_ruler_dict_expr_token_t prev_tok;
+    struct json_type_ruler_result_t*         result;
+    size_t*                                  length;
+};
+
+#define JSON_TYPE_RULER_DICT_EXPR_RANGE_LEN(l)   \
+    (                                            \
+        STATIC(TYPEOF_IS(l, struct               \
+            json_type_ruler_dict_expr_range_t)), \
+        PTR_DIFF((l).end, (l).beg)               \
+    )
+#define JSON_TYPE_RULER_DICT_EXPR_RANGE(b, e)         \
+    ({                                                \
+        struct json_type_ruler_dict_expr_range_t __r; \
+        __r.beg = b;                                  \
+        __r.end = e;                                  \
+        __r;                                          \
+    })
+
+#define JSON_TYPE_RULER_DICT_EXPR_CALL_RULE(n, p, ...) \
+    do {                                               \
+        JSON_TYPE_RULER_CALL_RULE_POS_(expr->ruler,    \
+            expr_ ## n, p, ## __VA_ARGS__);            \
+        SIZE_POST_INC(*expr->length);                  \
+    } while (0)
+#define JSON_TYPE_RULER_DICT_EXPR_CALL_LIT_RULE(n)     \
+    do {                                               \
+        size_t __n =                                   \
+            JSON_TYPE_RULER_DICT_EXPR_RANGE_LEN(       \
+                expr->prev_tok.lexeme);                \
+        JSON_TYPE_RULER_DICT_EXPR_CALL_RULE(n,         \
+            expr->prev_tok.pos,                        \
+            expr->prev_tok.lexeme.beg,                 \
+            __n);                                      \
+    } while (0)
+#define JSON_TYPE_RULER_DICT_EXPR_CALL_OP_RULE(n, p) \
+    JSON_TYPE_RULER_DICT_EXPR_CALL_RULE(oper, p, \
+        json_type_dict_expr_op_ ## n)
+
+#define JSON_TYPE_RULER_DICT_EXPR_ERROR_(e, p) \
+    ({                                         \
+        *expr->result =                        \
+            JSON_TYPE_RULER_ERROR_POS_(p, e);  \
+        false;                                 \
+    })
+#define JSON_TYPE_RULER_DICT_EXPR_ERROR(e) \
+    JSON_TYPE_RULER_DICT_EXPR_ERROR_( \
+        json_type_ruler_error_invalid_dict_expr_ ## e, \
+        expr->input_pos)
+#define JSON_TYPE_RULER_DICT_EXPR_ERROR_TOK(e) \
+    JSON_TYPE_RULER_DICT_EXPR_ERROR_( \
+        e, expr->token.pos)
+
+#define JSON_TYPE_RULER_DICT_EXPR_ERROR_POS_(e, o, p)  \
+    ({                                                 \
+        struct json_error_pos_t __p = expr->input_pos; \
+        SIZE_ ## o ## _EQ(__p.col, p);                 \
+        JSON_TYPE_RULER_DICT_EXPR_ERROR_(              \
+            json_type_ruler_error_invalid_dict_expr_   \
+            ## e, __p);                                \
+    })
+#define JSON_TYPE_RULER_DICT_EXPR_ERROR_POS_ADD(e, p)  \
+    JSON_TYPE_RULER_DICT_EXPR_ERROR_POS_(e, ADD, p)
+#define JSON_TYPE_RULER_DICT_EXPR_ERROR_POS_SUB(e, p)  \
+    JSON_TYPE_RULER_DICT_EXPR_ERROR_POS_(e, SUB, p)
+
+#define JSON_TYPE_RULER_DICT_EXPR_NEXT_TOKEN() \
+    json_type_ruler_dict_expr_next_token(expr)
+
+#define JSON_TYPE_RULER_DICT_EXPR_NEED_TOKEN(t) \
+    json_type_ruler_dict_expr_need_token(expr, \
+        JSON_TYPE_RULER_DICT_EXPR_TOKEN(t))
+
+#define JSON_TYPE_RULER_DICT_EXPR_MISSED_TOKEN() \
+    json_type_ruler_dict_expr_missed_token(expr)
+
+#define JSON_TYPE_RULER_DICT_EXPR_EAT_TOKEN()  \
+    (                                          \
+        expr->prev_tok = expr->token,          \
+        JSON_TYPE_RULER_DICT_EXPR_NEXT_TOKEN() \
+    )
+
+#define JSON_TYPE_RULER_DICT_EXPR_TOKEN(n) \
+    json_type_ruler_dict_expr_token_type_ ## n
+
+#define JSON_TYPE_RULER_DICT_EXPR_PEEK_TOKEN(...) \
+    (                                             \
+        expr->token.type &                        \
+        (VA_ARGS_REPEAT(|,                        \
+            JSON_TYPE_RULER_DICT_EXPR_TOKEN,      \
+            __VA_ARGS__))                         \
+    )
+
+// stev: TRY_TOKEN has a special behaviour: when EAT_TOKEN
+// fails (equally: NEXT_TOKEN fails) then make the current
+// function fail returning 'false' to the caller!
+
+#define JSON_TYPE_RULER_DICT_EXPR_TRY_TOKEN(...)           \
+    (                                                      \
+        JSON_TYPE_RULER_DICT_EXPR_PEEK_TOKEN(__VA_ARGS__)  \
+        ? (                                                \
+            ({ if (!JSON_TYPE_RULER_DICT_EXPR_EAT_TOKEN()) \
+                return false; }),                          \
+            true                                           \
+          )                                                \
+        : (false)                                          \
+    )
+
+#define TOK(t) \
+    JSON_TYPE_RULER_DICT_EXPR_TOKEN(t)
+#define ERR(n) \
+    json_type_ruler_error_invalid_dict_expr_ ## n
+
+#define NEXT_TOKEN    JSON_TYPE_RULER_DICT_EXPR_NEXT_TOKEN
+#define NEED_TOKEN    JSON_TYPE_RULER_DICT_EXPR_NEED_TOKEN
+#define NEED_END()    JSON_TYPE_RULER_DICT_EXPR_NEED_TOKEN(eos)
+#define MISSED_TOKEN  JSON_TYPE_RULER_DICT_EXPR_MISSED_TOKEN
+#define EAT_TOKEN     JSON_TYPE_RULER_DICT_EXPR_EAT_TOKEN
+#define PEEK_TOKEN    JSON_TYPE_RULER_DICT_EXPR_PEEK_TOKEN
+#define TRY_TOKEN     JSON_TYPE_RULER_DICT_EXPR_TRY_TOKEN
+
+#define ERROR         JSON_TYPE_RULER_DICT_EXPR_ERROR
+#define ERROR_TOK     JSON_TYPE_RULER_DICT_EXPR_ERROR_TOK
+#define ERROR_POS_ADD JSON_TYPE_RULER_DICT_EXPR_ERROR_POS_ADD
+#define ERROR_POS_SUB JSON_TYPE_RULER_DICT_EXPR_ERROR_POS_SUB
+#define CALL_OP_RULE  JSON_TYPE_RULER_DICT_EXPR_CALL_OP_RULE
+#define CALL_LIT_RULE JSON_TYPE_RULER_DICT_EXPR_CALL_LIT_RULE
+#define PARSE(w)      json_type_ruler_dict_expr_parse_ ## w(expr)
+
+#define RANGE_LEN     JSON_TYPE_RULER_DICT_EXPR_RANGE_LEN
+#define RANGE         JSON_TYPE_RULER_DICT_EXPR_RANGE
+
+static void json_type_ruler_dict_expr_init(
+    struct json_type_ruler_dict_expr_t* expr,
+    const struct json_type_ruler_t* ruler,
+    const struct json_ast_string_node_t* node,
+    struct json_type_ruler_result_t* result,
+    size_t* length)
+{
+    const struct json_ast_node_t* a;
+
+    ASSERT(node != NULL);
+    ASSERT(node->buf.ptr != NULL);
+
+    memset(expr, 0, sizeof(*expr));
+
+    expr->ruler = ruler;
+
+    expr->input_ptr =
+    expr->input.beg =
+    expr->input.end = node->buf.ptr;
+    expr->input.end += node->buf.size;
+
+    a = JSON_AST_TO_NODE_CONST(node, string);
+    expr->input_pos = a->pos;
+
+    // stev: account for strings
+    // position starting at '"'
+    ASSERT_SIZE_INC_NO_OVERFLOW(
+        expr->input_pos.col);
+    expr->input_pos.col ++;
+
+    expr->token.type = TOK(bos);
+    expr->token.lexeme = RANGE(
+        expr->input_ptr,
+        expr->input_ptr);
+
+    expr->result = result;
+    expr->length = length;
+
+    *expr->length = 0;
+
+#ifdef JSON_DEBUG
+    PRINT_DEBUG_BEGIN("expr=");
+    pretty_print_string(stderr,
+        node->buf.ptr, node->buf.size,
+        pretty_print_string_quotes);
+    PRINT_DEBUG_END();
+#endif
+}
+
+static bool json_type_ruler_dict_expr_next_token(
+    struct json_type_ruler_dict_expr_t* expr)
+{
+    static const uchar_t escapes[128] = {
+        ['"'] = 1,  ['\\'] = 1, ['/'] = 1,
+        ['\b'] = 1, ['\f'] = 1, ['\n'] = 1,
+        ['\r'] = 1, ['\t'] = 1
+    };
+    static const size_t tokens[128] = {
+        ['|'] = TOK(or),
+        ['&'] = TOK(and),
+        ['~'] = TOK(not),
+        ['('] = TOK(lparen),
+        [')'] = TOK(rparen),
+        ['0'...'1'] = TOK(num),
+        ['a'...'z'] = TOK(key),
+        ['A'...'Z'] = TOK(key),
+        ['_'] = TOK(key),
+        ['`'] = TOK(key),
+    };
+
+    const uchar_t* p;
+    size_t t, n = 0;
+
+    ASSERT(
+        expr->input_ptr <=
+        expr->input.end);
+
+    for (p = expr->input_ptr;
+         p < expr->input.end;
+         p ++,
+         n ++) {
+        if (!isascii(*p))
+            break;
+
+        n += escapes[*p];
+
+        if (!isspace(*p))
+            break;
+    }
+
+    ASSERT_SIZE_ADD_NO_OVERFLOW(
+        expr->input_pos.col, n);
+    expr->input_pos.col += n;
+    expr->input_ptr = p;
+
+    if (p >= expr->input.end) {
+        expr->token.type = TOK(eos);
+        expr->token.lexeme = RANGE(p, p);
+        expr->token.pos = expr->input_pos;
+    }
+    else
+    if (isascii(*p) && (t = tokens[*p])) {
+        const uchar_t *q = p + 1;
+        size_t d;
+
+        n = 0;
+
+        switch (t) {
+
+        case TOK(or):
+            if (q < expr->input.end &&
+                *q == '|') {
+                t = TOK(alt);
+                q ++;
+            }
+            break;
+
+        case TOK(and):
+        case TOK(not):
+        case TOK(num):
+        case TOK(lparen):
+        case TOK(rparen):
+            break;
+
+        case TOK(key):
+            if (*p == '`') {
+                while (q < expr->input.end) {
+                    if (isascii(*q))
+                        n += escapes[*q];
+
+                    if (*q == '`') {
+                        const uchar_t* r = q + 1;
+
+                        if (r >= expr->input.end ||
+                            *r != '`')
+                            break;
+
+                        q ++;
+                    }
+
+                    q ++;
+                }
+                d = PTR_DIFF(q, p);
+
+                if (q >= expr->input.end)
+                    return ERROR_POS_ADD(
+                        unexpected_end_of_expr, d);
+
+                if (d == 1)
+                    return ERROR(empty_quoted_key);
+
+                ASSERT(*q == '`');
+                q ++;
+            }
+            else {
+                while (q < expr->input.end) {
+                    if (!isascii(*q))
+                        break;
+
+                    n += escapes[*q];
+
+                    if (!isalnum(*q) && *q != '_')
+                        break;
+
+                    q ++;
+                }
+            }
+            break;
+
+        default:
+            UNEXPECT_VAR("%zu", t);
+        }
+
+        expr->token.type = t;
+        expr->token.lexeme = RANGE(p, q);
+        expr->token.pos = expr->input_pos;
+
+        d = PTR_DIFF(q, p);
+        ASSERT_SIZE_ADD_NO_OVERFLOW(
+            expr->input_pos.col, d);
+        expr->input_pos.col += d;
+
+        ASSERT_SIZE_ADD_NO_OVERFLOW(
+            expr->input_pos.col, n);
+        expr->input_pos.col += n;
+
+        expr->input_ptr = q;
+    }
+    else {
+        size_t d =
+            isascii(*p) &&
+            escapes[*p];
+
+        return ERROR_POS_SUB(
+            unexpected_char, d);
+    }
+
+    return true;
+}
+
+static bool json_type_ruler_dict_expr_missed_token(
+    struct json_type_ruler_dict_expr_t* expr)
+{
+    return ERROR_TOK(
+        expr->token.type == TOK(eos)
+        ? ERR(unexpected_end_of_expr)
+        : ERR(unexpected_token));
+}
+
+static bool json_type_ruler_dict_expr_need_token(
+    struct json_type_ruler_dict_expr_t* expr,
+    enum json_type_ruler_dict_expr_token_type_t type)
+{
+    if (expr->token.type != type)
+        return MISSED_TOKEN();
+    if (type != TOK(eos))
+        return EAT_TOKEN();
+    else
+        return true;
+}
+
+static bool json_type_ruler_dict_expr_parse_bits(
+    struct json_type_ruler_dict_expr_t*);
+
+// prim : "~" prim
+//      | "(" bits ")"
+//      | KEY
+//      | NUM
+//      ;
+static bool json_type_ruler_dict_expr_parse_prim(
+    struct json_type_ruler_dict_expr_t* expr)
+{
+    struct json_text_pos_t p;
+
+    if (TRY_TOKEN(not)) {
+        p = expr->prev_tok.pos;
+
+        if (!PARSE(prim))
+            return false;
+
+        CALL_OP_RULE(not, p);
+    }
+    else
+    if (TRY_TOKEN(lparen)) {
+        if (!PARSE(bits) ||
+            !NEED_TOKEN(rparen))
+            return false;
+    }
+    else
+    if (TRY_TOKEN(key))
+        CALL_LIT_RULE(key);
+    else
+    if (TRY_TOKEN(num))
+        CALL_LIT_RULE(num);
+    else
+        return MISSED_TOKEN();
+
+    return true;
+}
+
+// term : prim ( [ "&" ] prim )*
+//      ;
+static bool json_type_ruler_dict_expr_parse_term(
+    struct json_type_ruler_dict_expr_t* expr)
+{
+    struct json_text_pos_t p;
+
+    if (!PARSE(prim))
+        return false;
+
+    // stev: important invariant before each
+    // call to PEEK_TOKEN in the loop below:
+    //   expr->prev_tok.type != TOK(and),
+    // otherwise cannot discriminate whether
+    // TRY_TOKEN got called or not by using
+    // this expression as indicator
+
+    // stev: the invariant holds true, since
+    // 'prim' expressions terminate with one
+    // of the tokens: ")", KEY or NUM!
+
+    while (PEEK_TOKEN(not, lparen, key, num) ||
+            TRY_TOKEN(and)) {
+        p = expr->prev_tok.type == TOK(and)
+            ? expr->prev_tok.pos
+            : expr->token.pos;
+
+        if (!PARSE(prim))
+            return false;
+
+        CALL_OP_RULE(and, p);
+    }
+
+    return true;
+}
+
+// bits : term ( "|" term )*
+//      ;
+static bool json_type_ruler_dict_expr_parse_bits(
+    struct json_type_ruler_dict_expr_t* expr)
+{
+    struct json_text_pos_t p;
+
+    if (!PARSE(term))
+        return false;
+
+    while (TRY_TOKEN(or)) {
+        p = expr->prev_tok.pos;
+
+        if (!PARSE(term))
+            return false;
+
+        CALL_OP_RULE(or, p);
+    }
+
+    return true;
+}
+
+// expr : bits ( "||" bits )*
+//      ;
+static bool json_type_ruler_dict_expr_parse_expr(
+    struct json_type_ruler_dict_expr_t* expr)
+{
+    struct json_text_pos_t p;
+
+    if (!PARSE(bits))
+        return false;
+
+    while (TRY_TOKEN(alt)) {
+        p = expr->prev_tok.pos;
+
+        if (!PARSE(bits))
+            return false;
+
+        CALL_OP_RULE(alt, p);
+    }
+
+    return true;
+}
+
+static bool json_type_ruler_dict_expr_parse(
+    struct json_type_ruler_dict_expr_t* expr)
+{
+    return
+        NEXT_TOKEN() &&
+        PARSE(expr) &&
+        NEED_END();
+}
+
+#undef RANGE
+#undef RANGE_LEN
+
+#undef PARSE
+#undef CALL_LIT_RULE
+#undef CALL_OP_RULE
+#undef ERROR_POS_SUB
+#undef ERROR_POS_ADD
+#undef ERROR_TOK
+#undef ERROR
+
+#undef TRY_TOKEN
+#undef PEEK_TOKEN
+#undef EAT_TOKEN
+#undef MISSED_TOKEN
+#undef NEED_END
+#undef NEED_TOKEN
+#undef NEXT_TOKEN
+
+#undef ERR
+#undef TOK
+
+static bool json_type_ruler_parse_dict_expr(
+    const struct json_type_ruler_t* ruler,
+    const struct json_ast_string_node_t* node,
+    struct json_type_ruler_result_t* res,
+    size_t* len)
+{
+    struct json_type_ruler_dict_expr_t e;
+
+    json_type_ruler_dict_expr_init(&e, ruler, node, res, len);
+    return json_type_ruler_dict_expr_parse(&e);
+}
+
+#undef  PRINT_DEBUG_COND
+#define PRINT_DEBUG_COND ruler->debug
+
 // stev: meta-rules: 
 // 
 // (1)  key      type of attached value
@@ -685,8 +1267,10 @@ static void json_type_ruler_result_print_debug(
 // (3) the first key of an object must be either `"type"', `"name"' or `"plain"';
 //
 // (4) the first key of an object determines completely its type:
-//       (a) when it is `"type"': the object must have exactly two arguments;
-//           the key of the second argument must be `"args"';
+//       (a) when it is `"type"': the object must have exactly two or three
+//           arguments; three arguments are allowed only for `"dict"' type
+//           objects; the key of the second argument must be `"args"' and
+//           the key of the third argument must be `"expr"';
 //       (b) when it is `"name"': the object must have exactly two arguments;
 //           the key of the second argument must be `"type"'
 //       (c) when it is `"plain"': the object must have exactly one argument
@@ -724,6 +1308,29 @@ static void json_type_ruler_result_print_debug(
 //           where $any is any type
 //       (c) the objects of form `{ "plain": $value }' where $value is allowed
 //           to be only `null' or of type boolean, number or string
+//       (d) the `"dict"' objects are allowed to be of the following extended
+//           form too:
+//             `{ "type": $type, "args": $args, "expr": "$expr" }',
+//           where $expr obeys the following rules:
+//              (i) syntactical rules:
+//                    expr : bits ( "||" bits )*
+//                         ;
+//                    bits : term ( "|" term )*
+//                         ;
+//                    term : prim ( [ "&" ] prim )*
+//                         ;
+//                    prim : "~" prim
+//                         | "(" bits ")"
+//                         | KEY
+//                         | NUM
+//                         ;
+//             (ii) lexical rules: 
+//                    KEY  : "`" ( [^`] | "``" )+ "`"
+//                         | [a-zA-Z_][0-9a-zA-Z_]*
+//                         ;
+//                    NUM  : [01]
+//                         ;
+//           KEY must also obey the lexical rules of making valid JSON strings
 
 static struct json_type_ruler_result_t
     json_type_ruler_visit(
@@ -784,6 +1391,8 @@ static struct json_type_ruler_result_t
     const struct json_ast_array_node_t* a;
     const struct json_ast_node_t *v, *w;
     enum json_type_ruler_obj_type_t t;
+    const uchar_t* e = NULL;
+    size_t l = 0;
 
     // meta-rule (4)
     if (node->size == 0)
@@ -809,15 +1418,43 @@ static struct json_type_ruler_result_t
                 v->pos, invalid_type_obj_type_not_obj_arr_list_dict);
 
         // meta-rule (4.a)
-        if (node->size != 2)
-            return JSON_TYPE_RULER_ERROR(
-                object, invalid_type_obj_size_not_two);
+        if (t == json_type_ruler_obj_type_dict) {
+            if (node->size != 2 && node->size != 3)
+                return JSON_TYPE_RULER_ERROR(
+                    object, invalid_type_obj_size_not_two_or_three);
+        }
+        else {
+            if (node->size != 2)
+                return JSON_TYPE_RULER_ERROR(
+                    object, invalid_type_obj_size_not_two);
+        }
 
         s = node->args[1].key;
         // meta-rule (4.a)
         if (strucmp(s->buf.ptr, "args"))
             return JSON_TYPE_RULER_ERROR(
                 object, invalid_type_obj_2nd_arg_not_args);
+
+        // meta-rule (4.a)
+        if (node->size == 3) {
+            s = node->args[2].key;
+
+            if (strucmp(s->buf.ptr, "expr"))
+                return JSON_TYPE_RULER_ERROR(
+                    object, invalid_type_obj_3rd_arg_not_expr);
+
+            v = node->args[2].val;
+            // meta-rule (9.d)
+            if (!(s = JSON_AST_NODE_AS_IF_CONST(v, string)))
+                return JSON_TYPE_RULER_ERROR_POS(
+                    v->pos, invalid_dict_obj_expr_not_string);
+
+            // meta-rule (9.d)
+            if (!json_type_ruler_parse_dict_expr(ruler, s, &r, &l))
+                return r;
+
+            e = s->buf.ptr;
+        }
 
         v = node->args[1].val;
         r = json_type_ruler_visit(ruler, v);
@@ -869,7 +1506,7 @@ static struct json_type_ruler_result_t
             if (JSON_TYPE_RULER_RESULT_VAL_IS_ARRAY_OF(r, name_objs) ||
                 JSON_TYPE_RULER_RESULT_VAL_IS_ARRAY_OF(r, size_zero)) {
                 a = JSON_AST_NODE_AS_CONST(v, array);
-                return JSON_TYPE_RULER_VAL_DICT_OBJ(a->size);
+                return JSON_TYPE_RULER_VAL_DICT_OBJ(a->size, e, l);
             }
             else
                 return JSON_TYPE_RULER_ERROR_POS(v->pos,
@@ -1058,6 +1695,13 @@ static bool json_type_ruler_eval(
 static void json_type_ruler_print_error_desc(
     enum json_type_ruler_error_type_t type, FILE* file)
 {
+    static const char* const dict_exprs[] = {
+        [0] = "char",
+        [1] = "token",
+        [2] = "end of expression",
+    };
+    size_t k = 0;
+
     switch (type) {
 
     CASE(invalid_top_value):
@@ -1083,6 +1727,11 @@ static void json_type_ruler_print_error_desc(
         fputs("invalid \"type\" object: arguments not of size two", file);
         break;
 
+    CASE(invalid_type_obj_size_not_two_or_three):
+        fputs("invalid \"type\" object: arguments not of size two or three",
+            file);
+        break;
+
     CASE(invalid_name_obj_size_not_two):
         fputs("invalid \"name\" object: arguments not of size two", file);
         break;
@@ -1093,6 +1742,11 @@ static void json_type_ruler_print_error_desc(
 
     CASE(invalid_type_obj_2nd_arg_not_args):
         fputs("invalid \"type\" object: key of second argument is not \"args\"",
+            file);
+        break;
+
+    CASE(invalid_type_obj_3rd_arg_not_expr):
+        fputs("invalid \"type\" object: key of third argument is not \"expr\"",
             file);
         break;
 
@@ -1131,6 +1785,11 @@ static void json_type_ruler_print_error_desc(
             " of \"name\" objects", file);
         break;
 
+    CASE(invalid_dict_obj_expr_not_string):
+        fputs("invalid \"dict\" object: value of \"expr\" must be a string",
+            file);
+        break;
+
     CASE(invalid_array_obj_args_neither_type_nor_array_of_types):
         fputs("invalid \"array\" object: value of \"args\" must be a type or "
             "an array of types", file);
@@ -1144,6 +1803,21 @@ static void json_type_ruler_print_error_desc(
     CASE(invalid_array_elem_is_either_type_xor_name_obj):
         fputs("invalid array: its elements must all be types or all be "
             "\"name\" objects", file);
+        break;
+
+    CASE(invalid_dict_expr_unexpected_char):
+        k ++;
+    CASE(invalid_dict_expr_unexpected_token):
+        k ++;
+    CASE(invalid_dict_expr_unexpected_end_of_expr): {
+        k = SIZE_SUB(SZ(2), k);
+        fprintf(file, "invalid dict expression: unexpected %s",
+            ARRAY_NULL_ELEM(dict_exprs, k));
+        break;
+    }
+
+    CASE(invalid_dict_expr_empty_quoted_key):
+        fputs("invalid dict expression: empty quoted key", file);
         break;
 
     default:
@@ -1473,6 +2147,33 @@ static const char* const json_type_object_sym_names[] = {
     CASE(node)
 };
 
+#undef  CASE
+#define CASE(n) [json_type_dict_expr_op_ ## n] = #n
+
+static const char* const json_type_dict_expr_ops[] = {
+    CASE(alt),
+    CASE(or),
+    CASE(and),
+    CASE(not),
+};
+
+#undef  CASE
+#define CASE(n) [json_type_dict_expr_num_ ## n] = #n
+
+static const char* const json_type_dict_expr_nums[] = {
+    CASE(zero),
+    CASE(one),
+};
+
+#undef  CASE
+#define CASE(n) [json_type_dict_expr_node_ ## n ## _type] = #n
+
+static const char* const json_type_dict_expr_node_types[] = {
+    CASE(key),
+    CASE(num),
+    CASE(op),
+};
+
 #ifdef JSON_DEBUG
 
 #undef  CASE
@@ -1502,6 +2203,15 @@ static void json_type_string_print_debug(
 {
     json_type_string_len_print_debug(
         str, strulen(str), true, file);
+}
+
+static void json_type_string_null_print_debug(
+    const uchar_t* str, FILE* file)
+{
+    if (str != NULL)
+        json_type_string_print_debug(str, file);
+    else
+        fputs("(nil)", file);
 }
 
 static void json_type_any_node_print_debug(
@@ -1547,15 +2257,16 @@ static void json_type_plain_node_print_debug(
     fputc('}', file);
 }
 
-static void json_type_object_node_print_debug(
-    const struct json_type_object_node_t* node, FILE* file)
+static void json_type_object_args_print_debug(
+    const struct json_type_object_node_arg_t* args, size_t size,
+    FILE* file)
 {
     const struct json_type_object_node_arg_t *p, *e;
 
-    fputs("{.args=[", file);
+    fputs(".args=[", file);
 
-    for (p = node->args,
-         e = p + node->size;
+    for (p = args,
+         e = p + size;
          p < e;
          p ++ ) {
         fputs("{.name=", file);
@@ -1567,7 +2278,18 @@ static void json_type_object_node_print_debug(
             fputc(' ', file);
     }
 
-    fprintf(file, "] .size=%zu}", node->size);
+    fprintf(file, "] .size=%zu", size);
+}
+
+static void json_type_object_node_print_debug(
+    const struct json_type_object_node_t* node, FILE* file)
+{
+    fputc('{', file);
+    json_type_object_args_print_debug(
+        node->args,
+        node->size,
+        file);
+    fputc('}', file);
 }
 
 static void json_type_object_node_null_print_debug(
@@ -1661,13 +2383,106 @@ static void json_type_list_node_print_debug(
     json_type_args_print_debug(node->args, node->size, file);
 }
 
-#define json_type_dict_node_null_print_debug \
-    json_type_object_node_null_print_debug
-#define json_type_dict_node_print_debug \
-    json_type_object_node_print_debug
+static void json_type_dict_expr_print_debug(
+    const struct json_type_dict_expr_t* expr, FILE* file)
+{
+    const struct json_type_dict_expr_node_t *p, *e;
+
+    fputs("{.text=", file);
+    json_type_string_print_debug(expr->text, file);
+
+    // stev: in a compiled type lib:
+    //   'expr->nodes' == NULL and
+    //   'expr->size' == 0
+    fputs(" .nodes=", file);
+
+    if (expr->nodes == NULL)
+        fputs("(nil)", file);
+    else {
+        fputc('[', file);
+
+        for (p = expr->nodes,
+             e = p + expr->size;
+             p < e;
+             p ++) {
+            fprintf(file, "{.type=%s", ARRAY_CHAR_NULL_ELEM(
+                json_type_dict_expr_node_types, p->type));
+
+#undef  CASE
+#define CASE(n) case json_type_dict_expr_node_ ## n ## _type
+
+            switch (p->type) {
+
+            CASE(key):
+                fputs(" .node.key=", file);
+                json_type_string_print_debug(p->node.key, file);
+                break;
+
+            CASE(num):
+                fprintf(file, " .node.num=%s", ARRAY_CHAR_NULL_ELEM(
+                    json_type_dict_expr_nums,
+                    p->node.num));
+                break;
+
+            CASE(op):
+                fprintf(file, " .node.op=%s", ARRAY_CHAR_NULL_ELEM(
+                    json_type_dict_expr_ops,
+                    p->node.op));
+                break;
+
+            default:
+                UNEXPECT_VAR("%d", p->type);
+            }
+
+            fprintf(file, " .pos={.line=%zu .col=%zu}}",
+                p->pos.line, p->pos.col);
+        }
+
+        fputc(']', file);
+    }
+
+    fprintf(file, " .size=%zu}", expr->size);
+}
+
+static void json_type_dict_expr_null_print_debug(
+    const struct json_type_dict_expr_t* expr, FILE* file)
+{
+    if (expr != NULL)
+        json_type_dict_expr_print_debug(expr, file);
+    else
+        fputs("(nil)", file);
+}
+
+#define json_type_dict_args_print_debug json_type_object_args_print_debug
+
+static void json_type_dict_node_print_debug(
+    const struct json_type_dict_node_t* node, FILE* file)
+{
+    fputs("{.expr=", file);
+    json_type_dict_expr_null_print_debug(
+        node->expr,
+        file);
+    json_type_dict_args_print_debug(
+        node->args,
+        node->size,
+        file);
+    fputc('}', file);
+}
+
+static void json_type_dict_node_null_print_debug(
+    const struct json_type_dict_node_t* node, FILE* file)
+{
+    if (node != NULL)
+        json_type_dict_node_print_debug(node, file);
+    else
+        fputs("(nil)", file);
+}
 
 static void json_type_list_attr_null_print_debug(
     const struct json_type_list_attr_t*, FILE*);
+
+static void json_type_dict_attr_null_print_debug(
+    const struct json_type_dict_attr_t*, FILE*);
 
 static void json_type_node_print_debug(
     const struct json_type_node_t* node, FILE* file)
@@ -1701,6 +2516,12 @@ static void json_type_node_print_debug(
         fputs(" .attr=", file);
         json_type_list_attr_null_print_debug(
             node->attr.list, file);
+    }
+    else
+    if (JSON_TYPE_NODE_IS_CONST(node, dict)) {
+        fputs(" .attr=", file);
+        json_type_dict_attr_null_print_debug(
+            node->attr.dict, file);
     }
 
     fputc('}', file);
@@ -1742,7 +2563,7 @@ static void json_type_object_sym_print_debug(
     fputc('}', file);
 }
 
-#endif
+#endif // JSON_DEBUG
 
 #define JSON_TYPE_AST_IS(n)    JSON_AST_NODE_IS(node, n)
 #define JSON_TYPE_AST_AS(n)    JSON_AST_NODE_AS(node, n)
@@ -1774,11 +2595,29 @@ union json_type_array_node_pack_t
 static void json_type_list_attr_print(
     const struct json_type_list_attr_t*, FILE*);
 
+static void json_type_dict_expr_print(
+    const struct json_type_dict_expr_t*, FILE*);
+
 static void json_type_dict_attr_print(
     const struct json_type_dict_attr_t*, FILE*);
 
+enum json_type_print_opts_t
+{
+    json_type_print_opts_expr = SZ(1) << 0,
+    json_type_print_opts_attr = SZ(1) << 1,
+
+    json_type_print_opts_not_attr =
+    json_type_print_opts_expr,
+
+    json_type_print_opts_none = 0,
+
+    json_type_print_opts_all =
+    json_type_print_opts_expr |
+    json_type_print_opts_attr,
+};
+
 static void json_type_print(const struct json_type_node_t* node,
-    FILE* file, bool attr)
+    FILE* file, enum json_type_print_opts_t opts)
 {
     union json_type_node_pack_t n;
 
@@ -1815,13 +2654,10 @@ static void json_type_print(const struct json_type_node_t* node,
         fputc('}', file);
     }
     else
-    if ((n.object = JSON_TYPE_NODE_AS_IF_CONST(node, object)) ||
-        (n.object = JSON_TYPE_NODE_AS_IF_CONST(node, dict))) {
+    if ((n.object = JSON_TYPE_NODE_AS_IF_CONST(node, object))) {
         const struct json_type_object_node_arg_t *p, *e;
 
-        fprintf(file, "{\"type\":\"%s\",\"args\":[",
-            JSON_TYPE_NODE_IS_CONST(node, object)
-            ? "object" : "dict");
+        fputs("{\"type\":\"object\",\"args\":[", file);
         for (p = n.object->args,
              e = p + n.object->size;
              p < e;
@@ -1829,20 +2665,12 @@ static void json_type_print(const struct json_type_node_t* node,
             fputs("{\"name\":", file);
             json_type_print_repr(p->name, true, file);
             fputs(",\"type\":", file);
-            json_type_print(p->type, file, attr);
+            json_type_print(p->type, file, opts);
             fputc('}', file);
             if (p < e - 1)
                 fputc(',', file);
         }
-        fputc(']', file);
-
-        if (attr &&
-            JSON_TYPE_NODE_IS_CONST(node, dict)) {
-            fputs(",\"attr\":", file);
-            json_type_dict_attr_print(node->attr.dict, file);
-        }
-
-        fputc('}', file);
+        fputs("]}", file);
     }
     else
     if ((n.array = JSON_TYPE_NODE_AS_IF_CONST(node, array))) {
@@ -1851,7 +2679,7 @@ static void json_type_print(const struct json_type_node_t* node,
         switch (n.array->type) {
 
         case json_type_open_array_node_type:
-            json_type_print(n.array->val.open.arg, file, attr);
+            json_type_print(n.array->val.open.arg, file, opts);
             break;
 
         case json_type_closed_array_node_type: {
@@ -1862,7 +2690,7 @@ static void json_type_print(const struct json_type_node_t* node,
                  e = p + n.array->val.closed.size;
                  p < e;
                  p ++) {
-                json_type_print(*p, file, attr);
+                json_type_print(*p, file, opts);
                 if (p < e - 1)
                     fputc(',', file);
             }
@@ -1885,15 +2713,53 @@ static void json_type_print(const struct json_type_node_t* node,
              e = p + n.list->size;
              p < e;
              p ++) {
-            json_type_print(*p, file, attr);
+            json_type_print(*p, file, opts);
             if (p < e - 1)
                 fputc(',', file);
         }
         fputc(']', file);
-        if (attr) {
+        if (opts & json_type_print_opts_attr) {
             fputs(",\"attr\":", file);
             json_type_list_attr_print(node->attr.list, file);
         }
+        fputc('}', file);
+    }
+    else
+    if ((n.dict = JSON_TYPE_NODE_AS_IF_CONST(node, dict))) {
+        const struct json_type_dict_node_arg_t *p, *e;
+
+        fputs("{\"type\":\"dict\",\"args\":[", file);
+        for (p = n.dict->args,
+             e = p + n.dict->size;
+             p < e;
+             p ++) {
+            fputs("{\"name\":", file);
+            json_type_print_repr(p->name, true, file);
+            fputs(",\"type\":", file);
+            json_type_print(p->type, file, opts);
+            fputc('}', file);
+            if (p < e - 1)
+                fputc(',', file);
+        }
+        fputc(']', file);
+
+        if (opts & json_type_print_opts_expr) {
+            if ((opts & json_type_print_opts_attr) ||
+                n.dict->expr != NULL)
+                fputs(",\"expr\":", file);
+
+            if (opts & json_type_print_opts_attr)
+                json_type_dict_expr_print(n.dict->expr, file);
+            else
+            if (n.dict->expr != NULL)
+                json_type_print_repr(n.dict->expr->text, true, file);
+        }
+
+        if (opts & json_type_print_opts_attr) {
+            fputs(",\"attr\":", file);
+            json_type_dict_attr_print(node->attr.dict, file);
+        }
+
         fputc('}', file);
     }
     else
@@ -1904,7 +2770,8 @@ static void json_type_node_print(
     const struct json_type_node_t* node,
     FILE* file)
 {
-    json_type_print(node, file, false);
+    json_type_print(node, file,
+        json_type_print_opts_not_attr);
 }
 
 static void json_type_node_print_complete(
@@ -1912,7 +2779,7 @@ static void json_type_node_print_complete(
     FILE* file)
 {
     fputc('`', file);
-    json_type_node_print(node, file);
+    json_type_print(node, file, 0);
     fputc('\'', file);
 }
 
@@ -1930,11 +2797,8 @@ static void json_type_node_print_base(
         JSON_TYPE_NODE_IS_CONST(node, plain))
         json_type_node_print_complete(node, file);
     else
-    if ((p.object = JSON_TYPE_NODE_AS_IF_CONST(node, object)) ||
-        (p.object = JSON_TYPE_NODE_AS_IF_CONST(node, dict))) {
-        fprintf(file, "`{\"type\":\"%s\",\"args\":[",
-            JSON_TYPE_NODE_IS_CONST(node, object)
-            ? "object" : "dict");
+    if ((p.object = JSON_TYPE_NODE_AS_IF_CONST(node, object))) {
+        fputs("`{\"type\":\"object\",\"args\":[", file);
         if (p.object->size) fputs("...", file);
         fputs("]}'", file);
     }
@@ -1958,6 +2822,12 @@ static void json_type_node_print_base(
             fputs("none", file);
     }
     else
+    if ((p.dict = JSON_TYPE_NODE_AS_IF_CONST(node, dict))) {
+        fputs("`{\"type\":\"dict\",\"args\":[", file);
+        if (p.dict->size) fputs("...", file);
+        fputs("]}'", file);
+    }
+    else
         UNEXPECT_VAR("%d", node->type);
 }
 
@@ -1967,17 +2837,18 @@ static void json_type_node_null_print(
     FILE* file)
 {
     if (node != NULL)
-        json_type_print(node, file, false);
+        json_type_print(node, file,
+            json_type_print_opts_not_attr);
     else
         fputs("(nil)", file);
 }
 #endif
 
 static void json_type_def_print(const struct json_type_def_t* def,
-    FILE* file, bool attr)
+    FILE* file, enum json_type_print_opts_t opts)
 {
     if (def->type == json_type_def_node_type)
-        json_type_print(def->val.node, file, attr);
+        json_type_print(def->val.node, file, opts);
     else
     if (def->type == json_type_def_defs_type) {
         const struct json_type_defs_arg_t *p, *e;
@@ -1990,7 +2861,7 @@ static void json_type_def_print(const struct json_type_def_t* def,
             fputs("{\"name\":", file);
             json_type_print_repr(p->name, true, file);
             fputs(",\"type\":", file);
-            json_type_print(p->type, file, attr);
+            json_type_print(p->type, file, opts);
             fputc('}', file);
             if (p < e - 1)
                 fputc(',', file);
@@ -2107,6 +2978,14 @@ static struct json_type_attrs_t json_type_node_get_attrs(
     if ((n.dict = JSON_TYPE_NODE_AS_IF_CONST(node, dict))) {
         const struct json_type_dict_node_arg_t *p, *e;
         size_t c;
+
+#ifdef JSON_TYPE_DICT_EXPR_GEN_COMPLETE_DEF
+        if (n.dict->expr != NULL)
+            r.ptr_count += 2;
+#else
+        if (n.dict->expr != NULL)
+            r.ptr_count ++;
+#endif
 
         for (p = n.dict->args,
              e = p + n.dict->size;
@@ -2751,6 +3630,101 @@ static void json_type_object_sym_gen_def(
         file);
 }
 
+static void json_type_dict_expr_gen_def(
+    const struct json_type_dict_expr_t* expr,
+    struct json_type_ptr_space_t* space,
+    FILE* file)
+{
+    const struct json_type_ptr_treap_node_t* u;
+#ifdef JSON_TYPE_DICT_EXPR_GEN_COMPLETE_DEF
+    const struct json_type_dict_expr_node_t *p, *e;
+    const struct json_type_ptr_treap_node_t* t;
+
+    t = JSON_TYPE_PTR_SPACE_INSERT(expr->nodes);
+
+    fprintf(file,
+        "static const struct json_type_dict_expr_node_t "
+            "__%zu[] = {\n",
+        t->val);
+
+    for (p = expr->nodes,
+         e = p + expr->size;
+         p < e;
+         p ++) {
+        fprintf(file,
+            "    {\n"
+            "        .type = json_type_dict_expr_node_%s_type,\n",
+            ARRAY_CHAR_NULL_ELEM(
+                json_type_dict_expr_node_types,
+                p->type));
+
+#undef  CASE
+#define CASE(n) case json_type_dict_expr_node_ ## n ## _type
+
+        switch (p->type) {
+
+        CASE(key):
+            fputs(
+                "        .node.key = (const uchar_t*) ", file);
+            json_type_print_repr(p->node.key, true, file);
+            fputc('\n', file);
+            break;
+
+        CASE(num):
+            fprintf(file,
+                "        .node.num = json_type_dict_expr_num_%s\n",
+                ARRAY_CHAR_NULL_ELEM(
+                    json_type_dict_expr_nums,
+                    p->node.num));
+            break;
+
+        CASE(op):
+            fprintf(file,
+                "        .node.op = json_type_dict_expr_op_%s\n",
+                ARRAY_CHAR_NULL_ELEM(
+                    json_type_dict_expr_ops,
+                    p->node.op));
+            break;
+
+        default:
+            UNEXPECT_VAR("%d", p->type);
+        }
+
+        fprintf(file,
+            "    }%s\n",
+            p < e - 1 ? "," : "");
+    }
+
+    fputs(
+        "};\n\n",
+        file);
+#endif // JSON_TYPE_DICT_EXPR_GEN_COMPLETE_DEF
+
+    u = JSON_TYPE_PTR_SPACE_INSERT(expr);
+
+    fprintf(file,
+        "static const struct json_type_dict_expr_t __%zu = {\n"
+        "    .text = (const uchar_t*) ",
+        u->val);
+
+    json_type_print_repr(expr->text, true, file);
+
+#ifdef JSON_TYPE_DICT_EXPR_GEN_COMPLETE_DEF
+    fprintf(file,
+        ",\n"
+        "    .nodes = __%zu,\n"
+        "    .size = %zu\n"
+        "};\n\n",
+        t->val,
+        expr->size);
+#else
+    fputs(
+        ",\n"
+        "};\n\n",
+        file);
+#endif
+}
+
 static void json_type_list_attr_gen_def(
     const struct json_type_list_attr_t*,
     struct json_type_ptr_space_t*,
@@ -3016,6 +3990,10 @@ static void json_type_node_gen_def(
     if ((n.dict = JSON_TYPE_NODE_AS_IF_CONST(node, dict))) {
         const struct json_type_dict_node_arg_t *p, *e;
 
+        if (n.dict->expr != NULL)
+            json_type_dict_expr_gen_def(
+                n.dict->expr, space, file);
+
         for (p = n.dict->args,
              e = p + n.dict->size;
              p < e;
@@ -3060,12 +4038,23 @@ static void json_type_node_gen_def(
             "static const struct json_type_node_t __%zu = {\n"
             "    .type = json_type_dict_node_type,\n"
             "    .attr.dict = &__%zu,\n"
-            "    .node.dict = {\n"
+            "    .node.dict = {\n",
+            t->val, v->val);
+
+        if (n.dict->expr != NULL) {
+            t = JSON_TYPE_PTR_SPACE_LOOKUP(n.dict->expr);
+
+            fprintf(file,
+                "        .expr = &__%zu,\n",
+                t->val);
+        }
+
+        fprintf(file,
             "        .args = __%zu,\n"
             "        .size = %zu\n"
             "    }\n"
             "};\n\n",
-            t->val, v->val, u->val, n.object->size);
+            u->val, n.dict->size);
     }
     else
         UNEXPECT_VAR("%d", node->type);
@@ -3567,7 +4556,37 @@ static enum trie_sym_cmp_t json_type_list_node_cmp(
         return trie_sym_cmp_gt;
 }
 
-#define json_type_dict_node_cmp json_type_object_node_cmp
+static enum trie_sym_cmp_t json_type_dict_node_cmp(
+    const struct json_type_dict_node_t* x,
+    const struct json_type_dict_node_t* y)
+{
+    const struct json_type_dict_node_arg_t *p, *q, *e;
+    const size_t n = x->size < y->size ? x->size : y->size;
+    enum trie_sym_cmp_t c;
+
+    // stev: 'x->expr' and 'y->expr' not taken
+    // as part of a "dict" type object proper
+
+    for (p = x->args,
+         q = y->args,
+         e = p + n;
+         p < e;
+         p ++,
+         q ++) {
+        c = trie_str_cmp(p->name, q->name);
+        if (c != trie_sym_cmp_eq)
+            return c;
+        c = json_type_node_cmp(p->type, q->type);
+        if (c != trie_sym_cmp_eq)
+            return c;
+    }
+    if (x->size == y->size)
+        return trie_sym_cmp_eq;
+    if (x->size < y->size)
+        return trie_sym_cmp_lt;
+    else
+        return trie_sym_cmp_gt;
+}
 
 static enum trie_sym_cmp_t json_type_node_cmp(
     const struct json_type_node_t* x,
@@ -4062,6 +5081,7 @@ static bool json_type_trie_node_is_not_plain_bit(
     )
 
 static const char json_type_print_base_comma_sep[] = ", ";
+static const char json_type_print_base_and_sep[] = " and ";
 static const char json_type_print_base_or_sep[] = " or ";
 
 static void json_type_trie_print_base(
@@ -4408,41 +5428,256 @@ static void json_type_list_attr_gen_def(
         b ? "}" : "");
 }
 
-static void json_type_dict_attr_print(
-    const struct json_type_dict_attr_t* attr,
+static void json_type_dict_expr_print(
+    const struct json_type_dict_expr_t* expr,
     FILE* file)
 {
-    json_type_dict_trie_print(attr, file);
+    if (expr == NULL)
+        fputs("null", file);
+    else {
+        const struct json_type_dict_expr_node_t *p, *e;
+
+        fputs("{\"text\":", file);
+        json_type_print_repr(expr->text, true, file);
+
+        // stev: in a compiled type lib:
+        //   'expr->nodes' == NULL and
+        //   'expr->size' == 0
+        fputs(",\"nodes\":", file);
+
+        if (expr->nodes == NULL)
+            fputs("null", file);
+        else {
+            fputc('[', file);
+
+            for (p = expr->nodes,
+                 e = p + expr->size;
+                 p < e;
+                 p ++) {
+                fprintf(file, "{\"%s\":", ARRAY_CHAR_NULL_ELEM(
+                    json_type_dict_expr_node_types,
+                    p->type));
+
+#undef  CASE
+#define CASE(n) case json_type_dict_expr_node_ ## n ## _type
+                switch (p->type) {
+
+                CASE(key):
+                    json_type_print_repr(p->node.key, true, file);
+                    break;
+
+                CASE(num):
+                    fprintf(file, "%d", p->node.num);
+                    break;
+
+                CASE(op):
+                    fprintf(file, "\"%s\"", ARRAY_CHAR_NULL_ELEM(
+                        json_type_dict_expr_ops,
+                        p->node.op));
+                    break;
+
+                default:
+                    UNEXPECT_VAR("%d", p->type);
+                }
+
+                fputc('}', file);
+                if (p < e - 1)
+                    fputc(',', file);
+            }
+
+            fputc(']', file);
+        }
+
+        fprintf(file, ",\"size\":%zu}", expr->size);
+    }
 }
+
+static void json_type_dict_attr_print(
+    const struct json_type_dict_attr_t* attr, FILE* file)
+{
+    const struct bit_set_t **p, **e;
+
+    fputs("{\"args\":", file);
+    json_type_dict_trie_print(attr->args, file);
+
+    fputs(",\"expr\":[", file);
+    for (p = attr->expr,
+         e = p + attr->size;
+         p < e;
+         p ++) {
+        bit_set_print(*p, file);
+        if (p < e - 1)
+            fputc(',', file);
+    }
+
+    fprintf(file, "],\"size\":%zu}", attr->size);
+}
+
+#ifdef JSON_DEBUG
+static void json_type_dict_attr_print_debug(
+    const struct json_type_dict_attr_t* attr, FILE* file)
+{
+    json_type_dict_attr_print(attr, file);
+}
+
+static void json_type_dict_attr_null_print_debug(
+    const struct json_type_dict_attr_t* attr, FILE* file)
+{
+    if (attr != NULL)
+        json_type_dict_attr_print_debug(attr, file);
+    else
+        fputs("(nil)", file);
+}
+#endif
 
 static size_t json_type_dict_attr_get_ptr_count(
     const struct json_type_dict_attr_t* dict)
 {
-    return 1 + json_type_dict_trie_get_node_count(
-        dict);
+    size_t r = 1;
+
+    r += 1 + json_type_dict_trie_get_node_count(
+            dict->args);
+
+    if (dict->expr != NULL) {
+        const struct bit_set_t **p, **e;
+
+        for (p = dict->expr,
+             e = p + dict->size;
+             p < e;
+             p ++) {
+            r += 1 + bit_set_get_ptr_count(*p);
+        }
+
+        r ++;
+    }
+
+    return r;
 }
+
+#define BITSET_NAME json_type
+#define BITSET_PTR_SPACE_TYPE \
+    struct json_type_ptr_space_t
+#define BITSET_PTR_SPACE_NODE_TYPE \
+    struct json_type_ptr_treap_node_t
+#define BITSET_VALIDATE_PTR_SPACE_INSERT \
+    JSON_TYPE_PTR_SPACE_VALIDATE_INSERT_
+#define BITSET_GEN_DEF_PTR_SPACE_LOOKUP \
+    JSON_TYPE_PTR_SPACE_LOOKUP
+#define BITSET_GEN_DEF_PTR_SPACE_INSERT \
+    JSON_TYPE_PTR_SPACE_GEN_DEF_INSERT_
+
+#define BITSET_NEED_GEN_DEF
+#define BITSET_NEED_VALIDATE
+#include "bit-set-impl.h"
+#undef  BITSET_NEED_VALIDATE
+#undef  BITSET_NEED_GEN_DEF
+
+#undef  JSON_TYPE_PTR_SPACE_INSERT
+#define JSON_TYPE_PTR_SPACE_INSERT \
+    JSON_TYPE_PTR_SPACE_VALIDATE_INSERT_
 
 static bool json_type_dict_attr_validate(
     const struct json_type_dict_attr_t* dict,
     struct json_type_ptr_space_t* space,
     const void** result)
 {
-    return json_type_dict_trie_validate(
-        dict, space, result);
+    JSON_TYPE_PTR_SPACE_INSERT(dict);
+
+    if (!json_type_dict_trie_validate(
+            dict->args, space, result))
+        return false;
+
+    if (dict->expr != NULL) {
+        const struct bit_set_t **p, **e;
+
+        for (p = dict->expr,
+             e = p + dict->size;
+             p < e;
+             p ++) {
+            if (!json_type_bit_set_validate(
+                    *p, space, result))
+                return false;
+        }
+    }
+
+    *result = NULL;
+    return true;
 }
+
+#undef  JSON_TYPE_PTR_SPACE_INSERT
+#define JSON_TYPE_PTR_SPACE_INSERT \
+    JSON_TYPE_PTR_SPACE_GEN_DEF_INSERT_
 
 static void json_type_dict_attr_gen_def(
     const struct json_type_dict_attr_t* dict,
     struct json_type_ptr_space_t* space,
     FILE* file)
 {
-    json_type_dict_trie_gen_def(
-        dict, space, file);
+    const struct json_type_ptr_treap_node_t* t;
+
+    json_type_dict_trie_gen_def(dict->args, space, file);
+
+    if (dict->expr != NULL) {
+        const struct bit_set_t **p, **e;
+
+        for (p = dict->expr,
+             e = p + dict->size;
+             p < e;
+             p ++) {
+            json_type_bit_set_gen_def(*p, space, file);
+        }
+
+        t = JSON_TYPE_PTR_SPACE_INSERT(dict->expr);
+        fprintf(file,
+            "static const struct bit_set_t* __%zu[] = {\n",
+            t->val);
+
+        for (p = dict->expr,
+             e = p + dict->size;
+             p < e;
+             p ++) {
+            t = JSON_TYPE_PTR_SPACE_LOOKUP(*p);
+            fprintf(file,
+                "    &__%zu,\n",
+                t->val);
+        }
+
+        fputs(
+            "    NULL\n"
+            "};\n\n",
+            file);
+    }
+
+    t = JSON_TYPE_PTR_SPACE_INSERT(dict);
+    fprintf(file,
+        "static const struct json_type_dict_attr_t __%zu = {\n",
+        t->val);
+
+    t = JSON_TYPE_PTR_SPACE_LOOKUP(dict->args);
+    fprintf(file,
+        "    .args = &__%zu%s\n",
+        t->val, dict->expr != NULL ? "," : "");
+
+    // dict->expr == NULL => dict->size == 0
+    ASSERT(dict->expr || !dict->size);
+
+    if (dict->expr != NULL) {
+        t = JSON_TYPE_PTR_SPACE_LOOKUP(dict->expr);
+        fprintf(file,
+            "    .expr = __%zu,\n"
+            "    .size = %zu\n",
+            t->val, dict->size);
+    }
+
+    fputs(
+        "};\n\n",
+        file);
 }
 
 enum json_type_lib_obj_type_t
 {
     json_type_lib_obj_arg_type,
+    json_type_lib_obj_expr_type,
     json_type_lib_obj_node_type,
     json_type_lib_obj_defs_type
 };
@@ -4452,6 +5687,7 @@ struct json_type_lib_obj_t
     enum json_type_lib_obj_type_t type;
     union {
         struct json_type_object_node_arg_t arg;
+        struct json_type_dict_expr_node_t  expr;
         const struct json_type_node_t*     node;
         const struct json_type_defs_t*     defs;
     };
@@ -4486,6 +5722,7 @@ struct json_type_lib_obj_t
 
 #define JSON_TYPE_LIB_STACK_PUSH_NODE(n) JSON_TYPE_LIB_STACK_PUSH(node, n)
 #define JSON_TYPE_LIB_STACK_PUSH_DEFS(d) JSON_TYPE_LIB_STACK_PUSH(defs, d)
+#define JSON_TYPE_LIB_STACK_PUSH_EXPR(e) JSON_TYPE_LIB_STACK_PUSH(expr, e)
 #define JSON_TYPE_LIB_STACK_PUSH_ARG(a)  JSON_TYPE_LIB_STACK_PUSH(arg, a)
 
 #define JSON_TYPE_LIB_STACK_SIZE()       JSON_TYPE_LIB_STACK_OP(STACK_SIZE)
@@ -4528,6 +5765,7 @@ struct json_type_lib_obj_t
 #define JSON_TYPE_LIB_OBJ_IS_NODE(o) JSON_TYPE_LIB_OBJ_IS(o, node)
 
 #define JSON_TYPE_LIB_OBJ_AS_ARG(o)  JSON_TYPE_LIB_OBJ_AS(o, arg)
+#define JSON_TYPE_LIB_OBJ_AS_EXPR(o) JSON_TYPE_LIB_OBJ_AS(o, expr)
 #define JSON_TYPE_LIB_OBJ_AS_NODE(o) JSON_TYPE_LIB_OBJ_AS(o, node)
 
 #define JSON_TYPE_LIB_OBJ_AS_IF_NODE(o) JSON_TYPE_LIB_OBJ_AS_IF(o, node)
@@ -4924,6 +6162,17 @@ static enum json_parse_status_t json_type_lib_text_do_parse(
             impl->ast,
             json_allow_literal_value_config,
             true);
+
+        // stev: having `"dict"' expressions comes at a
+        // price: cannot allow unicode escape sequences
+        // "\u...." in the input, since otherwise would
+        // be impossible to compute accurately textual
+        // positions inside expressions without special
+        // extra help from the JSON string parser
+        json_ast_config_set_param(
+            impl->ast,
+            json_disallow_unicode_esc_config,
+            true);
     }
 
     if (JSON_STATUS_IS(ok))
@@ -5101,10 +6350,30 @@ static struct json_type_dict_trie_t* json_type_lib_new_dict_trie(
     return t;
 }
 
+#define JSON_TYPE_ALLOCATE_BITSET(s) \
+    json_type_lib_allocate(lib, s, MEM_ALIGNOF(uchar_t))
+
+static struct bit_set_t* json_type_lib_new_bit_set(
+    struct json_type_lib_t* lib, size_t size)
+{
+    struct bit_set_t* s;
+
+    s = JSON_TYPE_LIB_ALLOCATE_STRUCT(bit_set_t);
+    BIT_SET_INIT(s, JSON_TYPE_ALLOCATE_BITSET, size);
+
+    return s;
+}
+
 static struct json_type_list_attr_t* json_type_lib_new_list_attr(
     struct json_type_lib_t* lib)
 {
     return JSON_TYPE_LIB_ALLOCATE_STRUCT(json_type_list_attr_t);
+}
+
+static struct json_type_dict_attr_t* json_type_lib_new_dict_attr(
+    struct json_type_lib_t* lib)
+{
+    return JSON_TYPE_LIB_ALLOCATE_STRUCT(json_type_dict_attr_t);
 }
 
 #define JSON_TYPE_LIB_ALLOCATE_ARRAY(t, n)           \
@@ -5114,6 +6383,25 @@ static struct json_type_list_attr_t* json_type_lib_new_list_attr(
         json_type_lib_allocate(lib, (n) * sizeof(t), \
             MEM_ALIGNOF(t[0]));                      \
     })
+
+static const struct bit_set_t** json_type_lib_new_dict_expr_attr(
+    struct json_type_lib_t* lib, size_t width, size_t size)
+{
+    const struct bit_set_t **r, **p, **e;
+
+    r = JSON_TYPE_LIB_ALLOCATE_ARRAY(
+            const struct bit_set_t*,
+            size);
+
+    for (p = r,
+         e = p + size;
+         p < e;
+         p ++) {
+        *p = json_type_lib_new_bit_set(lib, width);
+    }
+
+    return r;
+}
 
 static const uchar_t* json_type_lib_new_str(
     struct json_type_lib_t* lib, const uchar_t* str)
@@ -5204,7 +6492,7 @@ static struct json_type_node_t* json_type_lib_new_plain_node(
 
 static struct json_type_node_t* json_type_lib_new_object_node(
     struct json_type_lib_t* lib, const struct json_text_pos_t* pos,
-    size_t size, bool is_object)
+    size_t size)
 {
     struct json_type_object_node_arg_t* a;
     struct json_type_node_t* n;
@@ -5216,9 +6504,7 @@ static struct json_type_node_t* json_type_lib_new_object_node(
     n = json_type_lib_new_node(lib, pos);
     ASSERT(n != NULL);
 
-    n->type = is_object
-        ? json_type_object_node_type
-        : json_type_dict_node_type;
+    n->type = json_type_object_node_type;
     n->node.object.size = size;
     n->node.object.args = a;
     // stev: 'n->node.object.args' to be setup immediately
@@ -5284,6 +6570,102 @@ static struct json_type_node_t* json_type_lib_new_list_node(
     n->node.list.size = size;
     n->node.list.args = a;
     // stev: 'n->node.list.args' to be setup immediately
+
+    return n;
+}
+
+static const uchar_t* json_type_lib_new_expr_key(
+    struct json_type_lib_t* lib, const uchar_t* key,
+    size_t len)
+{
+    const uchar_t *e, *p;
+    uchar_t *q, *r;
+    size_t n = len;
+
+    ASSERT(key != NULL);
+    ASSERT(len > 0);
+
+    if (*key == '`') {
+        ASSERT(n > 2);
+        ASSERT(key[n - 1] == '`');
+
+        n -= 2;
+        for (p = key + 1,
+             e = p + n;
+             p < e;
+             p ++) {
+            if (*p == '`') {
+                VERIFY(++ p < e && *p == '`');
+                ASSERT_SIZE_DEC_NO_OVERFLOW(n);
+                n --;
+            }
+        }
+    }
+
+    ASSERT_SIZE_INC_NO_OVERFLOW(n);
+    r = JSON_TYPE_LIB_ALLOCATE_ARRAY(uchar_t, n + 1);
+
+    if (*key != '`') 
+        memcpy(r, key, n);
+    else {
+        for (p = key + 1,
+             q = r;
+             p < e;
+             p ++,
+             q ++) {
+            // stev: paranoia: repeating
+            // the VERIFY call above
+            if (*p == '`')
+                VERIFY(++ p < e && *p == '`');
+            *q = *p;
+        }
+    }
+    r[n] = 0;
+
+    return r;
+}
+
+static struct json_type_dict_expr_t* json_type_lib_new_dict_expr(
+    struct json_type_lib_t* lib, const uchar_t* text,
+    size_t size)
+{
+    struct json_type_dict_expr_node_t* a;
+    struct json_type_dict_expr_t* e;
+
+    a = JSON_TYPE_LIB_ALLOCATE_ARRAY(
+            struct json_type_dict_expr_node_t,
+            size);
+
+    e = JSON_TYPE_LIB_ALLOCATE_STRUCT(
+            json_type_dict_expr_t);
+    ASSERT(e != NULL);
+
+    e->text = text;
+    e->size = size;
+    e->nodes = a;
+    // stev: 'e->nodes' to be setup immediately
+
+    return e;
+}
+
+static struct json_type_node_t* json_type_lib_new_dict_node(
+    struct json_type_lib_t* lib, const struct json_text_pos_t* pos,
+    size_t size)
+{
+    struct json_type_dict_node_arg_t* a;
+    struct json_type_node_t* n;
+
+    a = JSON_TYPE_LIB_ALLOCATE_ARRAY(
+            struct json_type_dict_node_arg_t,
+            size);
+
+    n = json_type_lib_new_node(lib, pos);
+    ASSERT(n != NULL);
+
+    n->type = json_type_dict_node_type;
+    n->node.dict.size = size;
+    n->node.dict.args = a;
+    // stev: 'n->node.dict.args' to be setup immediately
 
     return n;
 }
@@ -5405,23 +6787,20 @@ static void json_type_lib_rules_arg_name(
     JSON_TYPE_LIB_STACK_PUSH_ARG(a);
 }
 
-static void json_type_lib_rules_args_object_base(
+static void json_type_lib_rules_args_object(
     struct json_type_lib_t* lib,
     const struct json_text_pos_t* pos,
-    size_t size, bool is_object)
+    size_t size)
 {
     struct json_type_node_t* n;
 
-    n = json_type_lib_new_object_node(
-        lib, pos, size, is_object);
+    n = json_type_lib_new_object_node(lib, pos, size);
     if (size > 0) {
         struct json_type_lib_obj_t *b, *p;
         struct json_type_object_node_t* o;
         struct json_type_object_node_arg_t* q;
 
-        o = is_object
-            ? JSON_TYPE_NODE_AS(n, object)
-            : JSON_TYPE_NODE_AS(n, dict);
+        o = JSON_TYPE_NODE_AS(n, object);
 
         ASSERT(o->size == size);
 
@@ -5439,15 +6818,6 @@ static void json_type_lib_rules_args_object_base(
     }
 
     JSON_TYPE_LIB_STACK_PUSH_NODE(n);
-}
-
-static void json_type_lib_rules_args_object(
-    struct json_type_lib_t* lib,
-    const struct json_text_pos_t* pos,
-    size_t size)
-{
-    json_type_lib_rules_args_object_base(
-        lib, pos, size, true);
 }
 
 static void json_type_lib_rules_mono_array(
@@ -5534,13 +6904,144 @@ static void json_type_lib_rules_args_list(
     JSON_TYPE_LIB_STACK_PUSH_NODE(n);
 }
 
+static void json_type_lib_rules_expr_num(
+    struct json_type_lib_t* lib,
+    const struct json_text_pos_t* pos,
+    const uchar_t* num, size_t len)
+{
+    struct json_type_dict_expr_node_t n;
+
+#ifdef JSON_DEBUG
+    PRINT_DEBUG_BEGIN("pos={%zu,%zu} num=",
+        pos->line, pos->col);
+    json_type_string_len_print_debug(
+        num, len, true, stderr);
+    PRINT_DEBUG_END();
+#endif
+
+    ASSERT(len == 1);
+    ASSERT(*num == '0' || *num == '1');
+
+    n.type =
+        json_type_dict_expr_node_num_type;
+    n.node.num = *num == '0'
+        ? json_type_dict_expr_num_zero
+        : json_type_dict_expr_num_one;
+    n.pos = *pos;
+
+    JSON_TYPE_LIB_STACK_PUSH_EXPR(n);
+}
+
+static void json_type_lib_rules_expr_key(
+    struct json_type_lib_t* lib,
+    const struct json_text_pos_t* pos,
+    const uchar_t* key, size_t len)
+{
+    struct json_type_dict_expr_node_t n;
+
+#ifdef JSON_DEBUG
+    PRINT_DEBUG_BEGIN("pos={%zu,%zu} key=",
+        pos->line, pos->col);
+    json_type_string_len_print_debug(
+        key, len, true, stderr);
+    PRINT_DEBUG_END();
+#endif
+
+    ASSERT(len > 0);
+
+    n.type =
+        json_type_dict_expr_node_key_type;
+    n.node.key =
+        json_type_lib_new_expr_key(lib, key, len);
+    n.pos = *pos;
+
+    JSON_TYPE_LIB_STACK_PUSH_EXPR(n);
+}
+
+static void json_type_lib_rules_expr_oper(
+    struct json_type_lib_t* lib,
+    const struct json_text_pos_t* pos,
+    enum json_type_dict_expr_op_t op)
+{
+    struct json_type_dict_expr_node_t n;
+
+    PRINT_DEBUG("pos={%zu,%zu} op=%s",
+        pos->line, pos->col, ARRAY_NULL_ELEM(
+            json_type_dict_expr_ops, op));
+
+    n.type = json_type_dict_expr_node_op_type;
+    n.node.op = op;
+    n.pos = *pos;
+
+    JSON_TYPE_LIB_STACK_PUSH_EXPR(n);
+}
+
 static void json_type_lib_rules_args_dict(
     struct json_type_lib_t* lib,
     const struct json_text_pos_t* pos,
-    size_t size)
+    size_t size, const uchar_t* text,
+    size_t expr)
 {
-    json_type_lib_rules_args_object_base(
-        lib, pos, size, false);
+    struct json_type_node_t* n;
+
+#ifdef JSON_DEBUG
+    PRINT_DEBUG_BEGIN(
+        "pos={%zu,%zu} size=%zu expr=%zu text=",
+        pos->line, pos->col, size, expr);
+    json_type_string_null_print_debug(
+        text, stderr);
+    PRINT_DEBUG_END();
+#endif
+
+    n = json_type_lib_new_dict_node(lib, pos, size);
+    if (size > 0) {
+        struct json_type_lib_obj_t *b, *p;
+        struct json_type_dict_node_arg_t* q;
+        struct json_type_dict_node_t* o;
+
+        o = JSON_TYPE_NODE_AS(n, dict);
+
+        ASSERT(o->size == size);
+
+        ASSERT(JSON_TYPE_LIB_STACK_SIZE() >= size);
+        for (b = JSON_TYPE_LIB_STACK_TOP_REF(),
+             p = b - SIZE_AS_INT(size - 1),
+             q = CONST_CAST(o->args,
+                struct json_type_dict_node_arg_t);
+             p <= b;
+             p ++,
+             q ++) {
+             *q = JSON_TYPE_LIB_OBJ_AS_ARG(p);
+        }
+        JSON_TYPE_LIB_STACK_POP_N(size - 1);
+    }
+
+    if (expr > 0) {
+        struct json_type_lib_obj_t *b, *p;
+        struct json_type_dict_expr_node_t* q;
+        struct json_type_dict_expr_t* e;
+        struct json_type_dict_node_t* o;
+
+        e = json_type_lib_new_dict_expr(lib, text, expr);
+        ASSERT(e->size == expr);
+
+        ASSERT(JSON_TYPE_LIB_STACK_SIZE() >= expr);
+        for (b = JSON_TYPE_LIB_STACK_TOP_REF(),
+             p = b - SIZE_AS_INT(expr - 1),
+             q = CONST_CAST(e->nodes,
+                struct json_type_dict_expr_node_t);
+             p <= b;
+             p ++,
+             q ++) {
+             *q = JSON_TYPE_LIB_OBJ_AS_EXPR(p);
+        }
+        JSON_TYPE_LIB_STACK_POP_N(expr - 1);
+
+        o = JSON_TYPE_NODE_AS(n, dict);
+        o->expr = e;
+    }
+
+    JSON_TYPE_LIB_STACK_PUSH_NODE(n);
 }
 
 static void json_type_lib_rules_args_top(
@@ -5603,7 +7104,16 @@ static const struct json_type_ruler_rules_t json_type_lib_rules = {
     .args_list_rule   = (json_type_ruler_size_rule_t)
                          json_type_lib_rules_args_list,
 
-    .args_dict_rule   = (json_type_ruler_size_rule_t)
+    .expr_num_rule    = (json_type_ruler_string2_rule_t)
+                         json_type_lib_rules_expr_num,
+
+    .expr_key_rule    = (json_type_ruler_string2_rule_t)
+                         json_type_lib_rules_expr_key,
+
+    .expr_oper_rule   = (json_type_ruler_expr_op_rule_t)
+                         json_type_lib_rules_expr_oper,
+
+    .args_dict_rule   = (json_type_ruler_sz2_str_rule_t)
                          json_type_lib_rules_args_dict,
 
     .args_top_rule    = (json_type_ruler_size_rule_t)
@@ -5711,6 +7221,12 @@ static void json_type_lib_attr_print_error_desc(
     CASE(invalid_dict_dup_key_name):
         fprintf(file, "invalid \"dict\" type object: "
             "duplicate key name (previous defined at %zu:%zu)",
+            attr->pos[1].line,
+            attr->pos[1].col);
+        break;
+    CASE(invalid_dict_expr_key_not_found):
+        fprintf(file, "invalid \"dict\" type object: "
+            "expression key not found (\"dict\" is defined at %zu:%zu)",
             attr->pos[1].line,
             attr->pos[1].col);
         break;
@@ -5841,6 +7357,7 @@ static const char* json_type_lib_attr_error_type_get_name(
     CASE(invalid_list_elem_is_list);
     CASE(invalid_list_elem_is_dict);
     CASE(invalid_dict_dup_key_name);
+    CASE(invalid_dict_expr_key_not_found);
     CASE(invalid_defs_dup_name);
     default:
         UNEXPECT_VAR("%d", type);
@@ -6736,16 +8253,246 @@ static void json_type_lib_rebalance_list_attrs(
             JSON_TYPE_TRIE_CONST_CAST(attr->closed_array));
 }
 
+static size_t json_type_dict_expr_get_alt_count(
+    const struct json_type_dict_expr_t* expr)
+{
+    const struct json_type_dict_expr_node_t *p, *e;
+    size_t r = 1;
+
+    ASSERT(expr != NULL);
+
+    for (p = expr->nodes,
+         e = p + expr->size;
+         p < e;
+         p ++) {
+        r += p->type == json_type_dict_expr_node_op_type &&
+             p->node.op == json_type_dict_expr_op_alt;
+    }
+
+    return r;
+}
+
+#ifdef JSON_DEBUG
+#define VSTACK_DEBUG
+#endif
+
+#define VSTACK_NAME      json_type_lib_dict_expr
+#define VSTACK_NODE_NAME json_type_lib_dict_expr_stack_node
+#define VSTACK_HEAD_TYPE struct bit_set_t
+
+#define VSTACK_NEED_HEAD
+#define VSTACK_NEED_GET_MEM_SIZE
+#include "vstack-impl.h"
+#undef  VSTACK_NEED_GET_MEM_SIZE
+#undef  VSTACK_NEED_HEAD
+
+#define JSON_TYPE_LIB_DICT_EXPR_BITSET_ALLOC(s, n, w)       \
+    ({                                                      \
+        STATIC(TYPEOF_IS(n,                                 \
+            struct json_type_lib_dict_expr_stack_node_t*)); \
+        STATIC(TYPEOF_IS_SIZET(__w));                       \
+        STATIC(TYPEOF_IS_SIZET(s));                         \
+        ASSERT((s) == __w);                                 \
+        (n)->ptr;                                           \
+    })
+#define JSON_TYPE_LIB_DICT_EXPR_STACK_PUSH(stack)             \
+    ({                                                        \
+        struct json_type_lib_dict_expr_stack_node_t* __n;     \
+        const size_t __w = BIT_SET_PTR_SIZE(dict->size);      \
+        STATIC(TYPEOF_IS(stack,                               \
+            struct json_type_lib_dict_expr_stack_t*));        \
+        __n = json_type_lib_dict_expr_stack_push(stack, __w); \
+        BIT_SET_INIT(                                         \
+            &__n->head, JSON_TYPE_LIB_DICT_EXPR_BITSET_ALLOC, \
+            dict->size, __n, __w);                            \
+        &__n->head;                                           \
+    })
+
+#define JSON_TYPE_LIB_DICT_EXPR_STACK_POP(stack) \
+    (                                            \
+        STATIC(TYPEOF_IS(stack, struct           \
+            json_type_lib_dict_expr_stack_t*)),  \
+        json_type_lib_dict_expr_stack_pop(stack) \
+    )
+
+#define JSON_TYPE_LIB_DICT_EXPR_STACK_TOP_0(stack) \
+    ({                                             \
+        ASSERT((stack)->top != NULL);              \
+        (stack)->top;                              \
+    })
+#define JSON_TYPE_LIB_DICT_EXPR_STACK_TOP_1(stack) \
+    ({                                             \
+        ASSERT((stack)->top != NULL);              \
+        ASSERT((stack)->top->prev != NULL);        \
+        (stack)->top->prev;                        \
+    })
+
+#define JSON_TYPE_LIB_DICT_EXPR_STACK_TOP(stack, n)           \
+    ({                                                        \
+        struct json_type_lib_dict_expr_stack_node_t* __n;     \
+        STATIC(TYPEOF_IS(stack,                               \
+            struct json_type_lib_dict_expr_stack_t*));        \
+        __n = JSON_TYPE_LIB_DICT_EXPR_STACK_TOP_ ## n(stack); \
+        &__n->head;                                           \
+    })
+
+#define JSON_TYPE_LIB_DICT_EXPR_STACK_IS_EMPTY(stack)  \
+    (                                                  \
+        STATIC(TYPEOF_IS(stack,                        \
+            struct json_type_lib_dict_expr_stack_t*)), \
+        (stack)->top == NULL                           \
+    )
+
+#define DICT_EXPR_STACK_PUSH()     JSON_TYPE_LIB_DICT_EXPR_STACK_PUSH(&s)
+#define DICT_EXPR_STACK_POP()      JSON_TYPE_LIB_DICT_EXPR_STACK_POP(&s)
+#define DICT_EXPR_STACK_TOP(k)     JSON_TYPE_LIB_DICT_EXPR_STACK_TOP(&s, k)
+#define DICT_EXPR_STACK_IS_EMPTY() JSON_TYPE_LIB_DICT_EXPR_STACK_IS_EMPTY(&s)
+
+static bool json_type_lib_gen_dict_expr_attrs(
+    struct json_type_lib_t* lib,
+    const struct json_type_dict_node_t* dict,
+    const struct json_type_dict_attr_t* attr)
+{
+    const struct json_type_dict_expr_node_t *p, *e;
+    struct json_type_lib_dict_expr_stack_t s;
+    const struct json_type_node_t* d;
+    struct bit_set_t *a, *b, *c;
+    size_t n, k = 0;
+
+    ASSERT(JSON_TYPE_LIB_IMPL_IS(text));
+
+    ASSERT(dict->expr != NULL);
+    ASSERT(dict->expr->size > 0);
+
+    n = json_type_lib_dict_expr_stack_get_mem_size(
+            BIT_SET_PTR_SIZE(dict->size),
+            dict->expr->size);
+    json_type_lib_dict_expr_stack_init(&s, n, n);
+
+    d = JSON_TYPE_TO_NODE_CONST(dict, dict);
+
+    for (p = dict->expr->nodes,
+         e = p + dict->expr->size;
+         p < e;
+         p ++) {
+        const struct json_type_dict_trie_node_t* n;
+        size_t i;
+
+        switch (p->type) {
+
+        case json_type_dict_expr_node_key_type:
+            if (!json_type_dict_trie_lookup_key(
+                    attr->args,
+                    p->node.key,
+                    &n)) {
+                json_type_lib_dict_expr_stack_done(&s);
+
+                return JSON_TYPE_LIB_ATTR_ERROR(
+                    invalid_dict_expr_key_not_found,
+                    p->pos, d->pos);
+            }
+            i = JSON_TYPE_DICT_TRIE_NODE_AS_VAL(n);
+
+            b = DICT_EXPR_STACK_PUSH();
+            BIT_SET_SET(b, i);
+            break;
+
+        case json_type_dict_expr_node_num_type:
+            b = DICT_EXPR_STACK_PUSH();
+
+            if (p->node.num == json_type_dict_expr_num_zero)
+                ; // stev: 'b' is already zeroed-out
+            else
+            if (p->node.num == json_type_dict_expr_num_one)
+                BIT_SET_SET_ALL(b);
+            else
+                UNEXPECT_VAR("%d", p->node.num);
+            break;
+
+        case json_type_dict_expr_node_op_type:
+            if (p->node.op == json_type_dict_expr_op_alt ||
+                p->node.op == json_type_dict_expr_op_or ||
+                p->node.op == json_type_dict_expr_op_and) {
+                b = DICT_EXPR_STACK_TOP(1);
+                c = DICT_EXPR_STACK_TOP(0);
+
+                if (p->node.op == json_type_dict_expr_op_or)
+                    BIT_SET_OR(b, c);
+                else
+                if (p->node.op == json_type_dict_expr_op_and)
+                    BIT_SET_AND(b, c);
+                else {
+                    ASSERT(k < attr->size);
+                    a = CONST_CAST(attr->expr[k],
+                            struct bit_set_t);
+                    k ++;
+
+                    BIT_SET_ASSIGN(a, b);
+                    BIT_SET_ASSIGN(b, c);
+                }
+
+                DICT_EXPR_STACK_POP();
+            }
+            else
+            if (p->node.op == json_type_dict_expr_op_not) {
+                b = DICT_EXPR_STACK_TOP(0);
+                BIT_SET_NEG(b);
+            }
+            else
+                UNEXPECT_VAR("%d", p->node.op);
+            break;
+
+        default:
+            UNEXPECT_VAR("%d", p->type);
+        }
+    }
+
+    ASSERT_SIZE_DEC_NO_OVERFLOW(
+        attr->size);
+    ASSERT(k == attr->size - 1);
+    a = CONST_CAST(attr->expr[k],
+            struct bit_set_t);
+
+    b = DICT_EXPR_STACK_TOP(0);
+    BIT_SET_ASSIGN(a, b);
+
+    DICT_EXPR_STACK_POP();
+    ENSURE(DICT_EXPR_STACK_IS_EMPTY(),
+        "invalid type lib dict expr stack: "
+        "not empty");
+
+    json_type_lib_dict_expr_stack_done(&s);
+
+    return true;
+}
+
+#undef DICT_EXPR_STACK_IS_EMPTY
+#undef DICT_EXPR_STACK_TOP
+#undef DICT_EXPR_STACK_POP
+#undef DICT_EXPR_STACK_PUSH
+
 static bool json_type_lib_gen_dict_attrs(
     struct json_type_lib_t* lib,
     const struct json_type_dict_node_t* dict,
     const struct json_type_dict_attr_t** result)
 {
     const struct json_type_dict_node_arg_t *p, *e;
-    struct json_type_dict_trie_t* r;
+    struct json_type_dict_attr_t* r;
     size_t k = 0;
 
-    r = json_type_lib_new_dict_trie(lib);
+    ASSERT(JSON_TYPE_LIB_IMPL_IS(text));
+
+    r = json_type_lib_new_dict_attr(lib);
+    r->args = json_type_lib_new_dict_trie(lib);
+
+    if (dict->expr != NULL) {
+        r->size =
+            json_type_dict_expr_get_alt_count(
+                dict->expr);
+        r->expr =
+            json_type_lib_new_dict_expr_attr(
+                lib, dict->size, r->size);
+    }
 
     for (p = dict->args,
          e = p + dict->size;
@@ -6753,7 +8500,9 @@ static bool json_type_lib_gen_dict_attrs(
          p ++) {
         const struct json_type_dict_trie_node_t* n;
 
-        if (!json_type_dict_trie_insert_key(r, p->name, &n)) {
+        if (!json_type_dict_trie_insert_key(
+                JSON_TYPE_DICT_TRIE_CONST_CAST(r->args),
+                p->name, &n)) {
             size_t k = JSON_TYPE_DICT_TRIE_NODE_AS_VAL(n);
             ASSERT(k < dict->size);
             return JSON_TYPE_LIB_ATTR_ERROR(
@@ -6762,6 +8511,10 @@ static bool json_type_lib_gen_dict_attrs(
         }
         *JSON_TYPE_DICT_TRIE_NODE_AS_VAL_REF(n) = k ++;
     }
+
+    if (r->expr != NULL &&
+        !json_type_lib_gen_dict_expr_attrs(lib, dict, r))
+        return false;
 
     *result = r;
     return true;
@@ -6774,7 +8527,7 @@ static void json_type_lib_rebalance_dict_attrs(
     ASSERT(JSON_TYPE_LIB_IMPL_IS(text));
 
     json_type_dict_trie_rebalance(
-        JSON_TYPE_DICT_TRIE_CONST_CAST(attr));
+        JSON_TYPE_DICT_TRIE_CONST_CAST(attr->args));
 }
 
 static bool json_type_lib_gen_node_attrs(
@@ -6871,8 +8624,7 @@ static bool json_type_lib_check_node_attrs(
         JSON_TYPE_NODE_IS_CONST(node, plain)) 
         ; // stev: nop
     else
-    if ((n.object = JSON_TYPE_NODE_AS_IF_CONST(node, object)) ||
-        (n.object = JSON_TYPE_NODE_AS_IF_CONST(node, dict))) {
+    if ((n.object = JSON_TYPE_NODE_AS_IF_CONST(node, object))) {
         const struct json_type_object_node_arg_t *p, *e;
 
         for (p = n.object->args,
@@ -6920,6 +8672,18 @@ static bool json_type_lib_check_node_attrs(
              p < e;
              p ++) {
             if (!json_type_lib_check_node_attrs(lib, *p))
+                return false;
+        }
+    }
+    else
+    if ((n.dict = JSON_TYPE_NODE_AS_IF_CONST(node, dict))) {
+        const struct json_type_dict_node_arg_t *p, *e;
+
+        for (p = n.dict->args,
+             e = p + n.dict->size;
+             p < e;
+             p ++) {
+            if (!json_type_lib_check_node_attrs(lib, p->type))
                 return false;
         }
     }
@@ -7547,7 +9311,9 @@ static bool json_type_lib_print_base(
     if (d == NULL)
         return false;
 
-    json_type_def_print(d, stdout, attr);
+    json_type_def_print(d, stdout, attr
+        ? json_type_print_opts_all
+        : json_type_print_opts_not_attr);
     fputc('\n', stdout);
 
     return true;
@@ -7622,6 +9388,7 @@ static json_type_node_printer_func_t
 
 struct json_type_check_error_printer_t
 {
+    bool and_sep;
     FILE* file;
     json_type_node_printer_func_t print;
     size_t nulls;
@@ -7633,12 +9400,13 @@ struct json_type_check_error_printer_t
 
 static void json_type_check_error_printer_init(
     struct json_type_check_error_printer_t* prt,
-    FILE* file)
+    bool and_sep, FILE* file)
 {
     memset(prt, 0, sizeof(
         struct json_type_check_error_printer_t));
 
     prt->print = json_type_check_error_get_node_printer();
+    prt->and_sep = and_sep;
     prt->file = file;
 }
 
@@ -7656,6 +9424,8 @@ static void json_type_check_error_printer_print_sep(
     if (prt->i > 0)
         fputs(prt->i < SIZE_DEC(prt->count)
             ? json_type_print_base_comma_sep
+            : prt->and_sep
+            ? json_type_print_base_and_sep
             : json_type_print_base_or_sep,
             prt->file);
 }
@@ -7730,7 +9500,7 @@ static void json_type_check_error_print_object_trie_key_arg(
     ASSERT(node != NULL);
     ASSERT(!JSON_TYPE_OBJECT_TRIE_SYM_IS(node->sym, node));
 
-    json_type_check_error_printer_init(&p, file);
+    json_type_check_error_printer_init(&p, false, file);
     p.count = json_type_object_trie_node_get_sib_count(node);
 
     json_type_object_trie_sib_iterator_init(&s, node, 0);
@@ -7761,22 +9531,23 @@ static void json_type_check_error_print_object_trie_key_arg(
     json_type_check_error_printer_done(&p);
 }
 
-static void json_type_check_error_print_dict_key_arg(
-    const struct json_type_check_error_dict_key_arg_t* dict,
-    FILE* file)
+static void json_type_check_error_print_dict_key_args(
+    const struct json_type_dict_node_t* node,
+    const struct bit_set_t* args,
+    bool bit, FILE* file)
 {
     struct json_type_check_error_printer_t p;
-    size_t i, n;
+    size_t i;
 
-    json_type_check_error_printer_init(&p, file);
+    json_type_check_error_printer_init(&p, bit, file);
 
-    n = bit_set_get_size(dict->args);
-    p.count = SIZE_SUB(dict->args->size, n);
+    p.count = bit_set_get_size(args);
+    if (!bit) p.count = SIZE_SUB(args->size, p.count);
 
-    for (i = 0; i < dict->args->size; i ++) {
-        if (!BIT_SET_TEST(dict->args, i))
+    for (i = 0; i < args->size; i ++) {
+        if (!!BIT_SET_TEST(args, i) == bit)
             json_type_check_error_printer_print_name(
-                &p, dict->node->args[i].name);
+                &p, node->args[i].name);
     }
 
     json_type_check_error_printer_done(&p);
@@ -7813,12 +9584,61 @@ static void json_type_check_error_key_arg_print_error_desc(
 
     case json_type_check_error_key_arg_dict_type:
         fputs(head, file);
-        json_type_check_error_print_dict_key_arg(
-            &arg->dict, file);
+        json_type_check_error_print_dict_key_args(
+            arg->dict.node,
+            arg->dict.args,
+            false, file);
         break;
 
     default:
         UNEXPECT_VAR("%d", arg->type);
+    }
+}
+
+static void json_type_check_error_bit_arg_print_error_desc(
+    const struct json_type_check_error_bit_arg_t* arg,
+    FILE* file)
+{
+    static const char* const ords[10] = {
+        [0] = "th", [1] = "st", [2] = "nd",
+        [3] = "rd", [4 ... 9] = "th"
+    };
+
+    BIT_SET_DECL_AUTO(args, b, arg->node->size);
+    const struct bit_set_t **p, **e;
+    struct bit_set_t* t;
+    size_t k = 1;
+
+    t = BIT_SET_INIT_AUTO(b);
+
+    fputs(": missing required args: ", file);
+
+    for (p = arg->attr->expr,
+         e = p + arg->attr->size;
+         p < e;
+         p ++) {
+        BIT_SET_ASSIGN(t, arg->args);
+
+        //  args: 1 0 1 0
+        //  =>
+        // ~args: 0 1 0 1
+        //  expr: 0 1 1 0
+        // --------------
+        //   &  : 0 1 0 0    
+        BIT_SET_NEG(t);
+        BIT_SET_AND(t, *p);
+
+        if (arg->attr->size > 1) {
+            fprintf(file, "%zu%s case: ",
+                k, ARRAY_CHAR_NULL_ELEM(ords, (k % 10)));
+            k ++;
+        }
+
+        json_type_check_error_print_dict_key_args(
+            arg->node, t, true, file);
+
+        if (arg->attr->size > 1 && p < e - 1)
+            fputs("; ", file);
     }
 }
 
@@ -7834,7 +9654,7 @@ static void json_type_check_error_print_object_trie_val_arg(
     ASSERT(node != NULL);
     ASSERT(JSON_TYPE_OBJECT_TRIE_SYM_IS(node->sym, node));
 
-    json_type_check_error_printer_init(&p, file);
+    json_type_check_error_printer_init(&p, false, file);
     p.count = json_type_object_trie_node_get_sib_count(node);
 
     json_type_object_trie_sib_iterator_init(&s, node, 0);
@@ -7893,7 +9713,7 @@ static void json_type_check_error_print_array_trie_val_arg(
     ASSERT(arg->n_arg == 0);
     ASSERT(arg->open != NULL || arg->closed != NULL);
 
-    json_type_check_error_printer_init(&p, file);
+    json_type_check_error_printer_init(&p, false, file);
 
     memset(&d0, 0, sizeof(d0));
     memset(&d1, 0, sizeof(d1));
@@ -7998,7 +9818,7 @@ static void json_type_check_error_print_array_trie_val_arg_n(
     ASSERT(arg->n_arg > 0);
     ASSERT(arg->open != NULL || arg->closed != NULL);
 
-    json_type_check_error_printer_init(&p, file);
+    json_type_check_error_printer_init(&p, false, file);
 
     if (arg->open)
         p.count ++;
@@ -8116,6 +9936,10 @@ static void json_type_check_error_arg_print_error_desc(
         json_type_check_error_key_arg_print_error_desc(
             &arg->key, file);
         break;
+    case json_type_check_error_arg_bit_type:
+        json_type_check_error_bit_arg_print_error_desc(
+            &arg->bit, file);
+        break;
     case json_type_check_error_arg_val_type:
         json_type_check_error_val_arg_print_error_desc(
             &arg->val, file);
@@ -8141,6 +9965,8 @@ static const char* json_type_check_error_type_get_desc(
         return "invalid argument name";
     case json_type_check_error_duplicate_arg_name:
         return "duplicate argument name";
+    case json_type_check_error_dict_expr_falsified:
+        return "\"dict\" expression falsified";
     default:
         UNEXPECT_VAR("%d", type);
     }
@@ -8173,6 +9999,7 @@ static const char* json_type_check_error_type_get_name(
     CASE(too_few_args);
     CASE(invalid_arg_name);
     CASE(duplicate_arg_name);
+    CASE(dict_expr_falsified);
     default:
         UNEXPECT_VAR("%d", type);
     }
@@ -8239,6 +10066,19 @@ static void json_type_check_error_key_arg_print_error_debug(
     fputc('}', file);
 }
 
+static void json_type_check_error_bit_arg_print_error_debug(
+    const struct json_type_check_error_bit_arg_t* arg,
+    FILE* file)
+{
+    fputs("{.node=", file);
+    json_type_dict_node_print_debug(arg->node, file);
+    fputs(" .args=", file);
+    bit_set_print_debug(arg->args, file);
+    fputs(" .attr=", file);
+    json_type_dict_attr_print_debug(arg->attr, file);
+    fputc('}', file);
+}
+
 #undef  CASE
 #define CASE(E) \
     case json_type_check_error_val_arg_ ## E ## _type: \
@@ -8297,6 +10137,7 @@ static const char* json_type_check_error_arg_type_get_name(
     switch (type) {
     CASE(none);
     CASE(key);
+    CASE(bit);
     CASE(val);
     default:
         UNEXPECT_VAR("%d", type);
@@ -8317,6 +10158,11 @@ static void json_type_check_error_arg_print_error_debug(
         fputs(" .key=", file);
         json_type_check_error_key_arg_print_error_debug(
             &arg->key, file);
+        break;
+    case json_type_check_error_arg_bit_type:
+        fputs(" .bit=", file);
+        json_type_check_error_bit_arg_print_error_debug(
+            &arg->bit, file);
         break;
     case json_type_check_error_arg_val_type:
         fputs(" .val=", file);
@@ -8521,11 +10367,9 @@ struct json_type_obj_t
 #define JSON_TYPE_STACK_POP()     STACK_POP(&type->obj_stack)
 #define JSON_TYPE_STACK_TOP_REF() STACK_TOP_REF(&type->obj_stack)
 
-#ifdef JSON_DEBUG
-#define VSTACK_DEBUG
-#endif
-
+#undef  VSTACK_NAME
 #define VSTACK_NAME      json_type_var
+#undef  VSTACK_NODE_NAME
 #define VSTACK_NODE_NAME json_type_var_stack_node
 
 #include "vstack-impl.h"
@@ -8725,18 +10569,23 @@ struct json_type_t
         JSON_TYPE_CHECK_ERROR_(e);               \
     })
 
-#define JSON_TYPE_CHECK_ERROR_KEY(e, a, t)       \
-    ({                                           \
-        STATIC(                                  \
-            json_type_check_error_ ## t !=       \
-            json_type_check_error_none);         \
-        e.type =                                 \
-            json_type_check_error_ ## t;         \
-        e.arg.type =                             \
-            json_type_check_error_arg_key_type;  \
-        e.arg.key = a;                           \
-        JSON_TYPE_CHECK_ERROR_(e);               \
+#define JSON_TYPE_CHECK_ERROR_ARG(n, e, a, t)         \
+    ({                                                \
+        STATIC(                                       \
+            json_type_check_error_ ## t !=            \
+            json_type_check_error_none);              \
+        e.type =                                      \
+            json_type_check_error_ ## t;              \
+        e.arg.type =                                  \
+            json_type_check_error_arg_ ## n ## _type; \
+        e.arg.n = a;                                  \
+        JSON_TYPE_CHECK_ERROR_(e);                    \
     })
+
+#define JSON_TYPE_CHECK_ERROR_KEY(e, a, t) \
+    JSON_TYPE_CHECK_ERROR_ARG(key, e, a, t)
+#define JSON_TYPE_CHECK_ERROR_BIT(e, a, t) \
+    JSON_TYPE_CHECK_ERROR_ARG(bit, e, a, t)
 
 #define JSON_TYPE_CHECK_ERROR_CODE(e)                 \
     ({                                                \
@@ -9796,6 +11645,38 @@ static bool json_type_check_node(
     UNEXPECT_VAR("%d", obj->type);
 }
 
+static bool json_type_check_dict_node_expr(
+    const struct json_type_dict_node_t* dict,
+    const struct bit_set_t* args,
+    struct json_type_check_error_bit_arg_t* err)
+{
+    const struct json_type_dict_attr_t* a;
+    const struct json_type_node_t* n;
+    const struct bit_set_t **p, **e;
+
+    ASSERT(dict->expr != NULL);
+
+    n = JSON_TYPE_TO_NODE_CONST(dict, dict);
+    a = n->attr.dict;
+
+    ASSERT(a->size > 0);
+    ASSERT(a->expr != NULL);
+
+    for (p = a->expr,
+         e = p + a->size;
+         p < e;
+         p ++) {
+        if (BIT_SET_IS_AND_EQUAL(args, *p))
+            return true;
+    }
+
+    err->node = dict;
+    err->args = args;
+    err->attr = a;
+
+    return false;
+}
+
 static bool json_type_object_trie_is_name_sym(
     const void* obj UNUSED,
     const struct json_type_object_trie_node_t* node)
@@ -10029,7 +11910,8 @@ static bool json_type_object_key(struct json_type_t* type,
             return JSON_TYPE_CHECK_ERROR(e, too_many_args);
 
         n = JSON_TYPE_TO_NODE_CONST(o->dict, dict);
-        if (!json_type_dict_trie_lookup_key(n->attr.dict, key, &t)) {
+        if (!json_type_dict_trie_lookup_key(
+                n->attr.dict->args, key, &t)) {
             struct json_type_check_error_key_arg_t a;
 
             a.type = json_type_check_error_key_arg_dict_type;
@@ -10160,8 +12042,17 @@ static bool json_type_object_end(struct json_type_t* type)
     }
     else
     if (JSON_TYPE_OBJ_ARGS_IS(o, dict)) {
+        struct json_type_check_error_bit_arg_t a;
+
         ASSERT(o->dict != NULL);
         ASSERT(o->n_arg / 2 <= o->dict->size);
+
+        if (o->dict->expr != NULL &&
+            !json_type_check_dict_node_expr(
+                o->dict, &o->attr.dict.args, &a)) {
+            return JSON_TYPE_CHECK_ERROR_BIT(
+                e, a, dict_expr_falsified);
+        }
     }
     else
         UNEXPECT_VAR("%d", o->type);

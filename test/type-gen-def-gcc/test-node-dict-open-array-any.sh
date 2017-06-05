@@ -65,23 +65,26 @@ static const struct json_type_dict_trie_node_t __5 = {
 static const struct json_type_dict_trie_t __6 = {
     .root = &__5
 };
-static const struct json_type_dict_node_arg_t __7[] = {
+static const struct json_type_dict_attr_t __7 = {
+    .args = &__6
+};
+static const struct json_type_dict_node_arg_t __8[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__1
     }
 };
-static const struct json_type_node_t __8 = {
+static const struct json_type_node_t __9 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__6,
+    .attr.dict = &__7,
     .node.dict = {
-        .args = __7,
+        .args = __8,
         .size = 1
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__8
+    .val.node = &__9
 };
 $ json <<< '\''{"type":"dict","args":[{"name":"foo","type":{"type":"array","args":"null"}}]}'\''
 \#include "json-type.h"
@@ -119,23 +122,26 @@ static const struct json_type_dict_trie_node_t __5 = {
 static const struct json_type_dict_trie_t __6 = {
     .root = &__5
 };
-static const struct json_type_dict_node_arg_t __7[] = {
+static const struct json_type_dict_attr_t __7 = {
+    .args = &__6
+};
+static const struct json_type_dict_node_arg_t __8[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__1
     }
 };
-static const struct json_type_node_t __8 = {
+static const struct json_type_node_t __9 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__6,
+    .attr.dict = &__7,
     .node.dict = {
-        .args = __7,
+        .args = __8,
         .size = 1
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__8
+    .val.node = &__9
 };
 $ json <<< '\''{"type":"dict","args":[{"name":"foo","type":{"type":"array","args":"boolean"}}]}'\''
 \#include "json-type.h"
@@ -173,23 +179,26 @@ static const struct json_type_dict_trie_node_t __5 = {
 static const struct json_type_dict_trie_t __6 = {
     .root = &__5
 };
-static const struct json_type_dict_node_arg_t __7[] = {
+static const struct json_type_dict_attr_t __7 = {
+    .args = &__6
+};
+static const struct json_type_dict_node_arg_t __8[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__1
     }
 };
-static const struct json_type_node_t __8 = {
+static const struct json_type_node_t __9 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__6,
+    .attr.dict = &__7,
     .node.dict = {
-        .args = __7,
+        .args = __8,
         .size = 1
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__8
+    .val.node = &__9
 };
 $ json <<< '\''{"type":"dict","args":[{"name":"foo","type":{"type":"array","args":"number"}}]}'\''
 \#include "json-type.h"
@@ -227,23 +236,26 @@ static const struct json_type_dict_trie_node_t __5 = {
 static const struct json_type_dict_trie_t __6 = {
     .root = &__5
 };
-static const struct json_type_dict_node_arg_t __7[] = {
+static const struct json_type_dict_attr_t __7 = {
+    .args = &__6
+};
+static const struct json_type_dict_node_arg_t __8[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__1
     }
 };
-static const struct json_type_node_t __8 = {
+static const struct json_type_node_t __9 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__6,
+    .attr.dict = &__7,
     .node.dict = {
-        .args = __7,
+        .args = __8,
         .size = 1
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__8
+    .val.node = &__9
 };
 $ json <<< '\''{"type":"dict","args":[{"name":"foo","type":{"type":"array","args":"string"}}]}'\''
 \#include "json-type.h"
@@ -281,23 +293,26 @@ static const struct json_type_dict_trie_node_t __5 = {
 static const struct json_type_dict_trie_t __6 = {
     .root = &__5
 };
-static const struct json_type_dict_node_arg_t __7[] = {
+static const struct json_type_dict_attr_t __7 = {
+    .args = &__6
+};
+static const struct json_type_dict_node_arg_t __8[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__1
     }
 };
-static const struct json_type_node_t __8 = {
+static const struct json_type_node_t __9 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__6,
+    .attr.dict = &__7,
     .node.dict = {
-        .args = __7,
+        .args = __8,
         .size = 1
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__8
+    .val.node = &__9
 };
 $ json <<< '\''{"type":"dict","args":[{"name":"foo","type":{"type":"array","args":"object"}}]}'\''
 \#include "json-type.h"
@@ -335,23 +350,26 @@ static const struct json_type_dict_trie_node_t __5 = {
 static const struct json_type_dict_trie_t __6 = {
     .root = &__5
 };
-static const struct json_type_dict_node_arg_t __7[] = {
+static const struct json_type_dict_attr_t __7 = {
+    .args = &__6
+};
+static const struct json_type_dict_node_arg_t __8[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__1
     }
 };
-static const struct json_type_node_t __8 = {
+static const struct json_type_node_t __9 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__6,
+    .attr.dict = &__7,
     .node.dict = {
-        .args = __7,
+        .args = __8,
         .size = 1
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__8
+    .val.node = &__9
 };
 $ json <<< '\''{"type":"dict","args":[{"name":"foo","type":{"type":"array","args":"array"}}]}'\''
 \#include "json-type.h"
@@ -389,23 +407,26 @@ static const struct json_type_dict_trie_node_t __5 = {
 static const struct json_type_dict_trie_t __6 = {
     .root = &__5
 };
-static const struct json_type_dict_node_arg_t __7[] = {
+static const struct json_type_dict_attr_t __7 = {
+    .args = &__6
+};
+static const struct json_type_dict_node_arg_t __8[] = {
     {
         .name = (const uchar_t*) "foo",
         .type = &__1
     }
 };
-static const struct json_type_node_t __8 = {
+static const struct json_type_node_t __9 = {
     .type = json_type_dict_node_type,
-    .attr.dict = &__6,
+    .attr.dict = &__7,
     .node.dict = {
-        .args = __7,
+        .args = __8,
         .size = 1
     }
 };
 static const struct json_type_def_t MODULE_TYPE_DEF = {
     .type = json_type_def_node_type,
-    .val.node = &__8
+    .val.node = &__9
 };'
 ) -L node-dict-open-array-any.new <(
 echo '$ set -o pipefail'
