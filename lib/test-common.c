@@ -34,11 +34,7 @@
 
 const char stdin_name[] = "<stdin>";
 
-static void error(const char* fmt, ...)
-    PRINTF(1)
-    NORETURN;
-
-static void error(const char* fmt, ...)
+void error(const char* fmt, ...)
 {
     va_list arg;
 
@@ -143,7 +139,7 @@ static size_t strtosz(
 #error unexpected SIZE_MAX > UULONG_MAX
 #endif
 
-static size_t parse_num(
+size_t parse_num(
     const char* p, const char** q, int b)
 {
     if (!isdigit(*p)) {

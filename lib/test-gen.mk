@@ -23,4 +23,6 @@ SRCS := common.c \
 
 include test-common.mk
 
+CFLAGS += -lm
+
 

@@ -24,14 +24,17 @@
 #include <string.h>
 #include <stdio.h>
 #include <sys/time.h>
+#include <errno.h>
+#include <math.h>
 
 #include "common.h"
 #include "ptr-traits.h"
+#include "bit-set.h"
 
 #include "test-common.h"
 
 const char program[] = STRINGIFY(PROGRAM);
-const char verdate[] = "0.1 -- 2017-04-05 16:49"; // $ date +'%F %R'
+const char verdate[] = "0.2 -- 2017-05-31 09:55"; // $ date +'%F %R'
 
 const char help[] = 
 "usage: %s [ACTION|OPTION]...\n"
@@ -39,8 +42,19 @@ const char help[] =
 "  -T|--gen-type        generate json type\n"
 "  -V|--gen-value       generate JSON value (default)\n"
 "and the options are:\n"
+"  -a|--alpha-keys      generate alphabetical keys instead\n"
+"                         of numerical\n"
 "  -d|--depth=NUM       depth of generated JSON objects\n"
 "                         (default value: 2)\n"
+"  -e|--expr=EXPR       when action is `-T|--gen-type' and\n"
+"                         the type generated are \"dict\"s,\n"
+"                         generate \"expr\" expressions; EXPR\n"
+"                         is a comma-separated list of strings\n"
+"                       when action is `-V|--gen-value' and\n"
+"                         the type generated are \"dict\"s,\n"
+"                         generate only the specified keys;\n"
+"                         EXPR is a semicolon-separated list\n"
+"                         of comma-separated list of key names\n"
 "  -k|--n-key=NUM       number of keys on first generated\n"
 "                         level of JSON objects (default\n"
 "                         value: 4)\n"
@@ -79,8 +93,10 @@ struct options_t
                  action;
     enum options_json_type_t
                  json_type;
+    bits_t       alpha_keys: 1;
     bits_t       plain_types: 1;
     bits_t       randomize: 1;
+    const char*  expr;
     size_t       depth;
     size_t       nkey;
     size_t       div;
@@ -116,21 +132,26 @@ static void options_dump(const struct options_t* opts)
     size_t i;
 
 #define NAME(x)  OPTIONS_NAME(x)
+#define NNUL(x)  OPTIONS_NNUL(x)
 #define NOYES(x) OPTIONS_NOYES(x)
 
     fprintf(stdout,
         "action:      %s\n"
         "json-type:   %s\n"
+        "alpha-keys:  %s\n"
         "plain-types: %s\n"
         "randomize:   %s\n"
+        "expr:        %s\n"
         "depth:       %zu\n"
         "nkey:        %zu\n"
         "div:         %zu\n"
         "argc:        %zu\n",
         NAME(action),
         NAME(json_type),
+        NOYES(alpha_keys),
         NOYES(plain_types),
         NOYES(randomize),
+        NNUL(expr),
         opts->depth,
         opts->nkey,
         opts->div,
@@ -146,6 +167,8 @@ enum {
     options_gen_value_act   = 'V',
 
     // stev: options:
+    options_alpha_keys_opt  = 'a',
+    options_expr_opt        = 'e',
     options_depth_opt       = 'd',
     options_nkey_opt        = 'k',
     options_div_opt         = 'n',
@@ -232,6 +255,9 @@ static bool options_parse(struct options_t* opts,
     case options_dict_opt:
         opts->json_type = options_json_dict_type;
         break;
+    case options_alpha_keys_opt:
+        opts->alpha_keys = true;
+        break;
     case options_plain_types_opt:
         opts->plain_types = true;
         break;
@@ -250,6 +276,9 @@ static bool options_parse(struct options_t* opts,
         opts->div = options_parse_size_optarg(
             "div", opt_arg, 1, 0);
         break;
+    case options_expr_opt:
+        opts->expr = opt_arg;
+        break;
     default:
         return false;
     }
@@ -262,8 +291,10 @@ static const struct options_t* options(
     static struct options_t opts = {
         .action      = options_gen_value_action,
         .json_type   = options_json_object_type,
+        .alpha_keys  = false,
         .plain_types = false,
         .randomize   = false,
+        .expr        = NULL,
         .depth       = 2,
         .nkey        = 4,
         .div         = 4,
@@ -272,18 +303,20 @@ static const struct options_t* options(
     static const struct option longs[] = {
         { "gen-type",    0, 0, options_gen_type_act },
         { "gen-value",   0, 0, options_gen_value_act },
+        { "alpha-keys",  0, 0, options_alpha_keys_opt },
         { "plain-types", 0, 0, options_plain_types_opt },
         { "randomize",   0, 0, options_randomize_opt },
         { "json-type",   1, 0, options_json_type_opt },
         { "object",      0, 0, options_object_opt },
         { "dict",        0, 0, options_dict_opt },
+        { "expr",        1, 0, options_expr_opt },
         { "depth",       1, 0, options_depth_opt },
         { "nkey",        1, 0, options_nkey_opt },
         { "div",         1, 0, options_div_opt },
     };
-    static const char shorts[] = "TV" "d:k:n:prt:";
+    static const char shorts[] = "TV" "ad:e:k:n:prt:";
 
-    static struct options_funcs_t funcs = {
+    static const struct options_funcs_t funcs = {
         .done  = (options_done_func_t)  options_done,
         .parse = (options_parse_func_t) options_parse,
         .dump  = (options_dump_func_t)  options_dump,
@@ -300,6 +333,12 @@ static const struct options_t* options(
 
     return &opts;
 }
+
+// stev: declaring the constant
+// below as member of an anonymous
+// 'enum' makes that an 'int', but
+// need it to be of type 'size_t'
+#define GEN_ALPHA_BASE SZ(26)
 
 // stev: TODO: promote SIZE_MUL_DOUBLE
 // to the global scope of 'int-traits.h'
@@ -335,6 +374,10 @@ static void shuffle(size_t keys[], size_t n)
 
         // knuth: generate a random number 'u',
         // uniformly distributed between 0 and 1
+
+        // stev: drand48(3) man page claims 'drand48'
+        // is generating values uniformly distributed
+        // in [0.0, 1.0)
         u = drand48();
         ASSERT(u >= 0.0 && u < 1.0);
 
@@ -350,6 +393,438 @@ static void shuffle(size_t keys[], size_t n)
     }
 }
 
+size_t str_count(
+    const char* str, char ch)
+{
+    const char* p = str;
+    size_t r = 0;
+
+    while ((p = strchr(p, ch)) != NULL) {
+        p ++;
+        r ++;
+    }
+
+    return r;
+}
+
+static size_t str_split(
+    const char* str, char sep,
+    const char*** res)
+{
+    size_t s = sizeof(char*), n, m;
+    const char **p, **f, **l;
+    char* q;
+
+    n = str_count(str, sep);
+    ASSERT_SIZE_INC_NO_OVERFLOW(n);
+    n ++;
+
+    m = strlen(str);
+    ASSERT_SIZE_INC_NO_OVERFLOW(m);
+    m ++;
+
+    // stev: memory layout of returned 'res':
+    // (1) char* [0..n-1]: table of pointers
+    //     inside the next area
+    // (2) char [0..m-1]: copy of input 'str',
+    //     with NUL chars replacing all 'sep'
+
+    SIZE_MUL_EQ(s, n);
+    SIZE_ADD_EQ(s, m);
+
+    f = malloc(s);
+    VERIFY(f != NULL);
+
+    q = (char*) (f + n);
+    strcpy(q, str);
+
+    for (p = f,
+         l = p + (n - 1);
+         p < l;
+         p ++,
+         q ++) {
+        *p = q;
+
+        if (!(q = strchr(q, sep)))
+            ASSERT(false);
+
+        *q = 0;
+    }
+    *p = q;
+
+    *res = f;
+    return n;
+}
+
+static void reverse(
+    char* ptr, size_t len)
+{
+    char *p, *q;
+
+    if (len < 2)
+        return;
+
+    for (p = ptr,
+         q = ptr + (len - 1);
+         p < q;
+         p ++,
+         q --) {
+        char c = *p;
+        *p = *q;
+        *q = c;
+    }
+}
+
+#define SIZE_LOGN(n, x)                  \
+    ({                                   \
+        double __r;                      \
+        STATIC(TYPEOF_IS_SIZET(n));      \
+        STATIC(TYPEOF_IS_SIZET(x));      \
+        ASSERT(n > 0);                   \
+        ASSERT(x > 0);                   \
+        __r = ceil(log(x) / log(n));     \
+        VERIFY(__r < (double) SIZE_MAX); \
+        (size_t) __r;                    \
+    })
+
+struct gen_type_expr_t
+{
+    size_t       size;
+    const char** args;
+};
+
+static struct gen_type_expr_t*
+    gen_type_expr_create(const char* expr)
+{
+    struct gen_type_expr_t* e;
+
+    e = malloc(sizeof(*e));
+    VERIFY(e != NULL);
+
+    e->size = str_split(expr, ',', &e->args);
+
+    return e;
+}
+
+static void gen_type_expr_destroy(
+    struct gen_type_expr_t* expr)
+{
+    free(expr->args);
+    free(expr);
+}
+
+static const char* gen_type_expr_get(
+    struct gen_type_expr_t* expr,
+    size_t index)
+{
+    if (index < expr->size) {
+        // size > 0 => args != NULL
+        ASSERT(expr->args != NULL);
+
+        return expr->args[index];
+    }
+    return NULL;
+}
+
+struct gen_value_expr_t
+{
+    size_t            size;
+    struct bit_set_t* args;
+};
+
+#define GEN_VALUE_BIT_SET_ALLOC(s)  \
+    ({                              \
+        STATIC(TYPEOF_IS_SIZET(s)); \
+        VERIFY(false);              \
+        NULL;                       \
+    })
+
+typedef bool (*gen_parse_key_func_t)(
+    const char*, size_t*);
+
+static struct gen_value_expr_t*
+    gen_value_expr_create(
+        const char* expr,
+        gen_parse_key_func_t func)
+{
+    struct gen_value_expr_t* r;
+    const char **t, **q, **f;
+    struct bit_set_t *p, *e;
+
+    ASSERT(expr != NULL);
+    ASSERT(func != NULL);
+
+    r = malloc(sizeof(*r));
+    VERIFY(r != NULL);
+
+    r->size = str_split(expr, ';', &t);
+
+    r->args = calloc(
+        r->size, sizeof(r->args[0]));
+    VERIFY(r->args != NULL);
+
+    for (p = r->args,
+         e = p + r->size,
+         q = t,
+         f = q + r->size;
+         p < e;
+         p ++,
+         q ++) {
+        const char **u, **v, **w;
+        size_t n;
+
+        BIT_SET_INIT(
+            p, GEN_VALUE_BIT_SET_ALLOC,
+            BIT_SET_VAL_BITS);
+
+        ASSERT(q < f);
+        n = str_split(*q, ',', &u);
+
+        for (v = u,
+             w = v + n;
+             v < w;
+             v ++) {
+            size_t k;
+
+            if (!func(*v, &k))
+                error("invalid key \"%s\"", *v);
+
+            if (k >= BIT_SET_VAL_BITS)
+                error("invalid key \"%s\": max is %zu",
+                    *v, BIT_SET_VAL_BITS - 1);
+
+            BIT_SET_SET(p, k);
+        }
+
+        free(u);
+    }
+
+    free(t);
+
+    return r;
+}
+
+static void gen_value_expr_destroy(
+    struct gen_value_expr_t* expr)
+{
+    free(expr->args);
+    free(expr);
+}
+
+static bool gen_value_expr_get(
+    struct gen_value_expr_t* expr,
+    size_t index, size_t bit)
+{
+    ASSERT(bit < BIT_SET_VAL_BITS);
+
+    if (index < expr->size) {
+        // size > 0 => args != NULL
+        ASSERT(expr->args != NULL);
+
+        return BIT_SET_TEST(
+            &expr->args[index], bit);
+    }
+    return false;
+}
+
+static bool gen_expr_parse_alpha_key(
+    const char* str, size_t* res)
+{
+    size_t r = 0;
+
+    ASSERT(str != NULL);
+
+    if (str[0] == 'a' &&
+        str[1] != '\0')
+        return false;
+
+    do {
+        uchar_t c = *str;
+        size_t v;
+
+        if (c < 'a' || c > 'z')
+            return false;
+        v = c - 'a';
+
+        if (!SIZE_MUL_NO_OVERFLOW(r, GEN_ALPHA_BASE))
+            return false;
+        r *= GEN_ALPHA_BASE;
+
+        if (!SIZE_ADD_NO_OVERFLOW(r, v))
+            return false;
+        r += v;
+    } while (*++ str);
+
+    *res = r;
+    return true;
+}
+
+static bool gen_expr_parse_num_key(
+    const char* str, size_t* res)
+{
+    const char* p = NULL;
+    size_t r;
+
+    if (str[0] == '0' &&
+        str[1] != '\0')
+        return false;
+
+    r = parse_num(str, &p, 10);
+    if (errno || *p)
+        return false;
+
+    *res = r;
+    return true;
+}
+
+enum gen_expr_type_t
+{
+    gen_expr_none_type,
+    gen_expr_type_type,
+    gen_expr_value_type
+};
+
+struct gen_expr_t
+{
+    enum gen_expr_type_t type;
+    union {
+        // ...                   none;
+        struct gen_type_expr_t*  type;
+        struct gen_value_expr_t* value;
+    } val;
+};
+
+static void gen_expr_init(
+    struct gen_expr_t* expr,
+    const struct options_t* opt)
+{
+    memset(expr, 0, sizeof(*expr));
+
+    if (opt->expr == NULL ||
+        opt->json_type != options_json_dict_type)
+        expr->type = gen_expr_none_type;
+    else
+    if (opt->action == options_gen_type_action) {
+        expr->type = gen_expr_type_type;
+        expr->val.type = gen_type_expr_create(
+            opt->expr);
+    }
+    else
+    if (opt->action == options_gen_value_action) {
+        expr->type = gen_expr_value_type;
+        expr->val.value = gen_value_expr_create(
+            opt->expr, opt->alpha_keys
+            ? gen_expr_parse_alpha_key
+            : gen_expr_parse_num_key);
+    }
+    else
+        UNEXPECT_VAR("%d", opt->action);
+}
+
+static void gen_expr_done(
+    struct gen_expr_t* expr)
+{
+    if (expr->type == gen_expr_none_type)
+        ; // stev: nop
+    else
+    if (expr->type == gen_expr_type_type)
+        gen_type_expr_destroy(expr->val.type);
+    else
+    if (expr->type == gen_expr_value_type)
+        gen_value_expr_destroy(expr->val.value);
+    else
+        UNEXPECT_VAR("%d", expr->type);
+}
+
+#define GEN_EXPR_IS_(q, e, t)                       \
+    (                                               \
+        STATIC(TYPEOF_IS(e, q struct gen_expr_t*)), \
+        (e)->type == gen_expr_ ## t ## _type        \
+    )
+#define GEN_EXPR_AS_IF_(q, e, t) \
+    ({                           \
+        GEN_EXPR_IS_(q, e, t)    \
+        ? (e)->val.t : NULL;     \
+    })
+#define GEN_EXPR_AS_IF_CONST(e, t) \
+    GEN_EXPR_AS_IF_(const, e, t)
+
+struct gen_key_t;
+
+typedef void (*gen_key_func_t)(
+    const struct gen_key_t*,
+    size_t, FILE*);
+
+struct gen_key_t
+{
+    gen_key_func_t func;
+    size_t         size;
+    char*          buf;
+};
+
+static void gen_key_alpha_gen(
+    const struct gen_key_t* key,
+    size_t num, FILE* file)
+{
+    size_t n = 0;
+    char* s;
+
+    ASSERT(key->size > 0);
+    ASSERT(key->buf != NULL);
+    s = key->buf;
+
+    do {
+        ASSERT(n < key->size);
+        *s ++ = 'a' + (num % GEN_ALPHA_BASE);
+        n ++;
+    } while (num /= GEN_ALPHA_BASE);
+
+    reverse(key->buf, n);
+
+    fprintf(file, "%.*s",
+        SIZE_AS_INT(n), key->buf);
+}
+
+static void gen_key_num_gen(
+    const struct gen_key_t* key UNUSED,
+    size_t num, FILE* file)
+{
+    fprintf(file, "%zu", num);
+}
+
+static void gen_key_init(
+    struct gen_key_t* key,
+    const struct options_t* opt)
+{
+    memset(key, 0, sizeof(*key));
+
+    if (opt->alpha_keys) {
+        key->size = SIZE_LOGN(
+            GEN_ALPHA_BASE, opt->nkey);
+
+        key->buf = malloc(key->size);
+        VERIFY(key->buf != NULL);
+
+        key->func = gen_key_alpha_gen;
+    }
+    else
+        key->func = gen_key_num_gen;
+}
+
+static void gen_key_done(
+    struct gen_key_t* key)
+{
+    if (key->buf != NULL)
+        free(key->buf);
+}
+
+static void gen_key_gen(
+    const struct gen_key_t* key,
+    size_t num, FILE* file)
+{
+    key->func(key, num, file);
+}
+
 struct gen_t
 {
     FILE*        output;
@@ -358,9 +833,14 @@ struct gen_t
     bits_t       plain_types: 1;
     bits_t       randomize: 1;
     size_t       nkey_div;
+    struct gen_expr_t
+                 expr;
+    struct gen_key_t
+                 key;
 };
 
-static void gen_init(struct gen_t* gen,
+static void gen_init(
+    struct gen_t* gen,
     const struct options_t* opt)
 {
     memset(gen, 0, sizeof(*gen));
@@ -372,6 +852,15 @@ static void gen_init(struct gen_t* gen,
     gen->plain_types = opt->plain_types;
     gen->randomize = opt->randomize;
     gen->nkey_div = opt->div;
+
+    gen_expr_init(&gen->expr, opt);
+    gen_key_init(&gen->key, opt);
+}
+
+static void gen_done(struct gen_t* gen)
+{
+    gen_key_done(&gen->key);
+    gen_expr_done(&gen->expr);
 }
 
 #define CASE(n) [options_json_ ## n ## _type] = #n
@@ -397,8 +886,11 @@ static const char* const gen_json_types[] = {
 
 static void gen_type_gen(
     const struct gen_t* gen,
-    size_t nkey, size_t depth)
+    size_t nkey, size_t depth,
+    size_t level)
 {
+    struct gen_type_expr_t* e;
+    const char* s;
     size_t i;
 
     print_fmt("{\"type\":\"%s\",\"args\":[",
@@ -406,12 +898,14 @@ static void gen_type_gen(
             gen->json_type));
 
     for (i = 0; i < nkey; i ++) {
-        print_fmt("{\"name\":\"%zu\",\"type\":", i);
+        print_str("{\"name\":\"");
+        gen_key_gen(&gen->key, i, gen->output);
+        print_str("\",\"type\":");
 
         if (depth > 1)
             gen_type_gen(
                 gen, SIZE_DIV(nkey, gen->nkey_div),
-                depth - 1);
+                depth - 1, level + 1);
         else
         if (gen->plain_types)
             print_fmt("{\"plain\":%zu}", i);
@@ -424,7 +918,13 @@ static void gen_type_gen(
             print_char(',');
     }
 
-    print_str("]}");
+    print_char(']');
+
+    if ((e = GEN_EXPR_AS_IF_CONST(&gen->expr, type)) &&
+        (s = gen_type_expr_get(e, level)))
+        print_fmt(",\"expr\":\"%s\"", s);
+
+    print_char('}');
 }
 
 static void gen_keys_gen(
@@ -442,27 +942,36 @@ static void gen_keys_gen(
 
 static void gen_value_gen(
     const struct gen_t* gen,
-    size_t nkey, size_t depth)
+    size_t nkey, size_t depth,
+    size_t level)
 {
+    struct gen_value_expr_t* e;
     size_t s[nkey];
-    size_t i;
+    size_t i, n;
+
+    e = GEN_EXPR_AS_IF_CONST(&gen->expr, value);
 
     gen_keys_gen(gen, s, nkey);
 
     print_char('{');
 
-    for (i = 0; i < nkey; i ++) {
-        print_fmt("\"%zu\":", s[i]);
+    for (i = 0, n = 0; i < nkey; i ++) {
+        if (e && !gen_value_expr_get(e, level, s[i]))
+            continue;
+
+        if (n ++)
+            print_char(',');
+
+        print_char('"');
+        gen_key_gen(&gen->key, s[i], gen->output);
+        print_str("\":");
 
         if (depth > 1)
             gen_value_gen(
                 gen, SIZE_DIV(nkey, gen->nkey_div),
-                depth - 1);
+                depth - 1, level + 1);
         else
             print_fmt("%zu", s[i]);
-
-        if (i < nkey - 1)
-            print_char(',');
     }
 
     print_char('}');
@@ -475,7 +984,7 @@ static void gen_value_gen(
 int main(int argc, char* argv[])
 {
     typedef void (*gen_action_func_t)(
-        const struct gen_t*, size_t, size_t);
+        const struct gen_t*, size_t, size_t, size_t);
 
     static const gen_action_func_t actions[] = {
         [options_gen_type_action]  = gen_type_gen,
@@ -492,7 +1001,10 @@ int main(int argc, char* argv[])
     ASSERT(act != NULL);
     ASSERT(opt->nkey > 0);
     ASSERT(opt->depth > 0);
-    act(&gen, opt->nkey, opt->depth);
+    act(&gen, opt->nkey, opt->depth, 0);
+    fputc('\n', stdout);
+
+    gen_done(&gen);
 
     return 0;
 }

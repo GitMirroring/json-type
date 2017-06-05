@@ -27,6 +27,10 @@ extern const char help[];
 
 extern const char stdin_name[];
 
+void error(const char* fmt, ...)
+    PRINTF(1)
+    NORETURN;
+
 #define KB(X) (SZ(X) * SZ(1024))
 #define MB(X) (KB(X) * SZ(1024))
 
@@ -37,6 +41,9 @@ struct su_size_t
 };
 
 struct su_size_t su_size(size_t sz);
+
+size_t parse_num(
+    const char* p, const char** q, int b);
 
 typedef bool (*options_done_func_t)(void*,
     size_t);
