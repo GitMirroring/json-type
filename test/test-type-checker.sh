@@ -159,7 +159,13 @@ for t in \
     closed-array-list4 \
     closed-array-list5 \
     closed-array-list6 \
-    closed-array-list7
+    closed-array-list7 \
+    dict-expr \
+    dict-expr2 \
+    dict-expr3 \
+    dict-expr4 \
+    dict-expr5 \
+    dict-expr6
 do
     test -z "$q" &&
     printf >&2 "%-$((w + 6))s " "test: type-checker:$t"

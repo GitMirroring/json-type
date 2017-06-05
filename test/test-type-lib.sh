@@ -57,7 +57,22 @@ for t in \
     open-array \
     closed-array \
     dict \
+    dict2 \
     dict-dup \
+    dict-expr-ascii \
+    dict-expr-escape \
+    dict-expr-const \
+    dict-expr-keys \
+    dict-expr-keys2 \
+    dict-expr-keys3 \
+    dict-expr-keys4 \
+    dict-expr-keys5 \
+    dict-expr-keys6 \
+    dict-expr-keys7 \
+    dict-expr-keys8 \
+    dict-expr-keys9 \
+    dict-expr-quote \
+    dict-expr-attr \
     list \
     list-any-type \
     list-any-type2 \

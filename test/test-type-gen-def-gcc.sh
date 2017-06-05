@@ -106,6 +106,8 @@ for t in \
     node-open-array-list-any2 \
     node-closed-array-list-any \
     node-closed-array-list-any2 \
+    node-dict-expr \
+    node-dict-expr2 \
     defs \
     json-type
 do
