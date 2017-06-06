@@ -42,13 +42,41 @@ There are precisely three categories of type definitions:
 
   (F3) the JSON object values of form:
 
-       (a) `{ "type": "object", "args": [ $arg* ] }', or
+       (a) `{ "type": "object", "args": [ $arg* ] }',
 
-       (b) `{ "type": "dict", "args": [ $arg* ] }',
+       (b) `{ "type": "dict", "args": [ $arg* ] }', or
+
+           `{ "type": "dict", "args": [ $arg* ], "expr": "$expr" }'
 
             where $arg is of form:
 
            `{ "name": $string, "type": $type }',
+
+            and $expr obeys the following rules:
+
+                (i) syntactical rules:
+
+                      expr : bits ( "||" bits )*
+                           ;
+                      bits : term ( "|" term )*
+                           ;
+                      term : prim ( [ "&" ] prim )*
+                           ;
+                      prim : "~" prim
+                           | "(" bits ")"
+                           | KEY
+                           | NUM
+                           ;
+
+               (ii) lexical rules: 
+
+                      KEY  : "`" ( [^`] | "``" )+ "`"
+                           | [a-zA-Z_][0-9a-zA-Z_]*
+                           ;
+                      NUM  : [01]
+                           ;
+
+            KEY must also obey the lexical rules of making valid JSON strings;
 
        (c) `{ "type": "array", "args": $type }',
 
@@ -98,6 +126,54 @@ The meaning of each of the constructs above is defined as follows:
            the type, and appears at most once amongst the object arguments, and
          * each object argument value matches the corresponding argument type
            specified by the type.
+
+         When the given type specifies an expression `"$expr"', the keys of the
+         matched JSON value shall also satisfy the constrains defined by $expr
+         in the following sense:
+
+         The rules (F3.b.i) and (F3.b.ii) are defining a set of bit sets, or
+         equally, a set of subsets of keys specified by the type:
+
+         (1) each of the expressions of form $bits, $term, $prim, $KEY and
+             $NUM defines a bit set of cardinality $N -- where $N is the
+             the number of keys specified by the type -- as follows:
+
+              [NUM] when $NUM is 0, the bit set has all its bits equal to 0,
+                    when $NUM is 1, the bit set has all its bits equal to 1;
+
+              [KEY] the bit set has all the bits reset, except for the $k-th
+                    one, where $k is the index of key $KEY in the ordered set
+                    of keys of the array `[ $arg* ]' of the defining type;
+
+             [prim] when $prim is of form `~$prim_0', then the resulting bit
+                    set has all the bits of $prim_0 bit set reversed; for each
+                    of the other three forms of $prim, the resulting bit set
+                    is identical with the originating one;
+
+             [term] when $term is of form `$prim_0 ... [&] $prim_n', for
+                    some n >= 0, the resulting bit set is obtained by the
+                    bitwise AND of all the bit sets corresponding to $prim_k,
+                    for all k such that 0 <= k <= n; in particular, when n is
+                    0, the resulting bit set is simply the one corresponding
+                    to $prim_0;
+                 
+             [bits] when $bits is of form `$term_0 ... | $term_n', for
+                    some n >= 0, the resulting bit set is obtained by the
+                    bitwise OR of all the bit sets corresponding to $term_k,
+                    for all k such that 0 <= k <= n; in particular, when n is
+                    0, the resulting bit set is simply the one corresponding
+                    to $term_0;
+
+         (2) each $expr expression of form `$bits_0 ... || $bits_n' defines
+             a set of cardinality n + 1 of bit sets, with the k-th bit set
+             corresponding to $bits_k, for each k such that 0 <= k <= n;
+
+         The constrains imposed by an expression $expr are satisfied by the set
+         of keys $keys of the matching JSON value if and only if there is at
+         least one bit set $bitset in the set of bit sets attached to $expr,
+         such that $keys is included in the subset $bitset of the set of keys
+         $KEYS specified by the type. (The key set $bitset is the subset of
+         $KEYS for which the bit set $bitset is its characteristic function.)
 
        (c) A JSON value matches a given type of form (F3.c) if and only if:
 
