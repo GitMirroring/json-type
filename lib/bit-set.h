@@ -414,8 +414,8 @@ size_t bit_set_get_ptr_count(
         &v ## _bs__.set;                    \
     })
 
-#endif // BITSET_NEED_STRUCT_ONLY
-
 #endif /* __BIT_SET_H */
+
+#endif // BITSET_NEED_STRUCT_ONLY
 
 
