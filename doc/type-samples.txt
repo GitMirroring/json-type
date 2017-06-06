@@ -294,12 +294,12 @@ Constrain the input object to have all but the key 'baz' be present:
 Constrain the input object to have all but the keys 'foo' and 'bar' be present
 (equally: have the key 'baz' be present):
 
-   $ json -OV -t <(json-dict '~foo ~bar') <<< '{}'
+  $ json -OV -t <(json-dict '~foo ~bar') <<< '{}'
   json: error: <stdin>:1:2: type check error: "dict" expression falsified: missing required args: "baz"
   json: error: <stdin>:1:2: {}
   json: error: <stdin>:1:2:  ^
 
-   $ json -OV -t <(json-dict '~foo ~bar') <<< '{"foo":false}'
+  $ json -OV -t <(json-dict '~foo ~bar') <<< '{"foo":false}'
   json: error: <stdin>:1:13: type check error: "dict" expression falsified: missing required args: "baz"
   json: error: <stdin>:1:13: {"foo":false}
   json: error: <stdin>:1:13:             ^
@@ -315,32 +315,32 @@ Constrain the input object to have all but the keys 'foo' and 'bar' be present
 Constrain the input object to have all but the key 'foo' or all but the key 'bar'
 be present:
 
-   $ json -OV -t <(json-dict '~foo||~bar') <<< '{}'
+  $ json -OV -t <(json-dict '~foo||~bar') <<< '{}'
   json: error: <stdin>:1:2: type check error: "dict" expression falsified: missing required args: 1st case: "bar" and "baz"; 2nd case: "foo" and "baz"
   json: error: <stdin>:1:2: {}
   json: error: <stdin>:1:2:  ^
 
-   $ json -OV -t <(json-dict '~foo||~bar') <<< '{"foo":false}'
+  $ json -OV -t <(json-dict '~foo||~bar') <<< '{"foo":false}'
   json: error: <stdin>:1:13: type check error: "dict" expression falsified: missing required args: 1st case: "bar" and "baz"; 2nd case: "baz"
   json: error: <stdin>:1:13: {"foo":false}
   json: error: <stdin>:1:13:             ^
 
-   $ json -OV -t <(json-dict '~foo||~bar') <<< '{"bar":0}'
+  $ json -OV -t <(json-dict '~foo||~bar') <<< '{"bar":0}'
   json: error: <stdin>:1:9: type check error: "dict" expression falsified: missing required args: 1st case: "baz"; 2nd case: "foo" and "baz"
   json: error: <stdin>:1:9: {"bar":0}
   json: error: <stdin>:1:9:         ^
 
-   $ json -OV -t <(json-dict '~foo||~bar') <<< '{"baz":""}'
+  $ json -OV -t <(json-dict '~foo||~bar') <<< '{"baz":""}'
   json: error: <stdin>:1:10: type check error: "dict" expression falsified: missing required args: 1st case: "bar"; 2nd case: "foo"
   json: error: <stdin>:1:10: {"baz":""}
   json: error: <stdin>:1:10:          ^
 
-   # satisfying '~foo' alternative:
-   $ json -OV -t <(json-dict '~foo||~bar') <<< '{"baz":"","bar":0}' && echo OK
+  # satisfying '~foo' alternative:
+  $ json -OV -t <(json-dict '~foo||~bar') <<< '{"baz":"","bar":0}' && echo OK
   OK
 
-   # satisfying '~bar' alternative:
-   $ json -OV -t <(json-dict '~foo||~bar') <<< '{"baz":"","foo":false}' && echo OK
+  # satisfying '~bar' alternative:
+  $ json -OV -t <(json-dict '~foo||~bar') <<< '{"baz":"","foo":false}' && echo OK
   OK
 
 
