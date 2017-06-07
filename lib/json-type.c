@@ -1295,9 +1295,10 @@ static bool json_type_ruler_parse_dict_expr(
 //       (a) `"type"', `"null"', `"boolean"', `"number"', `"string"', `"object"',
 //           and `"array"'; note that each of these are exempted from being types
 //           when occurring as values associated to the key `"plain"' of objects
-//           of form `{ "plain": ... }' or to the key `"name"' of objects of form
-//           `{ "name": ..., "type": ... }'; in such cases they are interpreted
-//           as proper values
+//           of form `{ "plain": ... }', to the key `"name"' of objects of form
+//           `{ "name": ..., "type": ... }', or to the key `"expr"' of objects of
+//           form `{ "type": "dict", "args": ..., "expr": ... }'; in such cases
+//           they are interpreted as proper values
 //       (b) the objects of form `{ "type": $type, "args": $args }' described
 //           above; $type is allowed to be only `"object"', `"array"', `"list"',
 //           or `"dict"' as stated by point (2); $args must be as follows:
@@ -1310,8 +1311,9 @@ static bool json_type_ruler_parse_dict_expr(
 //           to be only `null' or of type boolean, number or string
 //       (d) the `"dict"' objects are allowed to be of the following extended
 //           form too:
-//             `{ "type": $type, "args": $args, "expr": "$expr" }',
-//           where $expr obeys the following rules:
+//             `{ "type": "dict", "args": $args, "expr": "$expr" }',
+//           where $args is prescribed by point (9.b.i) above and $expr obeys
+//           the following rules:
 //              (i) syntactical rules:
 //                    expr : bits ( "||" bits )*
 //                         ;
