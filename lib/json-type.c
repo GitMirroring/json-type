@@ -8290,9 +8290,9 @@ static size_t json_type_dict_expr_get_alt_count(
     ({                                                      \
         STATIC(TYPEOF_IS(n,                                 \
             struct json_type_lib_dict_expr_stack_node_t*)); \
-        STATIC(TYPEOF_IS_SIZET(__w));                       \
+        STATIC(TYPEOF_IS_SIZET(w));                         \
         STATIC(TYPEOF_IS_SIZET(s));                         \
-        ASSERT((s) == __w);                                 \
+        ASSERT((s) == (w));                                 \
         (n)->ptr;                                           \
     })
 #define JSON_TYPE_LIB_DICT_EXPR_STACK_PUSH(stack)             \
