@@ -171,7 +171,7 @@ The meaning of each of the constructs above is defined as follows:
          The constrains imposed by an expression $expr are satisfied by the set
          of keys $keys of the matching JSON value if and only if there is at
          least one bit set $bitset in the set of bit sets attached to $expr,
-         such that $keys is included in the subset $bitset of the set of keys
+         such that $keys is including the *subset* $bitset of the set of keys
          $KEYS specified by the type. (The key set $bitset is the subset of
          $KEYS for which the bit set $bitset is its characteristic function.)
 
