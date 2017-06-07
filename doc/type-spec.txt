@@ -87,9 +87,10 @@ There are precisely three categories of type definitions:
        where $string is any string and $type is any type.
 
 Each of the string values listed by point (F1) is exempted from being a type when
-occurring as value associated to the key `"plain"' of objects of form (F2) or to
-the key `"name"' of objects of form (F3.a) or (F3.b). In such cases, the string
-values are to be interpreted as proper values.
+occurring as value associated to the key `"plain"' of objects of form (F2), to
+the key `"name"' of objects of form (F3.a) or (F3.b) or to the key `"expr"' of
+objects of form (F3.b). In such cases, the string values are to be interpreted
+as proper values.
 
 The meaning of each of the constructs above is defined as follows:
 
