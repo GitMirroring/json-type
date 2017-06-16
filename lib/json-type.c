@@ -4390,7 +4390,8 @@ static enum trie_sym_cmp_t trie_num_cmp(
     const uchar_t* x,
     const uchar_t* y)
 {
-    size_t n, m;
+    enum trie_sym_cmp_t r;
+    bool s;
 
     ENSURE(
         strupbrk(x, ".eE") == NULL &&
@@ -4409,22 +4410,20 @@ static enum trie_sym_cmp_t trie_num_cmp(
          (y[0] == '-' && y[1] == '0' && y[2] == '\0')))
         return trie_sym_cmp_eq;
 
-    if (*x == '-' && *y != '-')
-        return trie_sym_cmp_lt;
-    if (*x != '-' && *y == '-')
-        return trie_sym_cmp_gt;
+    if ((s = *x == '-' && *y == '-')) {
+        x ++;
+        y ++;
+    }
 
-    n = strulen(x);
-    ASSERT(n > 0);
-    m = strulen(y);
-    ASSERT(m > 0);
+    r = trie_str_cmp(x, y);
 
-    if (n < m)
+    if (r == trie_sym_cmp_eq || !s)
+        return r;
+
+    if (r == trie_sym_cmp_gt)
         return trie_sym_cmp_lt;
-    if (n > m)
-        return trie_sym_cmp_gt;
     else
-        return trie_str_cmp(x, y);
+        return trie_sym_cmp_gt;
 }
 
 static enum trie_sym_cmp_t json_type_plain_node_cmp(
