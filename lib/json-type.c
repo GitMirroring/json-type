@@ -2270,7 +2270,7 @@ static void json_type_object_args_print_debug(
     for (p = args,
          e = p + size;
          p < e;
-         p ++ ) {
+         p ++) {
         fputs("{.name=", file);
         json_type_string_print_debug(p->name, file);
         fputs(" .type=", file);
@@ -2321,7 +2321,7 @@ static void json_type_args_print_debug(
     for (p = args,
          e = p + size;
          p < e;
-         p ++ ) {
+         p ++) {
         json_type_node_print_debug(*p, file);
         if (p < e - 1)
             fputc(' ', file);
