@@ -2464,6 +2464,7 @@ static void json_type_dict_node_print_debug(
     json_type_dict_expr_null_print_debug(
         node->expr,
         file);
+    fputc(' ', file);
     json_type_dict_args_print_debug(
         node->args,
         node->size,
