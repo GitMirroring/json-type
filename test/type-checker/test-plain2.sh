@@ -46,28 +46,28 @@ json: error: <stdin>:1:1: 1
 json: error: <stdin>:1:1: ^
 command failed: json -d '\''{"plain":-0}'\'' <<< '\''1'\''
 $ json -d '\''{"plain":-0}'\'' <<< '\''1.0'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-0}'\'' <<< '\''1.0'\''
 $ json -d '\''{"plain":-0}'\'' <<< '\''-1.0'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-0}'\'' <<< '\''-1.0'\''
 $ json -d '\''{"plain":-0}'\'' <<< '\''-1e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-0}'\'' <<< '\''-1e1'\''
 $ json -d '\''{"plain":-0}'\'' <<< '\''1e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-0}'\'' <<< '\''1e1'\''
 $ json -d '\''{"plain":-0}'\'' <<< '\''-1E1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-0}'\'' <<< '\''-1E1'\''
 $ json -d '\''{"plain":-0}'\'' <<< '\''1E1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-0}'\'' <<< '\''1E1'\''
 $ json -d '\''{"plain":-0}'\'' <<< '\''-1.0e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-0}'\'' <<< '\''-1.0e1'\''
 $ json -d '\''{"plain":-0}'\'' <<< '\''1.0e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-0}'\'' <<< '\''1.0e1'\''
 $ json -d '\''{"plain":0}'\'' <<< '\''-0'\''
 -0
@@ -84,28 +84,28 @@ json: error: <stdin>:1:1: 1
 json: error: <stdin>:1:1: ^
 command failed: json -d '\''{"plain":0}'\'' <<< '\''1'\''
 $ json -d '\''{"plain":0}'\'' <<< '\''1.0'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":0}'\'' <<< '\''1.0'\''
 $ json -d '\''{"plain":0}'\'' <<< '\''-1.0'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":0}'\'' <<< '\''-1.0'\''
 $ json -d '\''{"plain":0}'\'' <<< '\''-1e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":0}'\'' <<< '\''-1e1'\''
 $ json -d '\''{"plain":0}'\'' <<< '\''1e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":0}'\'' <<< '\''1e1'\''
 $ json -d '\''{"plain":0}'\'' <<< '\''-1E1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":0}'\'' <<< '\''-1E1'\''
 $ json -d '\''{"plain":0}'\'' <<< '\''1E1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":0}'\'' <<< '\''1E1'\''
 $ json -d '\''{"plain":0}'\'' <<< '\''-1.0e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":0}'\'' <<< '\''-1.0e1'\''
 $ json -d '\''{"plain":0}'\'' <<< '\''1.0e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":0}'\'' <<< '\''1.0e1'\''
 $ json -d '\''{"plain":-1}'\'' <<< '\''-0'\''
 json: error: <stdin>:1:1: type check error: type mismatch: expected a value of type `{"plain":-1}'\''
@@ -125,28 +125,28 @@ json: error: <stdin>:1:1: 1
 json: error: <stdin>:1:1: ^
 command failed: json -d '\''{"plain":-1}'\'' <<< '\''1'\''
 $ json -d '\''{"plain":-1}'\'' <<< '\''1.0'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1}'\'' <<< '\''1.0'\''
 $ json -d '\''{"plain":-1}'\'' <<< '\''-1.0'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1}'\'' <<< '\''-1.0'\''
 $ json -d '\''{"plain":-1}'\'' <<< '\''-1e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1}'\'' <<< '\''-1e1'\''
 $ json -d '\''{"plain":-1}'\'' <<< '\''1e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1}'\'' <<< '\''1e1'\''
 $ json -d '\''{"plain":-1}'\'' <<< '\''-1E1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1}'\'' <<< '\''-1E1'\''
 $ json -d '\''{"plain":-1}'\'' <<< '\''1E1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1}'\'' <<< '\''1E1'\''
 $ json -d '\''{"plain":-1}'\'' <<< '\''-1.0e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1}'\'' <<< '\''-1.0e1'\''
 $ json -d '\''{"plain":-1}'\'' <<< '\''1.0e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1}'\'' <<< '\''1.0e1'\''
 $ json -d '\''{"plain":1}'\'' <<< '\''-0'\''
 json: error: <stdin>:1:1: type check error: type mismatch: expected a value of type `{"plain":1}'\''
@@ -166,316 +166,316 @@ command failed: json -d '\''{"plain":1}'\'' <<< '\''-1'\''
 $ json -d '\''{"plain":1}'\'' <<< '\''1'\''
 1
 $ json -d '\''{"plain":1}'\'' <<< '\''1.0'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1}'\'' <<< '\''1.0'\''
 $ json -d '\''{"plain":1}'\'' <<< '\''-1.0'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1}'\'' <<< '\''-1.0'\''
 $ json -d '\''{"plain":1}'\'' <<< '\''-1e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1}'\'' <<< '\''-1e1'\''
 $ json -d '\''{"plain":1}'\'' <<< '\''1e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1}'\'' <<< '\''1e1'\''
 $ json -d '\''{"plain":1}'\'' <<< '\''-1E1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1}'\'' <<< '\''-1E1'\''
 $ json -d '\''{"plain":1}'\'' <<< '\''1E1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1}'\'' <<< '\''1E1'\''
 $ json -d '\''{"plain":1}'\'' <<< '\''-1.0e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1}'\'' <<< '\''-1.0e1'\''
 $ json -d '\''{"plain":1}'\'' <<< '\''1.0e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1}'\'' <<< '\''1.0e1'\''
 $ json -d '\''{"plain":1.0}'\'' <<< '\''-0'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1.0}'\'' <<< '\''-0'\''
 $ json -d '\''{"plain":1.0}'\'' <<< '\''0'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1.0}'\'' <<< '\''0'\''
 $ json -d '\''{"plain":1.0}'\'' <<< '\''-1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1.0}'\'' <<< '\''-1'\''
 $ json -d '\''{"plain":1.0}'\'' <<< '\''1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1.0}'\'' <<< '\''1'\''
 $ json -d '\''{"plain":1.0}'\'' <<< '\''1.0'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1.0}'\'' <<< '\''1.0'\''
 $ json -d '\''{"plain":1.0}'\'' <<< '\''-1.0'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1.0}'\'' <<< '\''-1.0'\''
 $ json -d '\''{"plain":1.0}'\'' <<< '\''-1e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1.0}'\'' <<< '\''-1e1'\''
 $ json -d '\''{"plain":1.0}'\'' <<< '\''1e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1.0}'\'' <<< '\''1e1'\''
 $ json -d '\''{"plain":1.0}'\'' <<< '\''-1E1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1.0}'\'' <<< '\''-1E1'\''
 $ json -d '\''{"plain":1.0}'\'' <<< '\''1E1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1.0}'\'' <<< '\''1E1'\''
 $ json -d '\''{"plain":1.0}'\'' <<< '\''-1.0e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1.0}'\'' <<< '\''-1.0e1'\''
 $ json -d '\''{"plain":1.0}'\'' <<< '\''1.0e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1.0}'\'' <<< '\''1.0e1'\''
 $ json -d '\''{"plain":-1.0}'\'' <<< '\''-0'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1.0}'\'' <<< '\''-0'\''
 $ json -d '\''{"plain":-1.0}'\'' <<< '\''0'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1.0}'\'' <<< '\''0'\''
 $ json -d '\''{"plain":-1.0}'\'' <<< '\''-1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1.0}'\'' <<< '\''-1'\''
 $ json -d '\''{"plain":-1.0}'\'' <<< '\''1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1.0}'\'' <<< '\''1'\''
 $ json -d '\''{"plain":-1.0}'\'' <<< '\''1.0'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1.0}'\'' <<< '\''1.0'\''
 $ json -d '\''{"plain":-1.0}'\'' <<< '\''-1.0'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1.0}'\'' <<< '\''-1.0'\''
 $ json -d '\''{"plain":-1.0}'\'' <<< '\''-1e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1.0}'\'' <<< '\''-1e1'\''
 $ json -d '\''{"plain":-1.0}'\'' <<< '\''1e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1.0}'\'' <<< '\''1e1'\''
 $ json -d '\''{"plain":-1.0}'\'' <<< '\''-1E1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1.0}'\'' <<< '\''-1E1'\''
 $ json -d '\''{"plain":-1.0}'\'' <<< '\''1E1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1.0}'\'' <<< '\''1E1'\''
 $ json -d '\''{"plain":-1.0}'\'' <<< '\''-1.0e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1.0}'\'' <<< '\''-1.0e1'\''
 $ json -d '\''{"plain":-1.0}'\'' <<< '\''1.0e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1.0}'\'' <<< '\''1.0e1'\''
 $ json -d '\''{"plain":-1e1}'\'' <<< '\''-0'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1e1}'\'' <<< '\''-0'\''
 $ json -d '\''{"plain":-1e1}'\'' <<< '\''0'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1e1}'\'' <<< '\''0'\''
 $ json -d '\''{"plain":-1e1}'\'' <<< '\''-1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1e1}'\'' <<< '\''-1'\''
 $ json -d '\''{"plain":-1e1}'\'' <<< '\''1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1e1}'\'' <<< '\''1'\''
 $ json -d '\''{"plain":-1e1}'\'' <<< '\''1.0'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1e1}'\'' <<< '\''1.0'\''
 $ json -d '\''{"plain":-1e1}'\'' <<< '\''-1.0'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1e1}'\'' <<< '\''-1.0'\''
 $ json -d '\''{"plain":-1e1}'\'' <<< '\''-1e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1e1}'\'' <<< '\''-1e1'\''
 $ json -d '\''{"plain":-1e1}'\'' <<< '\''1e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1e1}'\'' <<< '\''1e1'\''
 $ json -d '\''{"plain":-1e1}'\'' <<< '\''-1E1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1e1}'\'' <<< '\''-1E1'\''
 $ json -d '\''{"plain":-1e1}'\'' <<< '\''1E1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1e1}'\'' <<< '\''1E1'\''
 $ json -d '\''{"plain":-1e1}'\'' <<< '\''-1.0e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1e1}'\'' <<< '\''-1.0e1'\''
 $ json -d '\''{"plain":-1e1}'\'' <<< '\''1.0e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1e1}'\'' <<< '\''1.0e1'\''
 $ json -d '\''{"plain":1e1}'\'' <<< '\''-0'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1e1}'\'' <<< '\''-0'\''
 $ json -d '\''{"plain":1e1}'\'' <<< '\''0'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1e1}'\'' <<< '\''0'\''
 $ json -d '\''{"plain":1e1}'\'' <<< '\''-1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1e1}'\'' <<< '\''-1'\''
 $ json -d '\''{"plain":1e1}'\'' <<< '\''1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1e1}'\'' <<< '\''1'\''
 $ json -d '\''{"plain":1e1}'\'' <<< '\''1.0'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1e1}'\'' <<< '\''1.0'\''
 $ json -d '\''{"plain":1e1}'\'' <<< '\''-1.0'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1e1}'\'' <<< '\''-1.0'\''
 $ json -d '\''{"plain":1e1}'\'' <<< '\''-1e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1e1}'\'' <<< '\''-1e1'\''
 $ json -d '\''{"plain":1e1}'\'' <<< '\''1e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1e1}'\'' <<< '\''1e1'\''
 $ json -d '\''{"plain":1e1}'\'' <<< '\''-1E1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1e1}'\'' <<< '\''-1E1'\''
 $ json -d '\''{"plain":1e1}'\'' <<< '\''1E1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1e1}'\'' <<< '\''1E1'\''
 $ json -d '\''{"plain":1e1}'\'' <<< '\''-1.0e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1e1}'\'' <<< '\''-1.0e1'\''
 $ json -d '\''{"plain":1e1}'\'' <<< '\''1.0e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1e1}'\'' <<< '\''1.0e1'\''
 $ json -d '\''{"plain":-1E1}'\'' <<< '\''-0'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1E1}'\'' <<< '\''-0'\''
 $ json -d '\''{"plain":-1E1}'\'' <<< '\''0'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1E1}'\'' <<< '\''0'\''
 $ json -d '\''{"plain":-1E1}'\'' <<< '\''-1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1E1}'\'' <<< '\''-1'\''
 $ json -d '\''{"plain":-1E1}'\'' <<< '\''1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1E1}'\'' <<< '\''1'\''
 $ json -d '\''{"plain":-1E1}'\'' <<< '\''1.0'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1E1}'\'' <<< '\''1.0'\''
 $ json -d '\''{"plain":-1E1}'\'' <<< '\''-1.0'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1E1}'\'' <<< '\''-1.0'\''
 $ json -d '\''{"plain":-1E1}'\'' <<< '\''-1e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1E1}'\'' <<< '\''-1e1'\''
 $ json -d '\''{"plain":-1E1}'\'' <<< '\''1e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1E1}'\'' <<< '\''1e1'\''
 $ json -d '\''{"plain":-1E1}'\'' <<< '\''-1E1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1E1}'\'' <<< '\''-1E1'\''
 $ json -d '\''{"plain":-1E1}'\'' <<< '\''1E1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1E1}'\'' <<< '\''1E1'\''
 $ json -d '\''{"plain":-1E1}'\'' <<< '\''-1.0e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1E1}'\'' <<< '\''-1.0e1'\''
 $ json -d '\''{"plain":-1E1}'\'' <<< '\''1.0e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1E1}'\'' <<< '\''1.0e1'\''
 $ json -d '\''{"plain":1E1}'\'' <<< '\''-0'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1E1}'\'' <<< '\''-0'\''
 $ json -d '\''{"plain":1E1}'\'' <<< '\''0'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1E1}'\'' <<< '\''0'\''
 $ json -d '\''{"plain":1E1}'\'' <<< '\''-1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1E1}'\'' <<< '\''-1'\''
 $ json -d '\''{"plain":1E1}'\'' <<< '\''1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1E1}'\'' <<< '\''1'\''
 $ json -d '\''{"plain":1E1}'\'' <<< '\''1.0'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1E1}'\'' <<< '\''1.0'\''
 $ json -d '\''{"plain":1E1}'\'' <<< '\''-1.0'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1E1}'\'' <<< '\''-1.0'\''
 $ json -d '\''{"plain":1E1}'\'' <<< '\''-1e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1E1}'\'' <<< '\''-1e1'\''
 $ json -d '\''{"plain":1E1}'\'' <<< '\''1e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1E1}'\'' <<< '\''1e1'\''
 $ json -d '\''{"plain":1E1}'\'' <<< '\''-1E1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1E1}'\'' <<< '\''-1E1'\''
 $ json -d '\''{"plain":1E1}'\'' <<< '\''1E1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1E1}'\'' <<< '\''1E1'\''
 $ json -d '\''{"plain":1E1}'\'' <<< '\''-1.0e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1E1}'\'' <<< '\''-1.0e1'\''
 $ json -d '\''{"plain":1E1}'\'' <<< '\''1.0e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1E1}'\'' <<< '\''1.0e1'\''
 $ json -d '\''{"plain":-1.0e1}'\'' <<< '\''-0'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1.0e1}'\'' <<< '\''-0'\''
 $ json -d '\''{"plain":-1.0e1}'\'' <<< '\''0'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1.0e1}'\'' <<< '\''0'\''
 $ json -d '\''{"plain":-1.0e1}'\'' <<< '\''-1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1.0e1}'\'' <<< '\''-1'\''
 $ json -d '\''{"plain":-1.0e1}'\'' <<< '\''1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1.0e1}'\'' <<< '\''1'\''
 $ json -d '\''{"plain":-1.0e1}'\'' <<< '\''1.0'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1.0e1}'\'' <<< '\''1.0'\''
 $ json -d '\''{"plain":-1.0e1}'\'' <<< '\''-1.0'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1.0e1}'\'' <<< '\''-1.0'\''
 $ json -d '\''{"plain":-1.0e1}'\'' <<< '\''-1e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1.0e1}'\'' <<< '\''-1e1'\''
 $ json -d '\''{"plain":-1.0e1}'\'' <<< '\''1e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1.0e1}'\'' <<< '\''1e1'\''
 $ json -d '\''{"plain":-1.0e1}'\'' <<< '\''-1E1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1.0e1}'\'' <<< '\''-1E1'\''
 $ json -d '\''{"plain":-1.0e1}'\'' <<< '\''1E1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1.0e1}'\'' <<< '\''1E1'\''
 $ json -d '\''{"plain":-1.0e1}'\'' <<< '\''-1.0e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1.0e1}'\'' <<< '\''-1.0e1'\''
 $ json -d '\''{"plain":-1.0e1}'\'' <<< '\''1.0e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":-1.0e1}'\'' <<< '\''1.0e1'\''
 $ json -d '\''{"plain":1.0e1}'\'' <<< '\''-0'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1.0e1}'\'' <<< '\''-0'\''
 $ json -d '\''{"plain":1.0e1}'\'' <<< '\''0'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1.0e1}'\'' <<< '\''0'\''
 $ json -d '\''{"plain":1.0e1}'\'' <<< '\''-1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1.0e1}'\'' <<< '\''-1'\''
 $ json -d '\''{"plain":1.0e1}'\'' <<< '\''1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1.0e1}'\'' <<< '\''1'\''
 $ json -d '\''{"plain":1.0e1}'\'' <<< '\''1.0'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1.0e1}'\'' <<< '\''1.0'\''
 $ json -d '\''{"plain":1.0e1}'\'' <<< '\''-1.0'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1.0e1}'\'' <<< '\''-1.0'\''
 $ json -d '\''{"plain":1.0e1}'\'' <<< '\''-1e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1.0e1}'\'' <<< '\''-1e1'\''
 $ json -d '\''{"plain":1.0e1}'\'' <<< '\''1e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1.0e1}'\'' <<< '\''1e1'\''
 $ json -d '\''{"plain":1.0e1}'\'' <<< '\''-1E1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1.0e1}'\'' <<< '\''-1E1'\''
 $ json -d '\''{"plain":1.0e1}'\'' <<< '\''1E1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1.0e1}'\'' <<< '\''1E1'\''
 $ json -d '\''{"plain":1.0e1}'\'' <<< '\''-1.0e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1.0e1}'\'' <<< '\''-1.0e1'\''
 $ json -d '\''{"plain":1.0e1}'\'' <<< '\''1.0e1'\''
-json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison yet not supported
+json.so: fatal error: json-type.c:???:trie_num_cmp: non-integer numerical comparison not yet supported
 command failed: json -d '\''{"plain":1.0e1}'\'' <<< '\''1.0e1'\'''
 ) -L plain2.new <(
 echo '$ export JSON_TYPE_CHECK_ERROR_COMPLETE_TYPES=yes'

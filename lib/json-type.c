@@ -4396,7 +4396,7 @@ static enum trie_sym_cmp_t trie_num_cmp(
         strupbrk(x, ".eE") == NULL &&
         strupbrk(y, ".eE") == NULL,
         "non-integer numerical comparison "
-        "yet not supported");
+        "not yet supported");
 
     // stev: note that JSON numbers are by definition
     // normalized: there are no leading '0's unless the
