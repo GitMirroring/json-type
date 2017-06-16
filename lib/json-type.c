@@ -9606,7 +9606,7 @@ static void json_type_check_error_bit_arg_print_error_desc(
         [3] = "rd", [4 ... 9] = "th"
     };
 
-    BIT_SET_DECL_AUTO(args, b, arg->node->size);
+    BIT_SET_DECL_AUTO(b, arg->node->size);
     const struct bit_set_t **p, **e;
     struct bit_set_t* t;
     size_t k = 1;
