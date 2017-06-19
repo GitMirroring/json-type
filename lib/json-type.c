@@ -787,18 +787,14 @@ struct json_type_ruler_dict_expr_t
     JSON_TYPE_RULER_DICT_EXPR_ERROR_( \
         e, expr->token.pos)
 
-#define JSON_TYPE_RULER_DICT_EXPR_ERROR_POS_(e, o, p)  \
+#define JSON_TYPE_RULER_DICT_EXPR_ERROR_POS(e, p)      \
     ({                                                 \
         struct json_error_pos_t __p = expr->input_pos; \
-        SIZE_ ## o ## _EQ(__p.col, p);                 \
+        SIZE_ADD_EQ(__p.col, p);                       \
         JSON_TYPE_RULER_DICT_EXPR_ERROR_(              \
             json_type_ruler_error_invalid_dict_expr_   \
             ## e, __p);                                \
     })
-#define JSON_TYPE_RULER_DICT_EXPR_ERROR_POS_ADD(e, p)  \
-    JSON_TYPE_RULER_DICT_EXPR_ERROR_POS_(e, ADD, p)
-#define JSON_TYPE_RULER_DICT_EXPR_ERROR_POS_SUB(e, p)  \
-    JSON_TYPE_RULER_DICT_EXPR_ERROR_POS_(e, SUB, p)
 
 #define JSON_TYPE_RULER_DICT_EXPR_NEXT_TOKEN() \
     json_type_ruler_dict_expr_next_token(expr)
@@ -857,10 +853,9 @@ struct json_type_ruler_dict_expr_t
 
 #define ERROR         JSON_TYPE_RULER_DICT_EXPR_ERROR
 #define ERROR_TOK     JSON_TYPE_RULER_DICT_EXPR_ERROR_TOK
-#define ERROR_POS_ADD JSON_TYPE_RULER_DICT_EXPR_ERROR_POS_ADD
-#define ERROR_POS_SUB JSON_TYPE_RULER_DICT_EXPR_ERROR_POS_SUB
-#define CALL_OP_RULE  JSON_TYPE_RULER_DICT_EXPR_CALL_OP_RULE
+#define ERROR_POS     JSON_TYPE_RULER_DICT_EXPR_ERROR_POS
 #define CALL_LIT_RULE JSON_TYPE_RULER_DICT_EXPR_CALL_LIT_RULE
+#define CALL_OP_RULE  JSON_TYPE_RULER_DICT_EXPR_CALL_OP_RULE
 #define PARSE(w)      json_type_ruler_dict_expr_parse_ ## w(expr)
 
 #define RANGE_LEN     JSON_TYPE_RULER_DICT_EXPR_RANGE_LEN
@@ -947,13 +942,11 @@ static bool json_type_ruler_dict_expr_next_token(
          p < expr->input.end;
          p ++,
          n ++) {
-        if (!isascii(*p))
+        if (!isascii(*p) ||
+            !isspace(*p))
             break;
 
         n += escapes[*p];
-
-        if (!isspace(*p))
-            break;
     }
 
     ASSERT_SIZE_ADD_NO_OVERFLOW(
@@ -971,6 +964,7 @@ static bool json_type_ruler_dict_expr_next_token(
         const uchar_t *q = p + 1;
         size_t d;
 
+        ASSERT(!escapes[*p]);
         n = 0;
 
         switch (t) {
@@ -1011,7 +1005,7 @@ static bool json_type_ruler_dict_expr_next_token(
                 d = PTR_DIFF(q, p);
 
                 if (q >= expr->input.end)
-                    return ERROR_POS_ADD(
+                    return ERROR_POS(
                         unexpected_end_of_expr, d);
 
                 if (d == 1)
@@ -1051,14 +1045,8 @@ static bool json_type_ruler_dict_expr_next_token(
 
         expr->input_ptr = q;
     }
-    else {
-        size_t d =
-            isascii(*p) &&
-            escapes[*p];
-
-        return ERROR_POS_SUB(
-            unexpected_char, d);
-    }
+    else
+        return ERROR(unexpected_char);
 
     return true;
 }
@@ -1216,10 +1204,9 @@ static bool json_type_ruler_dict_expr_parse(
 #undef RANGE_LEN
 
 #undef PARSE
-#undef CALL_LIT_RULE
 #undef CALL_OP_RULE
-#undef ERROR_POS_SUB
-#undef ERROR_POS_ADD
+#undef CALL_LIT_RULE
+#undef ERROR_POS
 #undef ERROR_TOK
 #undef ERROR
 
