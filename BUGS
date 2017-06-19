@@ -24,6 +24,18 @@
 --------------------------------------------------------------------------------
 
 $ date
+Fri Jun 16 16:52:54 EEST 2017
+
+# stev: BUG: the error position below should have been 2:5, indicating the '+' char:
+$ json -V -Tc <<< $'{"type":"dict","args":[{"name":"a","type":"number"}],"expr":\n"a\\t+"}'
+json: error: <stdin>:2:6: meta error: invalid dict expression: unexpected char
+json: error: <stdin>:2:6: ,"type":"number"}],"expr":\n"a\\t+"}
+json: error: <stdin>:2:6:                                   ^
+$
+
+--------------------------------------------------------------------------------
+
+$ date
 Sat May  6 16:19:48 EEST 2017
 
 # stev: yet another bug in lib/json.c:json_validate_utf8:
