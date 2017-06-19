@@ -1022,14 +1022,11 @@ static bool json_type_ruler_dict_expr_next_token(
             }
             else {
                 while (q < expr->input.end) {
-                    if (!isascii(*q))
+                    if (!isascii(*q)
+                        || !(isalnum(*q) || *q == '_'))
                         break;
 
-                    n += escapes[*q];
-
-                    if (!isalnum(*q) && *q != '_')
-                        break;
-
+                    ASSERT(!escapes[*q]);
                     q ++;
                 }
             }
