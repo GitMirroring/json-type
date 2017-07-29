@@ -266,7 +266,7 @@
         STATIC(TYPEOF_IS_INTEGER(n));       \
         STATIC(IS_CONSTANT(n));             \
         STATIC((n) >= 0 && (n) < SIZE_BIT); \
-        (x) < (SZ(1) << (n));       \
+        (x) < (SZ(1) << (n));               \
     })
 
 #define INT_IS_BITS(x, n)            \
