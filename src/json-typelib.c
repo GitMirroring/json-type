@@ -41,11 +41,9 @@ static const obj_json_typelib_func_t type_lib_funcs[] = {
 };
 
 static void obj_json_typelib_init(
-    struct obj_json_typelib_t* this, const struct obj_type_t* type,
-    const struct options_t* opts)
+    struct obj_json_typelib_t* this, const struct options_t* opts)
 {
-    obj_init(OBJ_SUPER(this), type);
-    OBJ_INIT(this, type);
+    obj_init(OBJ_SUPER(this));
 
     this->typelib_func = ARRAY_NULL_ELEM(
         type_lib_funcs, opts->typelib_func);

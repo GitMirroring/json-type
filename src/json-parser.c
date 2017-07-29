@@ -22,11 +22,9 @@
 #include "json-parser.h"
 
 static void obj_json_parser_init(
-    struct obj_json_parser_t* this, const struct obj_type_t* type,
-    const struct options_t* opts)
+    struct obj_json_parser_t* this, const struct options_t* opts)
 {
-    obj_init(OBJ_SUPER(this), type);
-    OBJ_INIT(this, type);
+    obj_init(OBJ_SUPER(this));
 
     (opts->type_check != options_type_check_none_type
         ? obj_json_base_init_type

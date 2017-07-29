@@ -47,10 +47,8 @@ const struct obj_type_t* get_obj_type(enum obj_name_t name)
             name);
 }
 
-void obj_init(struct obj_t* this, const struct obj_type_t* type)
+void obj_init(struct obj_t* this)
 {
-    OBJ_INIT(this, type);
-
     this->output = stdout;
 }
 

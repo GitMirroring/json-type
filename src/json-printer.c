@@ -769,11 +769,9 @@ static void ast_print(struct obj_json_printer_t* this)
 }
 
 static void obj_json_printer_init(
-    struct obj_json_printer_t* this, const struct obj_type_t* type,
-    const struct options_t* opts)
+    struct obj_json_printer_t* this, const struct options_t* opts)
 {
-    obj_init(OBJ_SUPER(this), type);
-    OBJ_INIT(this, type);
+    obj_init(OBJ_SUPER(this));
 
     ASSERT(pretty_handler.value_sep_func == NULL);
 
