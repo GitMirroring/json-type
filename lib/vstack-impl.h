@@ -322,7 +322,7 @@ static struct VSTACK_NODE_TYPE* VSTACK_PUSH(
     // => p->size - p->used >= s >= t
     ASSERT(p->size - p->used >= t);
 
-    // stack->used + t < stack->max_size:
+    // stack->used + t <= stack->max_size:
     //   t <= s <= u =>
     //   t <= u == max_size - used <=>
     //   used + t <= max_size
