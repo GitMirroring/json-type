@@ -120,6 +120,7 @@ static void obj_json_base_init_json(
     };
     static const size_t types[] = {
         CONF_DEF(allow_literal_value, obj),
+        CONF_DEF(allow_surrogate_pairs, obj|esc),
         CONF_DEF(disallow_non_ascii, obj),
         CONF_DEF(allow_multi_objects, obj),
         CONF_DEF(validate_utf8, obj|esc),
@@ -128,6 +129,7 @@ static void obj_json_base_init_json(
     };
 
     CONF_SET(allow_literal_value, liter_value);
+    CONF_SET(allow_surrogate_pairs, surrogate_pairs);
     CONF_SET(disallow_non_ascii, ascii_only);
     CONF_SET(allow_multi_objects, multi_obj);
     CONF_SET(validate_utf8, valid_utf8);

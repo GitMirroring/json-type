@@ -7051,12 +7051,35 @@ $
 
 --[ string-unicode ]------------------------------------------------------------
 
-$ json() { json0 --literal-value "$@"; }
+$ json() { json0 --literal-value --parse-only "$@"; }
+$ echo '"\uD7FF"'|json
+$ echo '"\uD800"'|json
+json: error: <stdin>:1:7: lex error: invalid string literal
+json: error: <stdin>:1:7: "\\uD800"
+json: error: <stdin>:1:7:        ^
+command failed: echo '"\uD800"'|json
+$ echo '"\uD801"'|json
+json: error: <stdin>:1:7: lex error: invalid string literal
+json: error: <stdin>:1:7: "\\uD801"
+json: error: <stdin>:1:7:        ^
+command failed: echo '"\uD801"'|json
 $ echo '"\uDEAD"'|json
 json: error: <stdin>:1:7: lex error: invalid string literal
 json: error: <stdin>:1:7: "\\uDEAD"
 json: error: <stdin>:1:7:        ^
 command failed: echo '"\uDEAD"'|json
+$ echo '"\uDFFE"'|json
+json: error: <stdin>:1:7: lex error: invalid string literal
+json: error: <stdin>:1:7: "\\uDFFE"
+json: error: <stdin>:1:7:        ^
+command failed: echo '"\uDFFE"'|json
+$ echo '"\uDFFF"'|json
+json: error: <stdin>:1:7: lex error: invalid string literal
+json: error: <stdin>:1:7: "\\uDFFF"
+json: error: <stdin>:1:7:        ^
+command failed: echo '"\uDFFF"'|json
+$ echo '"\uE000"'|json
+$ json() { json0 --literal-value "$@"; }
 #
 # # meta command:
 # $ for((k=0;k<0x20;k++));do for((b=1;b<9;b++)); do printf -v v '%04x' $k; c="echo '\"\\u$v\"'|json -b $b"; echo "$ $c"; eval "$c"; done; done
@@ -10336,6 +10359,3595 @@ $ echo -e '"\xc0\x80"'|json
 $ echo -e '"\xc0\xae"'|json
 $ echo -e '"\xc1\x81"'|json
 $ echo -e '"\x41\xe2\x89\xa2\xce\x91\x2e"'|json
+$
+
+--[ string-non-bmp-utf8 ]-------------------------------------------------------
+
+$ json() { json0 --literal-value --parse-only --validate-utf8 "$@"; }
+#
+# # meta command:
+# $ for a in f0; do for b in 90 bf; do for c in 80 bf; do for d in 80 bf; do C0="echo -ne '\"\\x$a\\x$b\\x$c\\x$d\"'|json"; for((k=1;k<=18;k++));do C="$C0 -b $k"; echo "$ $C"; eval "$C 2>&1" || echo "command failed: $C"; done; done; done; done; done
+#
+$ echo -ne '"\xf1\x80\x80\x80"'|json -b 1
+$ echo -ne '"\xf1\x80\x80\x80"'|json -b 2
+$ echo -ne '"\xf1\x80\x80\x80"'|json -b 3
+$ echo -ne '"\xf1\x80\x80\x80"'|json -b 4
+$ echo -ne '"\xf1\x80\x80\x80"'|json -b 5
+$ echo -ne '"\xf1\x80\x80\x80"'|json -b 6
+$ echo -ne '"\xf1\x80\x80\x80"'|json -b 7
+$ echo -ne '"\xf1\x80\x80\x80"'|json -b 8
+$ echo -ne '"\xf1\x80\x80\x80"'|json -b 9
+$ echo -ne '"\xf1\x80\x80\x80"'|json -b 10
+$ echo -ne '"\xf1\x80\x80\x80"'|json -b 11
+$ echo -ne '"\xf1\x80\x80\x80"'|json -b 12
+$ echo -ne '"\xf1\x80\x80\x80"'|json -b 13
+$ echo -ne '"\xf1\x80\x80\x80"'|json -b 14
+$ echo -ne '"\xf1\x80\x80\x80"'|json -b 15
+$ echo -ne '"\xf1\x80\x80\x80"'|json -b 16
+$ echo -ne '"\xf1\x80\x80\x80"'|json -b 17
+$ echo -ne '"\xf1\x80\x80\x80"'|json -b 18
+$ echo -ne '"\xf1\x80\x80\xbf"'|json -b 1
+$ echo -ne '"\xf1\x80\x80\xbf"'|json -b 2
+$ echo -ne '"\xf1\x80\x80\xbf"'|json -b 3
+$ echo -ne '"\xf1\x80\x80\xbf"'|json -b 4
+$ echo -ne '"\xf1\x80\x80\xbf"'|json -b 5
+$ echo -ne '"\xf1\x80\x80\xbf"'|json -b 6
+$ echo -ne '"\xf1\x80\x80\xbf"'|json -b 7
+$ echo -ne '"\xf1\x80\x80\xbf"'|json -b 8
+$ echo -ne '"\xf1\x80\x80\xbf"'|json -b 9
+$ echo -ne '"\xf1\x80\x80\xbf"'|json -b 10
+$ echo -ne '"\xf1\x80\x80\xbf"'|json -b 11
+$ echo -ne '"\xf1\x80\x80\xbf"'|json -b 12
+$ echo -ne '"\xf1\x80\x80\xbf"'|json -b 13
+$ echo -ne '"\xf1\x80\x80\xbf"'|json -b 14
+$ echo -ne '"\xf1\x80\x80\xbf"'|json -b 15
+$ echo -ne '"\xf1\x80\x80\xbf"'|json -b 16
+$ echo -ne '"\xf1\x80\x80\xbf"'|json -b 17
+$ echo -ne '"\xf1\x80\x80\xbf"'|json -b 18
+$ echo -ne '"\xf1\x80\xbf\x80"'|json -b 1
+$ echo -ne '"\xf1\x80\xbf\x80"'|json -b 2
+$ echo -ne '"\xf1\x80\xbf\x80"'|json -b 3
+$ echo -ne '"\xf1\x80\xbf\x80"'|json -b 4
+$ echo -ne '"\xf1\x80\xbf\x80"'|json -b 5
+$ echo -ne '"\xf1\x80\xbf\x80"'|json -b 6
+$ echo -ne '"\xf1\x80\xbf\x80"'|json -b 7
+$ echo -ne '"\xf1\x80\xbf\x80"'|json -b 8
+$ echo -ne '"\xf1\x80\xbf\x80"'|json -b 9
+$ echo -ne '"\xf1\x80\xbf\x80"'|json -b 10
+$ echo -ne '"\xf1\x80\xbf\x80"'|json -b 11
+$ echo -ne '"\xf1\x80\xbf\x80"'|json -b 12
+$ echo -ne '"\xf1\x80\xbf\x80"'|json -b 13
+$ echo -ne '"\xf1\x80\xbf\x80"'|json -b 14
+$ echo -ne '"\xf1\x80\xbf\x80"'|json -b 15
+$ echo -ne '"\xf1\x80\xbf\x80"'|json -b 16
+$ echo -ne '"\xf1\x80\xbf\x80"'|json -b 17
+$ echo -ne '"\xf1\x80\xbf\x80"'|json -b 18
+$ echo -ne '"\xf1\x80\xbf\xbf"'|json -b 1
+$ echo -ne '"\xf1\x80\xbf\xbf"'|json -b 2
+$ echo -ne '"\xf1\x80\xbf\xbf"'|json -b 3
+$ echo -ne '"\xf1\x80\xbf\xbf"'|json -b 4
+$ echo -ne '"\xf1\x80\xbf\xbf"'|json -b 5
+$ echo -ne '"\xf1\x80\xbf\xbf"'|json -b 6
+$ echo -ne '"\xf1\x80\xbf\xbf"'|json -b 7
+$ echo -ne '"\xf1\x80\xbf\xbf"'|json -b 8
+$ echo -ne '"\xf1\x80\xbf\xbf"'|json -b 9
+$ echo -ne '"\xf1\x80\xbf\xbf"'|json -b 10
+$ echo -ne '"\xf1\x80\xbf\xbf"'|json -b 11
+$ echo -ne '"\xf1\x80\xbf\xbf"'|json -b 12
+$ echo -ne '"\xf1\x80\xbf\xbf"'|json -b 13
+$ echo -ne '"\xf1\x80\xbf\xbf"'|json -b 14
+$ echo -ne '"\xf1\x80\xbf\xbf"'|json -b 15
+$ echo -ne '"\xf1\x80\xbf\xbf"'|json -b 16
+$ echo -ne '"\xf1\x80\xbf\xbf"'|json -b 17
+$ echo -ne '"\xf1\x80\xbf\xbf"'|json -b 18
+$ echo -ne '"\xf1\xbf\x80\x80"'|json -b 1
+$ echo -ne '"\xf1\xbf\x80\x80"'|json -b 2
+$ echo -ne '"\xf1\xbf\x80\x80"'|json -b 3
+$ echo -ne '"\xf1\xbf\x80\x80"'|json -b 4
+$ echo -ne '"\xf1\xbf\x80\x80"'|json -b 5
+$ echo -ne '"\xf1\xbf\x80\x80"'|json -b 6
+$ echo -ne '"\xf1\xbf\x80\x80"'|json -b 7
+$ echo -ne '"\xf1\xbf\x80\x80"'|json -b 8
+$ echo -ne '"\xf1\xbf\x80\x80"'|json -b 9
+$ echo -ne '"\xf1\xbf\x80\x80"'|json -b 10
+$ echo -ne '"\xf1\xbf\x80\x80"'|json -b 11
+$ echo -ne '"\xf1\xbf\x80\x80"'|json -b 12
+$ echo -ne '"\xf1\xbf\x80\x80"'|json -b 13
+$ echo -ne '"\xf1\xbf\x80\x80"'|json -b 14
+$ echo -ne '"\xf1\xbf\x80\x80"'|json -b 15
+$ echo -ne '"\xf1\xbf\x80\x80"'|json -b 16
+$ echo -ne '"\xf1\xbf\x80\x80"'|json -b 17
+$ echo -ne '"\xf1\xbf\x80\x80"'|json -b 18
+$ echo -ne '"\xf1\xbf\x80\xbf"'|json -b 1
+$ echo -ne '"\xf1\xbf\x80\xbf"'|json -b 2
+$ echo -ne '"\xf1\xbf\x80\xbf"'|json -b 3
+$ echo -ne '"\xf1\xbf\x80\xbf"'|json -b 4
+$ echo -ne '"\xf1\xbf\x80\xbf"'|json -b 5
+$ echo -ne '"\xf1\xbf\x80\xbf"'|json -b 6
+$ echo -ne '"\xf1\xbf\x80\xbf"'|json -b 7
+$ echo -ne '"\xf1\xbf\x80\xbf"'|json -b 8
+$ echo -ne '"\xf1\xbf\x80\xbf"'|json -b 9
+$ echo -ne '"\xf1\xbf\x80\xbf"'|json -b 10
+$ echo -ne '"\xf1\xbf\x80\xbf"'|json -b 11
+$ echo -ne '"\xf1\xbf\x80\xbf"'|json -b 12
+$ echo -ne '"\xf1\xbf\x80\xbf"'|json -b 13
+$ echo -ne '"\xf1\xbf\x80\xbf"'|json -b 14
+$ echo -ne '"\xf1\xbf\x80\xbf"'|json -b 15
+$ echo -ne '"\xf1\xbf\x80\xbf"'|json -b 16
+$ echo -ne '"\xf1\xbf\x80\xbf"'|json -b 17
+$ echo -ne '"\xf1\xbf\x80\xbf"'|json -b 18
+$ echo -ne '"\xf1\xbf\xbf\x80"'|json -b 1
+$ echo -ne '"\xf1\xbf\xbf\x80"'|json -b 2
+$ echo -ne '"\xf1\xbf\xbf\x80"'|json -b 3
+$ echo -ne '"\xf1\xbf\xbf\x80"'|json -b 4
+$ echo -ne '"\xf1\xbf\xbf\x80"'|json -b 5
+$ echo -ne '"\xf1\xbf\xbf\x80"'|json -b 6
+$ echo -ne '"\xf1\xbf\xbf\x80"'|json -b 7
+$ echo -ne '"\xf1\xbf\xbf\x80"'|json -b 8
+$ echo -ne '"\xf1\xbf\xbf\x80"'|json -b 9
+$ echo -ne '"\xf1\xbf\xbf\x80"'|json -b 10
+$ echo -ne '"\xf1\xbf\xbf\x80"'|json -b 11
+$ echo -ne '"\xf1\xbf\xbf\x80"'|json -b 12
+$ echo -ne '"\xf1\xbf\xbf\x80"'|json -b 13
+$ echo -ne '"\xf1\xbf\xbf\x80"'|json -b 14
+$ echo -ne '"\xf1\xbf\xbf\x80"'|json -b 15
+$ echo -ne '"\xf1\xbf\xbf\x80"'|json -b 16
+$ echo -ne '"\xf1\xbf\xbf\x80"'|json -b 17
+$ echo -ne '"\xf1\xbf\xbf\x80"'|json -b 18
+$ echo -ne '"\xf1\xbf\xbf\xbf"'|json -b 1
+$ echo -ne '"\xf1\xbf\xbf\xbf"'|json -b 2
+$ echo -ne '"\xf1\xbf\xbf\xbf"'|json -b 3
+$ echo -ne '"\xf1\xbf\xbf\xbf"'|json -b 4
+$ echo -ne '"\xf1\xbf\xbf\xbf"'|json -b 5
+$ echo -ne '"\xf1\xbf\xbf\xbf"'|json -b 6
+$ echo -ne '"\xf1\xbf\xbf\xbf"'|json -b 7
+$ echo -ne '"\xf1\xbf\xbf\xbf"'|json -b 8
+$ echo -ne '"\xf1\xbf\xbf\xbf"'|json -b 9
+$ echo -ne '"\xf1\xbf\xbf\xbf"'|json -b 10
+$ echo -ne '"\xf1\xbf\xbf\xbf"'|json -b 11
+$ echo -ne '"\xf1\xbf\xbf\xbf"'|json -b 12
+$ echo -ne '"\xf1\xbf\xbf\xbf"'|json -b 13
+$ echo -ne '"\xf1\xbf\xbf\xbf"'|json -b 14
+$ echo -ne '"\xf1\xbf\xbf\xbf"'|json -b 15
+$ echo -ne '"\xf1\xbf\xbf\xbf"'|json -b 16
+$ echo -ne '"\xf1\xbf\xbf\xbf"'|json -b 17
+$ echo -ne '"\xf1\xbf\xbf\xbf"'|json -b 18
+$ echo -ne '"\xf3\x80\x80\x80"'|json -b 1
+$ echo -ne '"\xf3\x80\x80\x80"'|json -b 2
+$ echo -ne '"\xf3\x80\x80\x80"'|json -b 3
+$ echo -ne '"\xf3\x80\x80\x80"'|json -b 4
+$ echo -ne '"\xf3\x80\x80\x80"'|json -b 5
+$ echo -ne '"\xf3\x80\x80\x80"'|json -b 6
+$ echo -ne '"\xf3\x80\x80\x80"'|json -b 7
+$ echo -ne '"\xf3\x80\x80\x80"'|json -b 8
+$ echo -ne '"\xf3\x80\x80\x80"'|json -b 9
+$ echo -ne '"\xf3\x80\x80\x80"'|json -b 10
+$ echo -ne '"\xf3\x80\x80\x80"'|json -b 11
+$ echo -ne '"\xf3\x80\x80\x80"'|json -b 12
+$ echo -ne '"\xf3\x80\x80\x80"'|json -b 13
+$ echo -ne '"\xf3\x80\x80\x80"'|json -b 14
+$ echo -ne '"\xf3\x80\x80\x80"'|json -b 15
+$ echo -ne '"\xf3\x80\x80\x80"'|json -b 16
+$ echo -ne '"\xf3\x80\x80\x80"'|json -b 17
+$ echo -ne '"\xf3\x80\x80\x80"'|json -b 18
+$ echo -ne '"\xf3\x80\x80\xbf"'|json -b 1
+$ echo -ne '"\xf3\x80\x80\xbf"'|json -b 2
+$ echo -ne '"\xf3\x80\x80\xbf"'|json -b 3
+$ echo -ne '"\xf3\x80\x80\xbf"'|json -b 4
+$ echo -ne '"\xf3\x80\x80\xbf"'|json -b 5
+$ echo -ne '"\xf3\x80\x80\xbf"'|json -b 6
+$ echo -ne '"\xf3\x80\x80\xbf"'|json -b 7
+$ echo -ne '"\xf3\x80\x80\xbf"'|json -b 8
+$ echo -ne '"\xf3\x80\x80\xbf"'|json -b 9
+$ echo -ne '"\xf3\x80\x80\xbf"'|json -b 10
+$ echo -ne '"\xf3\x80\x80\xbf"'|json -b 11
+$ echo -ne '"\xf3\x80\x80\xbf"'|json -b 12
+$ echo -ne '"\xf3\x80\x80\xbf"'|json -b 13
+$ echo -ne '"\xf3\x80\x80\xbf"'|json -b 14
+$ echo -ne '"\xf3\x80\x80\xbf"'|json -b 15
+$ echo -ne '"\xf3\x80\x80\xbf"'|json -b 16
+$ echo -ne '"\xf3\x80\x80\xbf"'|json -b 17
+$ echo -ne '"\xf3\x80\x80\xbf"'|json -b 18
+$ echo -ne '"\xf3\x80\xbf\x80"'|json -b 1
+$ echo -ne '"\xf3\x80\xbf\x80"'|json -b 2
+$ echo -ne '"\xf3\x80\xbf\x80"'|json -b 3
+$ echo -ne '"\xf3\x80\xbf\x80"'|json -b 4
+$ echo -ne '"\xf3\x80\xbf\x80"'|json -b 5
+$ echo -ne '"\xf3\x80\xbf\x80"'|json -b 6
+$ echo -ne '"\xf3\x80\xbf\x80"'|json -b 7
+$ echo -ne '"\xf3\x80\xbf\x80"'|json -b 8
+$ echo -ne '"\xf3\x80\xbf\x80"'|json -b 9
+$ echo -ne '"\xf3\x80\xbf\x80"'|json -b 10
+$ echo -ne '"\xf3\x80\xbf\x80"'|json -b 11
+$ echo -ne '"\xf3\x80\xbf\x80"'|json -b 12
+$ echo -ne '"\xf3\x80\xbf\x80"'|json -b 13
+$ echo -ne '"\xf3\x80\xbf\x80"'|json -b 14
+$ echo -ne '"\xf3\x80\xbf\x80"'|json -b 15
+$ echo -ne '"\xf3\x80\xbf\x80"'|json -b 16
+$ echo -ne '"\xf3\x80\xbf\x80"'|json -b 17
+$ echo -ne '"\xf3\x80\xbf\x80"'|json -b 18
+$ echo -ne '"\xf3\x80\xbf\xbf"'|json -b 1
+$ echo -ne '"\xf3\x80\xbf\xbf"'|json -b 2
+$ echo -ne '"\xf3\x80\xbf\xbf"'|json -b 3
+$ echo -ne '"\xf3\x80\xbf\xbf"'|json -b 4
+$ echo -ne '"\xf3\x80\xbf\xbf"'|json -b 5
+$ echo -ne '"\xf3\x80\xbf\xbf"'|json -b 6
+$ echo -ne '"\xf3\x80\xbf\xbf"'|json -b 7
+$ echo -ne '"\xf3\x80\xbf\xbf"'|json -b 8
+$ echo -ne '"\xf3\x80\xbf\xbf"'|json -b 9
+$ echo -ne '"\xf3\x80\xbf\xbf"'|json -b 10
+$ echo -ne '"\xf3\x80\xbf\xbf"'|json -b 11
+$ echo -ne '"\xf3\x80\xbf\xbf"'|json -b 12
+$ echo -ne '"\xf3\x80\xbf\xbf"'|json -b 13
+$ echo -ne '"\xf3\x80\xbf\xbf"'|json -b 14
+$ echo -ne '"\xf3\x80\xbf\xbf"'|json -b 15
+$ echo -ne '"\xf3\x80\xbf\xbf"'|json -b 16
+$ echo -ne '"\xf3\x80\xbf\xbf"'|json -b 17
+$ echo -ne '"\xf3\x80\xbf\xbf"'|json -b 18
+$ echo -ne '"\xf3\xbf\x80\x80"'|json -b 1
+$ echo -ne '"\xf3\xbf\x80\x80"'|json -b 2
+$ echo -ne '"\xf3\xbf\x80\x80"'|json -b 3
+$ echo -ne '"\xf3\xbf\x80\x80"'|json -b 4
+$ echo -ne '"\xf3\xbf\x80\x80"'|json -b 5
+$ echo -ne '"\xf3\xbf\x80\x80"'|json -b 6
+$ echo -ne '"\xf3\xbf\x80\x80"'|json -b 7
+$ echo -ne '"\xf3\xbf\x80\x80"'|json -b 8
+$ echo -ne '"\xf3\xbf\x80\x80"'|json -b 9
+$ echo -ne '"\xf3\xbf\x80\x80"'|json -b 10
+$ echo -ne '"\xf3\xbf\x80\x80"'|json -b 11
+$ echo -ne '"\xf3\xbf\x80\x80"'|json -b 12
+$ echo -ne '"\xf3\xbf\x80\x80"'|json -b 13
+$ echo -ne '"\xf3\xbf\x80\x80"'|json -b 14
+$ echo -ne '"\xf3\xbf\x80\x80"'|json -b 15
+$ echo -ne '"\xf3\xbf\x80\x80"'|json -b 16
+$ echo -ne '"\xf3\xbf\x80\x80"'|json -b 17
+$ echo -ne '"\xf3\xbf\x80\x80"'|json -b 18
+$ echo -ne '"\xf3\xbf\x80\xbf"'|json -b 1
+$ echo -ne '"\xf3\xbf\x80\xbf"'|json -b 2
+$ echo -ne '"\xf3\xbf\x80\xbf"'|json -b 3
+$ echo -ne '"\xf3\xbf\x80\xbf"'|json -b 4
+$ echo -ne '"\xf3\xbf\x80\xbf"'|json -b 5
+$ echo -ne '"\xf3\xbf\x80\xbf"'|json -b 6
+$ echo -ne '"\xf3\xbf\x80\xbf"'|json -b 7
+$ echo -ne '"\xf3\xbf\x80\xbf"'|json -b 8
+$ echo -ne '"\xf3\xbf\x80\xbf"'|json -b 9
+$ echo -ne '"\xf3\xbf\x80\xbf"'|json -b 10
+$ echo -ne '"\xf3\xbf\x80\xbf"'|json -b 11
+$ echo -ne '"\xf3\xbf\x80\xbf"'|json -b 12
+$ echo -ne '"\xf3\xbf\x80\xbf"'|json -b 13
+$ echo -ne '"\xf3\xbf\x80\xbf"'|json -b 14
+$ echo -ne '"\xf3\xbf\x80\xbf"'|json -b 15
+$ echo -ne '"\xf3\xbf\x80\xbf"'|json -b 16
+$ echo -ne '"\xf3\xbf\x80\xbf"'|json -b 17
+$ echo -ne '"\xf3\xbf\x80\xbf"'|json -b 18
+$ echo -ne '"\xf3\xbf\xbf\x80"'|json -b 1
+$ echo -ne '"\xf3\xbf\xbf\x80"'|json -b 2
+$ echo -ne '"\xf3\xbf\xbf\x80"'|json -b 3
+$ echo -ne '"\xf3\xbf\xbf\x80"'|json -b 4
+$ echo -ne '"\xf3\xbf\xbf\x80"'|json -b 5
+$ echo -ne '"\xf3\xbf\xbf\x80"'|json -b 6
+$ echo -ne '"\xf3\xbf\xbf\x80"'|json -b 7
+$ echo -ne '"\xf3\xbf\xbf\x80"'|json -b 8
+$ echo -ne '"\xf3\xbf\xbf\x80"'|json -b 9
+$ echo -ne '"\xf3\xbf\xbf\x80"'|json -b 10
+$ echo -ne '"\xf3\xbf\xbf\x80"'|json -b 11
+$ echo -ne '"\xf3\xbf\xbf\x80"'|json -b 12
+$ echo -ne '"\xf3\xbf\xbf\x80"'|json -b 13
+$ echo -ne '"\xf3\xbf\xbf\x80"'|json -b 14
+$ echo -ne '"\xf3\xbf\xbf\x80"'|json -b 15
+$ echo -ne '"\xf3\xbf\xbf\x80"'|json -b 16
+$ echo -ne '"\xf3\xbf\xbf\x80"'|json -b 17
+$ echo -ne '"\xf3\xbf\xbf\x80"'|json -b 18
+$ echo -ne '"\xf3\xbf\xbf\xbf"'|json -b 1
+$ echo -ne '"\xf3\xbf\xbf\xbf"'|json -b 2
+$ echo -ne '"\xf3\xbf\xbf\xbf"'|json -b 3
+$ echo -ne '"\xf3\xbf\xbf\xbf"'|json -b 4
+$ echo -ne '"\xf3\xbf\xbf\xbf"'|json -b 5
+$ echo -ne '"\xf3\xbf\xbf\xbf"'|json -b 6
+$ echo -ne '"\xf3\xbf\xbf\xbf"'|json -b 7
+$ echo -ne '"\xf3\xbf\xbf\xbf"'|json -b 8
+$ echo -ne '"\xf3\xbf\xbf\xbf"'|json -b 9
+$ echo -ne '"\xf3\xbf\xbf\xbf"'|json -b 10
+$ echo -ne '"\xf3\xbf\xbf\xbf"'|json -b 11
+$ echo -ne '"\xf3\xbf\xbf\xbf"'|json -b 12
+$ echo -ne '"\xf3\xbf\xbf\xbf"'|json -b 13
+$ echo -ne '"\xf3\xbf\xbf\xbf"'|json -b 14
+$ echo -ne '"\xf3\xbf\xbf\xbf"'|json -b 15
+$ echo -ne '"\xf3\xbf\xbf\xbf"'|json -b 16
+$ echo -ne '"\xf3\xbf\xbf\xbf"'|json -b 17
+$ echo -ne '"\xf3\xbf\xbf\xbf"'|json -b 18
+$
+
+--[ string-non-bmp-utf8-2 ]-----------------------------------------------------
+
+$ json() { json0 --literal-value --parse-only --validate-utf8 "$@"; }
+#
+# # meta command:
+# $ for a in f1 f3; do for b in 80 bf; do for c in 80 bf; do for d in 80 bf; do C0="echo -ne '\"\\x$a\\x$b\\x$c\\x$d\"'|json"; for((k=1;k<=18;k++));do C="$C0 -b $k"; echo "$ $C"; eval "$C 2>&1" || echo "command failed: $C"; done; done; done; done; done
+#
+$ echo -ne '"\xf1\x80\x80\x80"'|json -b 1
+$ echo -ne '"\xf1\x80\x80\x80"'|json -b 2
+$ echo -ne '"\xf1\x80\x80\x80"'|json -b 3
+$ echo -ne '"\xf1\x80\x80\x80"'|json -b 4
+$ echo -ne '"\xf1\x80\x80\x80"'|json -b 5
+$ echo -ne '"\xf1\x80\x80\x80"'|json -b 6
+$ echo -ne '"\xf1\x80\x80\x80"'|json -b 7
+$ echo -ne '"\xf1\x80\x80\x80"'|json -b 8
+$ echo -ne '"\xf1\x80\x80\x80"'|json -b 9
+$ echo -ne '"\xf1\x80\x80\x80"'|json -b 10
+$ echo -ne '"\xf1\x80\x80\x80"'|json -b 11
+$ echo -ne '"\xf1\x80\x80\x80"'|json -b 12
+$ echo -ne '"\xf1\x80\x80\x80"'|json -b 13
+$ echo -ne '"\xf1\x80\x80\x80"'|json -b 14
+$ echo -ne '"\xf1\x80\x80\x80"'|json -b 15
+$ echo -ne '"\xf1\x80\x80\x80"'|json -b 16
+$ echo -ne '"\xf1\x80\x80\x80"'|json -b 17
+$ echo -ne '"\xf1\x80\x80\x80"'|json -b 18
+$ echo -ne '"\xf1\x80\x80\xbf"'|json -b 1
+$ echo -ne '"\xf1\x80\x80\xbf"'|json -b 2
+$ echo -ne '"\xf1\x80\x80\xbf"'|json -b 3
+$ echo -ne '"\xf1\x80\x80\xbf"'|json -b 4
+$ echo -ne '"\xf1\x80\x80\xbf"'|json -b 5
+$ echo -ne '"\xf1\x80\x80\xbf"'|json -b 6
+$ echo -ne '"\xf1\x80\x80\xbf"'|json -b 7
+$ echo -ne '"\xf1\x80\x80\xbf"'|json -b 8
+$ echo -ne '"\xf1\x80\x80\xbf"'|json -b 9
+$ echo -ne '"\xf1\x80\x80\xbf"'|json -b 10
+$ echo -ne '"\xf1\x80\x80\xbf"'|json -b 11
+$ echo -ne '"\xf1\x80\x80\xbf"'|json -b 12
+$ echo -ne '"\xf1\x80\x80\xbf"'|json -b 13
+$ echo -ne '"\xf1\x80\x80\xbf"'|json -b 14
+$ echo -ne '"\xf1\x80\x80\xbf"'|json -b 15
+$ echo -ne '"\xf1\x80\x80\xbf"'|json -b 16
+$ echo -ne '"\xf1\x80\x80\xbf"'|json -b 17
+$ echo -ne '"\xf1\x80\x80\xbf"'|json -b 18
+$ echo -ne '"\xf1\x80\xbf\x80"'|json -b 1
+$ echo -ne '"\xf1\x80\xbf\x80"'|json -b 2
+$ echo -ne '"\xf1\x80\xbf\x80"'|json -b 3
+$ echo -ne '"\xf1\x80\xbf\x80"'|json -b 4
+$ echo -ne '"\xf1\x80\xbf\x80"'|json -b 5
+$ echo -ne '"\xf1\x80\xbf\x80"'|json -b 6
+$ echo -ne '"\xf1\x80\xbf\x80"'|json -b 7
+$ echo -ne '"\xf1\x80\xbf\x80"'|json -b 8
+$ echo -ne '"\xf1\x80\xbf\x80"'|json -b 9
+$ echo -ne '"\xf1\x80\xbf\x80"'|json -b 10
+$ echo -ne '"\xf1\x80\xbf\x80"'|json -b 11
+$ echo -ne '"\xf1\x80\xbf\x80"'|json -b 12
+$ echo -ne '"\xf1\x80\xbf\x80"'|json -b 13
+$ echo -ne '"\xf1\x80\xbf\x80"'|json -b 14
+$ echo -ne '"\xf1\x80\xbf\x80"'|json -b 15
+$ echo -ne '"\xf1\x80\xbf\x80"'|json -b 16
+$ echo -ne '"\xf1\x80\xbf\x80"'|json -b 17
+$ echo -ne '"\xf1\x80\xbf\x80"'|json -b 18
+$ echo -ne '"\xf1\x80\xbf\xbf"'|json -b 1
+$ echo -ne '"\xf1\x80\xbf\xbf"'|json -b 2
+$ echo -ne '"\xf1\x80\xbf\xbf"'|json -b 3
+$ echo -ne '"\xf1\x80\xbf\xbf"'|json -b 4
+$ echo -ne '"\xf1\x80\xbf\xbf"'|json -b 5
+$ echo -ne '"\xf1\x80\xbf\xbf"'|json -b 6
+$ echo -ne '"\xf1\x80\xbf\xbf"'|json -b 7
+$ echo -ne '"\xf1\x80\xbf\xbf"'|json -b 8
+$ echo -ne '"\xf1\x80\xbf\xbf"'|json -b 9
+$ echo -ne '"\xf1\x80\xbf\xbf"'|json -b 10
+$ echo -ne '"\xf1\x80\xbf\xbf"'|json -b 11
+$ echo -ne '"\xf1\x80\xbf\xbf"'|json -b 12
+$ echo -ne '"\xf1\x80\xbf\xbf"'|json -b 13
+$ echo -ne '"\xf1\x80\xbf\xbf"'|json -b 14
+$ echo -ne '"\xf1\x80\xbf\xbf"'|json -b 15
+$ echo -ne '"\xf1\x80\xbf\xbf"'|json -b 16
+$ echo -ne '"\xf1\x80\xbf\xbf"'|json -b 17
+$ echo -ne '"\xf1\x80\xbf\xbf"'|json -b 18
+$ echo -ne '"\xf1\xbf\x80\x80"'|json -b 1
+$ echo -ne '"\xf1\xbf\x80\x80"'|json -b 2
+$ echo -ne '"\xf1\xbf\x80\x80"'|json -b 3
+$ echo -ne '"\xf1\xbf\x80\x80"'|json -b 4
+$ echo -ne '"\xf1\xbf\x80\x80"'|json -b 5
+$ echo -ne '"\xf1\xbf\x80\x80"'|json -b 6
+$ echo -ne '"\xf1\xbf\x80\x80"'|json -b 7
+$ echo -ne '"\xf1\xbf\x80\x80"'|json -b 8
+$ echo -ne '"\xf1\xbf\x80\x80"'|json -b 9
+$ echo -ne '"\xf1\xbf\x80\x80"'|json -b 10
+$ echo -ne '"\xf1\xbf\x80\x80"'|json -b 11
+$ echo -ne '"\xf1\xbf\x80\x80"'|json -b 12
+$ echo -ne '"\xf1\xbf\x80\x80"'|json -b 13
+$ echo -ne '"\xf1\xbf\x80\x80"'|json -b 14
+$ echo -ne '"\xf1\xbf\x80\x80"'|json -b 15
+$ echo -ne '"\xf1\xbf\x80\x80"'|json -b 16
+$ echo -ne '"\xf1\xbf\x80\x80"'|json -b 17
+$ echo -ne '"\xf1\xbf\x80\x80"'|json -b 18
+$ echo -ne '"\xf1\xbf\x80\xbf"'|json -b 1
+$ echo -ne '"\xf1\xbf\x80\xbf"'|json -b 2
+$ echo -ne '"\xf1\xbf\x80\xbf"'|json -b 3
+$ echo -ne '"\xf1\xbf\x80\xbf"'|json -b 4
+$ echo -ne '"\xf1\xbf\x80\xbf"'|json -b 5
+$ echo -ne '"\xf1\xbf\x80\xbf"'|json -b 6
+$ echo -ne '"\xf1\xbf\x80\xbf"'|json -b 7
+$ echo -ne '"\xf1\xbf\x80\xbf"'|json -b 8
+$ echo -ne '"\xf1\xbf\x80\xbf"'|json -b 9
+$ echo -ne '"\xf1\xbf\x80\xbf"'|json -b 10
+$ echo -ne '"\xf1\xbf\x80\xbf"'|json -b 11
+$ echo -ne '"\xf1\xbf\x80\xbf"'|json -b 12
+$ echo -ne '"\xf1\xbf\x80\xbf"'|json -b 13
+$ echo -ne '"\xf1\xbf\x80\xbf"'|json -b 14
+$ echo -ne '"\xf1\xbf\x80\xbf"'|json -b 15
+$ echo -ne '"\xf1\xbf\x80\xbf"'|json -b 16
+$ echo -ne '"\xf1\xbf\x80\xbf"'|json -b 17
+$ echo -ne '"\xf1\xbf\x80\xbf"'|json -b 18
+$ echo -ne '"\xf1\xbf\xbf\x80"'|json -b 1
+$ echo -ne '"\xf1\xbf\xbf\x80"'|json -b 2
+$ echo -ne '"\xf1\xbf\xbf\x80"'|json -b 3
+$ echo -ne '"\xf1\xbf\xbf\x80"'|json -b 4
+$ echo -ne '"\xf1\xbf\xbf\x80"'|json -b 5
+$ echo -ne '"\xf1\xbf\xbf\x80"'|json -b 6
+$ echo -ne '"\xf1\xbf\xbf\x80"'|json -b 7
+$ echo -ne '"\xf1\xbf\xbf\x80"'|json -b 8
+$ echo -ne '"\xf1\xbf\xbf\x80"'|json -b 9
+$ echo -ne '"\xf1\xbf\xbf\x80"'|json -b 10
+$ echo -ne '"\xf1\xbf\xbf\x80"'|json -b 11
+$ echo -ne '"\xf1\xbf\xbf\x80"'|json -b 12
+$ echo -ne '"\xf1\xbf\xbf\x80"'|json -b 13
+$ echo -ne '"\xf1\xbf\xbf\x80"'|json -b 14
+$ echo -ne '"\xf1\xbf\xbf\x80"'|json -b 15
+$ echo -ne '"\xf1\xbf\xbf\x80"'|json -b 16
+$ echo -ne '"\xf1\xbf\xbf\x80"'|json -b 17
+$ echo -ne '"\xf1\xbf\xbf\x80"'|json -b 18
+$ echo -ne '"\xf1\xbf\xbf\xbf"'|json -b 1
+$ echo -ne '"\xf1\xbf\xbf\xbf"'|json -b 2
+$ echo -ne '"\xf1\xbf\xbf\xbf"'|json -b 3
+$ echo -ne '"\xf1\xbf\xbf\xbf"'|json -b 4
+$ echo -ne '"\xf1\xbf\xbf\xbf"'|json -b 5
+$ echo -ne '"\xf1\xbf\xbf\xbf"'|json -b 6
+$ echo -ne '"\xf1\xbf\xbf\xbf"'|json -b 7
+$ echo -ne '"\xf1\xbf\xbf\xbf"'|json -b 8
+$ echo -ne '"\xf1\xbf\xbf\xbf"'|json -b 9
+$ echo -ne '"\xf1\xbf\xbf\xbf"'|json -b 10
+$ echo -ne '"\xf1\xbf\xbf\xbf"'|json -b 11
+$ echo -ne '"\xf1\xbf\xbf\xbf"'|json -b 12
+$ echo -ne '"\xf1\xbf\xbf\xbf"'|json -b 13
+$ echo -ne '"\xf1\xbf\xbf\xbf"'|json -b 14
+$ echo -ne '"\xf1\xbf\xbf\xbf"'|json -b 15
+$ echo -ne '"\xf1\xbf\xbf\xbf"'|json -b 16
+$ echo -ne '"\xf1\xbf\xbf\xbf"'|json -b 17
+$ echo -ne '"\xf1\xbf\xbf\xbf"'|json -b 18
+$ echo -ne '"\xf3\x80\x80\x80"'|json -b 1
+$ echo -ne '"\xf3\x80\x80\x80"'|json -b 2
+$ echo -ne '"\xf3\x80\x80\x80"'|json -b 3
+$ echo -ne '"\xf3\x80\x80\x80"'|json -b 4
+$ echo -ne '"\xf3\x80\x80\x80"'|json -b 5
+$ echo -ne '"\xf3\x80\x80\x80"'|json -b 6
+$ echo -ne '"\xf3\x80\x80\x80"'|json -b 7
+$ echo -ne '"\xf3\x80\x80\x80"'|json -b 8
+$ echo -ne '"\xf3\x80\x80\x80"'|json -b 9
+$ echo -ne '"\xf3\x80\x80\x80"'|json -b 10
+$ echo -ne '"\xf3\x80\x80\x80"'|json -b 11
+$ echo -ne '"\xf3\x80\x80\x80"'|json -b 12
+$ echo -ne '"\xf3\x80\x80\x80"'|json -b 13
+$ echo -ne '"\xf3\x80\x80\x80"'|json -b 14
+$ echo -ne '"\xf3\x80\x80\x80"'|json -b 15
+$ echo -ne '"\xf3\x80\x80\x80"'|json -b 16
+$ echo -ne '"\xf3\x80\x80\x80"'|json -b 17
+$ echo -ne '"\xf3\x80\x80\x80"'|json -b 18
+$ echo -ne '"\xf3\x80\x80\xbf"'|json -b 1
+$ echo -ne '"\xf3\x80\x80\xbf"'|json -b 2
+$ echo -ne '"\xf3\x80\x80\xbf"'|json -b 3
+$ echo -ne '"\xf3\x80\x80\xbf"'|json -b 4
+$ echo -ne '"\xf3\x80\x80\xbf"'|json -b 5
+$ echo -ne '"\xf3\x80\x80\xbf"'|json -b 6
+$ echo -ne '"\xf3\x80\x80\xbf"'|json -b 7
+$ echo -ne '"\xf3\x80\x80\xbf"'|json -b 8
+$ echo -ne '"\xf3\x80\x80\xbf"'|json -b 9
+$ echo -ne '"\xf3\x80\x80\xbf"'|json -b 10
+$ echo -ne '"\xf3\x80\x80\xbf"'|json -b 11
+$ echo -ne '"\xf3\x80\x80\xbf"'|json -b 12
+$ echo -ne '"\xf3\x80\x80\xbf"'|json -b 13
+$ echo -ne '"\xf3\x80\x80\xbf"'|json -b 14
+$ echo -ne '"\xf3\x80\x80\xbf"'|json -b 15
+$ echo -ne '"\xf3\x80\x80\xbf"'|json -b 16
+$ echo -ne '"\xf3\x80\x80\xbf"'|json -b 17
+$ echo -ne '"\xf3\x80\x80\xbf"'|json -b 18
+$ echo -ne '"\xf3\x80\xbf\x80"'|json -b 1
+$ echo -ne '"\xf3\x80\xbf\x80"'|json -b 2
+$ echo -ne '"\xf3\x80\xbf\x80"'|json -b 3
+$ echo -ne '"\xf3\x80\xbf\x80"'|json -b 4
+$ echo -ne '"\xf3\x80\xbf\x80"'|json -b 5
+$ echo -ne '"\xf3\x80\xbf\x80"'|json -b 6
+$ echo -ne '"\xf3\x80\xbf\x80"'|json -b 7
+$ echo -ne '"\xf3\x80\xbf\x80"'|json -b 8
+$ echo -ne '"\xf3\x80\xbf\x80"'|json -b 9
+$ echo -ne '"\xf3\x80\xbf\x80"'|json -b 10
+$ echo -ne '"\xf3\x80\xbf\x80"'|json -b 11
+$ echo -ne '"\xf3\x80\xbf\x80"'|json -b 12
+$ echo -ne '"\xf3\x80\xbf\x80"'|json -b 13
+$ echo -ne '"\xf3\x80\xbf\x80"'|json -b 14
+$ echo -ne '"\xf3\x80\xbf\x80"'|json -b 15
+$ echo -ne '"\xf3\x80\xbf\x80"'|json -b 16
+$ echo -ne '"\xf3\x80\xbf\x80"'|json -b 17
+$ echo -ne '"\xf3\x80\xbf\x80"'|json -b 18
+$ echo -ne '"\xf3\x80\xbf\xbf"'|json -b 1
+$ echo -ne '"\xf3\x80\xbf\xbf"'|json -b 2
+$ echo -ne '"\xf3\x80\xbf\xbf"'|json -b 3
+$ echo -ne '"\xf3\x80\xbf\xbf"'|json -b 4
+$ echo -ne '"\xf3\x80\xbf\xbf"'|json -b 5
+$ echo -ne '"\xf3\x80\xbf\xbf"'|json -b 6
+$ echo -ne '"\xf3\x80\xbf\xbf"'|json -b 7
+$ echo -ne '"\xf3\x80\xbf\xbf"'|json -b 8
+$ echo -ne '"\xf3\x80\xbf\xbf"'|json -b 9
+$ echo -ne '"\xf3\x80\xbf\xbf"'|json -b 10
+$ echo -ne '"\xf3\x80\xbf\xbf"'|json -b 11
+$ echo -ne '"\xf3\x80\xbf\xbf"'|json -b 12
+$ echo -ne '"\xf3\x80\xbf\xbf"'|json -b 13
+$ echo -ne '"\xf3\x80\xbf\xbf"'|json -b 14
+$ echo -ne '"\xf3\x80\xbf\xbf"'|json -b 15
+$ echo -ne '"\xf3\x80\xbf\xbf"'|json -b 16
+$ echo -ne '"\xf3\x80\xbf\xbf"'|json -b 17
+$ echo -ne '"\xf3\x80\xbf\xbf"'|json -b 18
+$ echo -ne '"\xf3\xbf\x80\x80"'|json -b 1
+$ echo -ne '"\xf3\xbf\x80\x80"'|json -b 2
+$ echo -ne '"\xf3\xbf\x80\x80"'|json -b 3
+$ echo -ne '"\xf3\xbf\x80\x80"'|json -b 4
+$ echo -ne '"\xf3\xbf\x80\x80"'|json -b 5
+$ echo -ne '"\xf3\xbf\x80\x80"'|json -b 6
+$ echo -ne '"\xf3\xbf\x80\x80"'|json -b 7
+$ echo -ne '"\xf3\xbf\x80\x80"'|json -b 8
+$ echo -ne '"\xf3\xbf\x80\x80"'|json -b 9
+$ echo -ne '"\xf3\xbf\x80\x80"'|json -b 10
+$ echo -ne '"\xf3\xbf\x80\x80"'|json -b 11
+$ echo -ne '"\xf3\xbf\x80\x80"'|json -b 12
+$ echo -ne '"\xf3\xbf\x80\x80"'|json -b 13
+$ echo -ne '"\xf3\xbf\x80\x80"'|json -b 14
+$ echo -ne '"\xf3\xbf\x80\x80"'|json -b 15
+$ echo -ne '"\xf3\xbf\x80\x80"'|json -b 16
+$ echo -ne '"\xf3\xbf\x80\x80"'|json -b 17
+$ echo -ne '"\xf3\xbf\x80\x80"'|json -b 18
+$ echo -ne '"\xf3\xbf\x80\xbf"'|json -b 1
+$ echo -ne '"\xf3\xbf\x80\xbf"'|json -b 2
+$ echo -ne '"\xf3\xbf\x80\xbf"'|json -b 3
+$ echo -ne '"\xf3\xbf\x80\xbf"'|json -b 4
+$ echo -ne '"\xf3\xbf\x80\xbf"'|json -b 5
+$ echo -ne '"\xf3\xbf\x80\xbf"'|json -b 6
+$ echo -ne '"\xf3\xbf\x80\xbf"'|json -b 7
+$ echo -ne '"\xf3\xbf\x80\xbf"'|json -b 8
+$ echo -ne '"\xf3\xbf\x80\xbf"'|json -b 9
+$ echo -ne '"\xf3\xbf\x80\xbf"'|json -b 10
+$ echo -ne '"\xf3\xbf\x80\xbf"'|json -b 11
+$ echo -ne '"\xf3\xbf\x80\xbf"'|json -b 12
+$ echo -ne '"\xf3\xbf\x80\xbf"'|json -b 13
+$ echo -ne '"\xf3\xbf\x80\xbf"'|json -b 14
+$ echo -ne '"\xf3\xbf\x80\xbf"'|json -b 15
+$ echo -ne '"\xf3\xbf\x80\xbf"'|json -b 16
+$ echo -ne '"\xf3\xbf\x80\xbf"'|json -b 17
+$ echo -ne '"\xf3\xbf\x80\xbf"'|json -b 18
+$ echo -ne '"\xf3\xbf\xbf\x80"'|json -b 1
+$ echo -ne '"\xf3\xbf\xbf\x80"'|json -b 2
+$ echo -ne '"\xf3\xbf\xbf\x80"'|json -b 3
+$ echo -ne '"\xf3\xbf\xbf\x80"'|json -b 4
+$ echo -ne '"\xf3\xbf\xbf\x80"'|json -b 5
+$ echo -ne '"\xf3\xbf\xbf\x80"'|json -b 6
+$ echo -ne '"\xf3\xbf\xbf\x80"'|json -b 7
+$ echo -ne '"\xf3\xbf\xbf\x80"'|json -b 8
+$ echo -ne '"\xf3\xbf\xbf\x80"'|json -b 9
+$ echo -ne '"\xf3\xbf\xbf\x80"'|json -b 10
+$ echo -ne '"\xf3\xbf\xbf\x80"'|json -b 11
+$ echo -ne '"\xf3\xbf\xbf\x80"'|json -b 12
+$ echo -ne '"\xf3\xbf\xbf\x80"'|json -b 13
+$ echo -ne '"\xf3\xbf\xbf\x80"'|json -b 14
+$ echo -ne '"\xf3\xbf\xbf\x80"'|json -b 15
+$ echo -ne '"\xf3\xbf\xbf\x80"'|json -b 16
+$ echo -ne '"\xf3\xbf\xbf\x80"'|json -b 17
+$ echo -ne '"\xf3\xbf\xbf\x80"'|json -b 18
+$ echo -ne '"\xf3\xbf\xbf\xbf"'|json -b 1
+$ echo -ne '"\xf3\xbf\xbf\xbf"'|json -b 2
+$ echo -ne '"\xf3\xbf\xbf\xbf"'|json -b 3
+$ echo -ne '"\xf3\xbf\xbf\xbf"'|json -b 4
+$ echo -ne '"\xf3\xbf\xbf\xbf"'|json -b 5
+$ echo -ne '"\xf3\xbf\xbf\xbf"'|json -b 6
+$ echo -ne '"\xf3\xbf\xbf\xbf"'|json -b 7
+$ echo -ne '"\xf3\xbf\xbf\xbf"'|json -b 8
+$ echo -ne '"\xf3\xbf\xbf\xbf"'|json -b 9
+$ echo -ne '"\xf3\xbf\xbf\xbf"'|json -b 10
+$ echo -ne '"\xf3\xbf\xbf\xbf"'|json -b 11
+$ echo -ne '"\xf3\xbf\xbf\xbf"'|json -b 12
+$ echo -ne '"\xf3\xbf\xbf\xbf"'|json -b 13
+$ echo -ne '"\xf3\xbf\xbf\xbf"'|json -b 14
+$ echo -ne '"\xf3\xbf\xbf\xbf"'|json -b 15
+$ echo -ne '"\xf3\xbf\xbf\xbf"'|json -b 16
+$ echo -ne '"\xf3\xbf\xbf\xbf"'|json -b 17
+$ echo -ne '"\xf3\xbf\xbf\xbf"'|json -b 18
+$
+
+--[ string-non-bmp-utf8-3 ]-----------------------------------------------------
+
+$ json() { json0 --literal-value --parse-only --validate-utf8 "$@"; }
+#
+# # meta command:
+# $ for a in f4; do for b in 80 8f; do for c in 80 bf; do for d in 80 bf; do C0="echo -ne '\"\\x$a\\x$b\\x$c\\x$d\"'|json"; for((k=1;k<=18;k++));do C="$C0 -b $k"; echo "$ $C"; eval "$C 2>&1" || echo "command failed: $C"; done; done; done; done; done
+#
+$ echo -ne '"\xf4\x80\x80\x80"'|json -b 1
+$ echo -ne '"\xf4\x80\x80\x80"'|json -b 2
+$ echo -ne '"\xf4\x80\x80\x80"'|json -b 3
+$ echo -ne '"\xf4\x80\x80\x80"'|json -b 4
+$ echo -ne '"\xf4\x80\x80\x80"'|json -b 5
+$ echo -ne '"\xf4\x80\x80\x80"'|json -b 6
+$ echo -ne '"\xf4\x80\x80\x80"'|json -b 7
+$ echo -ne '"\xf4\x80\x80\x80"'|json -b 8
+$ echo -ne '"\xf4\x80\x80\x80"'|json -b 9
+$ echo -ne '"\xf4\x80\x80\x80"'|json -b 10
+$ echo -ne '"\xf4\x80\x80\x80"'|json -b 11
+$ echo -ne '"\xf4\x80\x80\x80"'|json -b 12
+$ echo -ne '"\xf4\x80\x80\x80"'|json -b 13
+$ echo -ne '"\xf4\x80\x80\x80"'|json -b 14
+$ echo -ne '"\xf4\x80\x80\x80"'|json -b 15
+$ echo -ne '"\xf4\x80\x80\x80"'|json -b 16
+$ echo -ne '"\xf4\x80\x80\x80"'|json -b 17
+$ echo -ne '"\xf4\x80\x80\x80"'|json -b 18
+$ echo -ne '"\xf4\x80\x80\xbf"'|json -b 1
+$ echo -ne '"\xf4\x80\x80\xbf"'|json -b 2
+$ echo -ne '"\xf4\x80\x80\xbf"'|json -b 3
+$ echo -ne '"\xf4\x80\x80\xbf"'|json -b 4
+$ echo -ne '"\xf4\x80\x80\xbf"'|json -b 5
+$ echo -ne '"\xf4\x80\x80\xbf"'|json -b 6
+$ echo -ne '"\xf4\x80\x80\xbf"'|json -b 7
+$ echo -ne '"\xf4\x80\x80\xbf"'|json -b 8
+$ echo -ne '"\xf4\x80\x80\xbf"'|json -b 9
+$ echo -ne '"\xf4\x80\x80\xbf"'|json -b 10
+$ echo -ne '"\xf4\x80\x80\xbf"'|json -b 11
+$ echo -ne '"\xf4\x80\x80\xbf"'|json -b 12
+$ echo -ne '"\xf4\x80\x80\xbf"'|json -b 13
+$ echo -ne '"\xf4\x80\x80\xbf"'|json -b 14
+$ echo -ne '"\xf4\x80\x80\xbf"'|json -b 15
+$ echo -ne '"\xf4\x80\x80\xbf"'|json -b 16
+$ echo -ne '"\xf4\x80\x80\xbf"'|json -b 17
+$ echo -ne '"\xf4\x80\x80\xbf"'|json -b 18
+$ echo -ne '"\xf4\x80\xbf\x80"'|json -b 1
+$ echo -ne '"\xf4\x80\xbf\x80"'|json -b 2
+$ echo -ne '"\xf4\x80\xbf\x80"'|json -b 3
+$ echo -ne '"\xf4\x80\xbf\x80"'|json -b 4
+$ echo -ne '"\xf4\x80\xbf\x80"'|json -b 5
+$ echo -ne '"\xf4\x80\xbf\x80"'|json -b 6
+$ echo -ne '"\xf4\x80\xbf\x80"'|json -b 7
+$ echo -ne '"\xf4\x80\xbf\x80"'|json -b 8
+$ echo -ne '"\xf4\x80\xbf\x80"'|json -b 9
+$ echo -ne '"\xf4\x80\xbf\x80"'|json -b 10
+$ echo -ne '"\xf4\x80\xbf\x80"'|json -b 11
+$ echo -ne '"\xf4\x80\xbf\x80"'|json -b 12
+$ echo -ne '"\xf4\x80\xbf\x80"'|json -b 13
+$ echo -ne '"\xf4\x80\xbf\x80"'|json -b 14
+$ echo -ne '"\xf4\x80\xbf\x80"'|json -b 15
+$ echo -ne '"\xf4\x80\xbf\x80"'|json -b 16
+$ echo -ne '"\xf4\x80\xbf\x80"'|json -b 17
+$ echo -ne '"\xf4\x80\xbf\x80"'|json -b 18
+$ echo -ne '"\xf4\x80\xbf\xbf"'|json -b 1
+$ echo -ne '"\xf4\x80\xbf\xbf"'|json -b 2
+$ echo -ne '"\xf4\x80\xbf\xbf"'|json -b 3
+$ echo -ne '"\xf4\x80\xbf\xbf"'|json -b 4
+$ echo -ne '"\xf4\x80\xbf\xbf"'|json -b 5
+$ echo -ne '"\xf4\x80\xbf\xbf"'|json -b 6
+$ echo -ne '"\xf4\x80\xbf\xbf"'|json -b 7
+$ echo -ne '"\xf4\x80\xbf\xbf"'|json -b 8
+$ echo -ne '"\xf4\x80\xbf\xbf"'|json -b 9
+$ echo -ne '"\xf4\x80\xbf\xbf"'|json -b 10
+$ echo -ne '"\xf4\x80\xbf\xbf"'|json -b 11
+$ echo -ne '"\xf4\x80\xbf\xbf"'|json -b 12
+$ echo -ne '"\xf4\x80\xbf\xbf"'|json -b 13
+$ echo -ne '"\xf4\x80\xbf\xbf"'|json -b 14
+$ echo -ne '"\xf4\x80\xbf\xbf"'|json -b 15
+$ echo -ne '"\xf4\x80\xbf\xbf"'|json -b 16
+$ echo -ne '"\xf4\x80\xbf\xbf"'|json -b 17
+$ echo -ne '"\xf4\x80\xbf\xbf"'|json -b 18
+$ echo -ne '"\xf4\x8f\x80\x80"'|json -b 1
+$ echo -ne '"\xf4\x8f\x80\x80"'|json -b 2
+$ echo -ne '"\xf4\x8f\x80\x80"'|json -b 3
+$ echo -ne '"\xf4\x8f\x80\x80"'|json -b 4
+$ echo -ne '"\xf4\x8f\x80\x80"'|json -b 5
+$ echo -ne '"\xf4\x8f\x80\x80"'|json -b 6
+$ echo -ne '"\xf4\x8f\x80\x80"'|json -b 7
+$ echo -ne '"\xf4\x8f\x80\x80"'|json -b 8
+$ echo -ne '"\xf4\x8f\x80\x80"'|json -b 9
+$ echo -ne '"\xf4\x8f\x80\x80"'|json -b 10
+$ echo -ne '"\xf4\x8f\x80\x80"'|json -b 11
+$ echo -ne '"\xf4\x8f\x80\x80"'|json -b 12
+$ echo -ne '"\xf4\x8f\x80\x80"'|json -b 13
+$ echo -ne '"\xf4\x8f\x80\x80"'|json -b 14
+$ echo -ne '"\xf4\x8f\x80\x80"'|json -b 15
+$ echo -ne '"\xf4\x8f\x80\x80"'|json -b 16
+$ echo -ne '"\xf4\x8f\x80\x80"'|json -b 17
+$ echo -ne '"\xf4\x8f\x80\x80"'|json -b 18
+$ echo -ne '"\xf4\x8f\x80\xbf"'|json -b 1
+$ echo -ne '"\xf4\x8f\x80\xbf"'|json -b 2
+$ echo -ne '"\xf4\x8f\x80\xbf"'|json -b 3
+$ echo -ne '"\xf4\x8f\x80\xbf"'|json -b 4
+$ echo -ne '"\xf4\x8f\x80\xbf"'|json -b 5
+$ echo -ne '"\xf4\x8f\x80\xbf"'|json -b 6
+$ echo -ne '"\xf4\x8f\x80\xbf"'|json -b 7
+$ echo -ne '"\xf4\x8f\x80\xbf"'|json -b 8
+$ echo -ne '"\xf4\x8f\x80\xbf"'|json -b 9
+$ echo -ne '"\xf4\x8f\x80\xbf"'|json -b 10
+$ echo -ne '"\xf4\x8f\x80\xbf"'|json -b 11
+$ echo -ne '"\xf4\x8f\x80\xbf"'|json -b 12
+$ echo -ne '"\xf4\x8f\x80\xbf"'|json -b 13
+$ echo -ne '"\xf4\x8f\x80\xbf"'|json -b 14
+$ echo -ne '"\xf4\x8f\x80\xbf"'|json -b 15
+$ echo -ne '"\xf4\x8f\x80\xbf"'|json -b 16
+$ echo -ne '"\xf4\x8f\x80\xbf"'|json -b 17
+$ echo -ne '"\xf4\x8f\x80\xbf"'|json -b 18
+$ echo -ne '"\xf4\x8f\xbf\x80"'|json -b 1
+$ echo -ne '"\xf4\x8f\xbf\x80"'|json -b 2
+$ echo -ne '"\xf4\x8f\xbf\x80"'|json -b 3
+$ echo -ne '"\xf4\x8f\xbf\x80"'|json -b 4
+$ echo -ne '"\xf4\x8f\xbf\x80"'|json -b 5
+$ echo -ne '"\xf4\x8f\xbf\x80"'|json -b 6
+$ echo -ne '"\xf4\x8f\xbf\x80"'|json -b 7
+$ echo -ne '"\xf4\x8f\xbf\x80"'|json -b 8
+$ echo -ne '"\xf4\x8f\xbf\x80"'|json -b 9
+$ echo -ne '"\xf4\x8f\xbf\x80"'|json -b 10
+$ echo -ne '"\xf4\x8f\xbf\x80"'|json -b 11
+$ echo -ne '"\xf4\x8f\xbf\x80"'|json -b 12
+$ echo -ne '"\xf4\x8f\xbf\x80"'|json -b 13
+$ echo -ne '"\xf4\x8f\xbf\x80"'|json -b 14
+$ echo -ne '"\xf4\x8f\xbf\x80"'|json -b 15
+$ echo -ne '"\xf4\x8f\xbf\x80"'|json -b 16
+$ echo -ne '"\xf4\x8f\xbf\x80"'|json -b 17
+$ echo -ne '"\xf4\x8f\xbf\x80"'|json -b 18
+$ echo -ne '"\xf4\x8f\xbf\xbf"'|json -b 1
+$ echo -ne '"\xf4\x8f\xbf\xbf"'|json -b 2
+$ echo -ne '"\xf4\x8f\xbf\xbf"'|json -b 3
+$ echo -ne '"\xf4\x8f\xbf\xbf"'|json -b 4
+$ echo -ne '"\xf4\x8f\xbf\xbf"'|json -b 5
+$ echo -ne '"\xf4\x8f\xbf\xbf"'|json -b 6
+$ echo -ne '"\xf4\x8f\xbf\xbf"'|json -b 7
+$ echo -ne '"\xf4\x8f\xbf\xbf"'|json -b 8
+$ echo -ne '"\xf4\x8f\xbf\xbf"'|json -b 9
+$ echo -ne '"\xf4\x8f\xbf\xbf"'|json -b 10
+$ echo -ne '"\xf4\x8f\xbf\xbf"'|json -b 11
+$ echo -ne '"\xf4\x8f\xbf\xbf"'|json -b 12
+$ echo -ne '"\xf4\x8f\xbf\xbf"'|json -b 13
+$ echo -ne '"\xf4\x8f\xbf\xbf"'|json -b 14
+$ echo -ne '"\xf4\x8f\xbf\xbf"'|json -b 15
+$ echo -ne '"\xf4\x8f\xbf\xbf"'|json -b 16
+$ echo -ne '"\xf4\x8f\xbf\xbf"'|json -b 17
+$ echo -ne '"\xf4\x8f\xbf\xbf"'|json -b 18
+$
+
+--[ string-surrogate-pairs ]----------------------------------------------------
+
+$ json() { json0 --literal-value --parse-only --validate-utf8 --surrogate-pairs "$@"; }
+#
+# # meta command:
+# $ for e in \\ud800 \\ud803 \\ud8bc \\ud8bf \\ud8c0 \\ud8c3 \\ud9bc \\ud9bf \\udac0 \\udac3 \\udbbc \\udbbf \\udbc0 \\udbc3 \\udbfc \\udbff \\udc00 \\udc3f \\udfc0 \\udfff; do for((k=1;k<=8;k++)); do c="echo -n '\"$e\"'|json -b $k"; echo "$ $c"; eval "$c 2>&1" || echo "command failed: $c"; done; done
+#
+$ echo -n '"\ud800"'|json -b 1
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud800"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud800"'|json -b 1
+$ echo -n '"\ud800"'|json -b 2
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud800"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud800"'|json -b 2
+$ echo -n '"\ud800"'|json -b 3
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud800"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud800"'|json -b 3
+$ echo -n '"\ud800"'|json -b 4
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud800"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud800"'|json -b 4
+$ echo -n '"\ud800"'|json -b 5
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud800"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud800"'|json -b 5
+$ echo -n '"\ud800"'|json -b 6
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud800"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud800"'|json -b 6
+$ echo -n '"\ud800"'|json -b 7
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud800"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud800"'|json -b 7
+$ echo -n '"\ud800"'|json -b 8
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud800"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud800"'|json -b 8
+$ echo -n '"\ud803"'|json -b 1
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud803"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud803"'|json -b 1
+$ echo -n '"\ud803"'|json -b 2
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud803"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud803"'|json -b 2
+$ echo -n '"\ud803"'|json -b 3
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud803"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud803"'|json -b 3
+$ echo -n '"\ud803"'|json -b 4
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud803"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud803"'|json -b 4
+$ echo -n '"\ud803"'|json -b 5
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud803"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud803"'|json -b 5
+$ echo -n '"\ud803"'|json -b 6
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud803"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud803"'|json -b 6
+$ echo -n '"\ud803"'|json -b 7
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud803"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud803"'|json -b 7
+$ echo -n '"\ud803"'|json -b 8
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud803"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud803"'|json -b 8
+$ echo -n '"\ud8bc"'|json -b 1
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud8bc"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud8bc"'|json -b 1
+$ echo -n '"\ud8bc"'|json -b 2
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud8bc"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud8bc"'|json -b 2
+$ echo -n '"\ud8bc"'|json -b 3
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud8bc"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud8bc"'|json -b 3
+$ echo -n '"\ud8bc"'|json -b 4
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud8bc"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud8bc"'|json -b 4
+$ echo -n '"\ud8bc"'|json -b 5
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud8bc"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud8bc"'|json -b 5
+$ echo -n '"\ud8bc"'|json -b 6
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud8bc"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud8bc"'|json -b 6
+$ echo -n '"\ud8bc"'|json -b 7
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud8bc"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud8bc"'|json -b 7
+$ echo -n '"\ud8bc"'|json -b 8
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud8bc"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud8bc"'|json -b 8
+$ echo -n '"\ud8bf"'|json -b 1
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud8bf"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud8bf"'|json -b 1
+$ echo -n '"\ud8bf"'|json -b 2
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud8bf"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud8bf"'|json -b 2
+$ echo -n '"\ud8bf"'|json -b 3
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud8bf"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud8bf"'|json -b 3
+$ echo -n '"\ud8bf"'|json -b 4
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud8bf"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud8bf"'|json -b 4
+$ echo -n '"\ud8bf"'|json -b 5
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud8bf"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud8bf"'|json -b 5
+$ echo -n '"\ud8bf"'|json -b 6
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud8bf"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud8bf"'|json -b 6
+$ echo -n '"\ud8bf"'|json -b 7
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud8bf"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud8bf"'|json -b 7
+$ echo -n '"\ud8bf"'|json -b 8
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud8bf"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud8bf"'|json -b 8
+$ echo -n '"\ud8c0"'|json -b 1
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud8c0"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud8c0"'|json -b 1
+$ echo -n '"\ud8c0"'|json -b 2
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud8c0"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud8c0"'|json -b 2
+$ echo -n '"\ud8c0"'|json -b 3
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud8c0"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud8c0"'|json -b 3
+$ echo -n '"\ud8c0"'|json -b 4
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud8c0"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud8c0"'|json -b 4
+$ echo -n '"\ud8c0"'|json -b 5
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud8c0"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud8c0"'|json -b 5
+$ echo -n '"\ud8c0"'|json -b 6
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud8c0"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud8c0"'|json -b 6
+$ echo -n '"\ud8c0"'|json -b 7
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud8c0"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud8c0"'|json -b 7
+$ echo -n '"\ud8c0"'|json -b 8
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud8c0"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud8c0"'|json -b 8
+$ echo -n '"\ud8c3"'|json -b 1
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud8c3"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud8c3"'|json -b 1
+$ echo -n '"\ud8c3"'|json -b 2
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud8c3"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud8c3"'|json -b 2
+$ echo -n '"\ud8c3"'|json -b 3
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud8c3"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud8c3"'|json -b 3
+$ echo -n '"\ud8c3"'|json -b 4
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud8c3"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud8c3"'|json -b 4
+$ echo -n '"\ud8c3"'|json -b 5
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud8c3"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud8c3"'|json -b 5
+$ echo -n '"\ud8c3"'|json -b 6
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud8c3"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud8c3"'|json -b 6
+$ echo -n '"\ud8c3"'|json -b 7
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud8c3"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud8c3"'|json -b 7
+$ echo -n '"\ud8c3"'|json -b 8
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud8c3"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud8c3"'|json -b 8
+$ echo -n '"\ud9bc"'|json -b 1
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud9bc"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud9bc"'|json -b 1
+$ echo -n '"\ud9bc"'|json -b 2
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud9bc"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud9bc"'|json -b 2
+$ echo -n '"\ud9bc"'|json -b 3
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud9bc"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud9bc"'|json -b 3
+$ echo -n '"\ud9bc"'|json -b 4
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud9bc"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud9bc"'|json -b 4
+$ echo -n '"\ud9bc"'|json -b 5
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud9bc"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud9bc"'|json -b 5
+$ echo -n '"\ud9bc"'|json -b 6
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud9bc"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud9bc"'|json -b 6
+$ echo -n '"\ud9bc"'|json -b 7
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud9bc"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud9bc"'|json -b 7
+$ echo -n '"\ud9bc"'|json -b 8
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud9bc"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud9bc"'|json -b 8
+$ echo -n '"\ud9bf"'|json -b 1
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud9bf"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud9bf"'|json -b 1
+$ echo -n '"\ud9bf"'|json -b 2
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud9bf"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud9bf"'|json -b 2
+$ echo -n '"\ud9bf"'|json -b 3
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud9bf"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud9bf"'|json -b 3
+$ echo -n '"\ud9bf"'|json -b 4
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud9bf"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud9bf"'|json -b 4
+$ echo -n '"\ud9bf"'|json -b 5
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud9bf"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud9bf"'|json -b 5
+$ echo -n '"\ud9bf"'|json -b 6
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud9bf"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud9bf"'|json -b 6
+$ echo -n '"\ud9bf"'|json -b 7
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud9bf"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud9bf"'|json -b 7
+$ echo -n '"\ud9bf"'|json -b 8
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\ud9bf"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\ud9bf"'|json -b 8
+$ echo -n '"\udac0"'|json -b 1
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udac0"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udac0"'|json -b 1
+$ echo -n '"\udac0"'|json -b 2
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udac0"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udac0"'|json -b 2
+$ echo -n '"\udac0"'|json -b 3
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udac0"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udac0"'|json -b 3
+$ echo -n '"\udac0"'|json -b 4
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udac0"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udac0"'|json -b 4
+$ echo -n '"\udac0"'|json -b 5
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udac0"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udac0"'|json -b 5
+$ echo -n '"\udac0"'|json -b 6
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udac0"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udac0"'|json -b 6
+$ echo -n '"\udac0"'|json -b 7
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udac0"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udac0"'|json -b 7
+$ echo -n '"\udac0"'|json -b 8
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udac0"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udac0"'|json -b 8
+$ echo -n '"\udac3"'|json -b 1
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udac3"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udac3"'|json -b 1
+$ echo -n '"\udac3"'|json -b 2
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udac3"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udac3"'|json -b 2
+$ echo -n '"\udac3"'|json -b 3
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udac3"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udac3"'|json -b 3
+$ echo -n '"\udac3"'|json -b 4
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udac3"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udac3"'|json -b 4
+$ echo -n '"\udac3"'|json -b 5
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udac3"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udac3"'|json -b 5
+$ echo -n '"\udac3"'|json -b 6
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udac3"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udac3"'|json -b 6
+$ echo -n '"\udac3"'|json -b 7
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udac3"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udac3"'|json -b 7
+$ echo -n '"\udac3"'|json -b 8
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udac3"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udac3"'|json -b 8
+$ echo -n '"\udbbc"'|json -b 1
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbbc"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbbc"'|json -b 1
+$ echo -n '"\udbbc"'|json -b 2
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbbc"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbbc"'|json -b 2
+$ echo -n '"\udbbc"'|json -b 3
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbbc"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbbc"'|json -b 3
+$ echo -n '"\udbbc"'|json -b 4
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbbc"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbbc"'|json -b 4
+$ echo -n '"\udbbc"'|json -b 5
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbbc"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbbc"'|json -b 5
+$ echo -n '"\udbbc"'|json -b 6
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbbc"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbbc"'|json -b 6
+$ echo -n '"\udbbc"'|json -b 7
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbbc"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbbc"'|json -b 7
+$ echo -n '"\udbbc"'|json -b 8
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbbc"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbbc"'|json -b 8
+$ echo -n '"\udbbf"'|json -b 1
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbbf"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbbf"'|json -b 1
+$ echo -n '"\udbbf"'|json -b 2
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbbf"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbbf"'|json -b 2
+$ echo -n '"\udbbf"'|json -b 3
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbbf"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbbf"'|json -b 3
+$ echo -n '"\udbbf"'|json -b 4
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbbf"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbbf"'|json -b 4
+$ echo -n '"\udbbf"'|json -b 5
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbbf"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbbf"'|json -b 5
+$ echo -n '"\udbbf"'|json -b 6
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbbf"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbbf"'|json -b 6
+$ echo -n '"\udbbf"'|json -b 7
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbbf"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbbf"'|json -b 7
+$ echo -n '"\udbbf"'|json -b 8
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbbf"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbbf"'|json -b 8
+$ echo -n '"\udbc0"'|json -b 1
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbc0"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbc0"'|json -b 1
+$ echo -n '"\udbc0"'|json -b 2
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbc0"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbc0"'|json -b 2
+$ echo -n '"\udbc0"'|json -b 3
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbc0"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbc0"'|json -b 3
+$ echo -n '"\udbc0"'|json -b 4
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbc0"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbc0"'|json -b 4
+$ echo -n '"\udbc0"'|json -b 5
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbc0"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbc0"'|json -b 5
+$ echo -n '"\udbc0"'|json -b 6
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbc0"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbc0"'|json -b 6
+$ echo -n '"\udbc0"'|json -b 7
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbc0"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbc0"'|json -b 7
+$ echo -n '"\udbc0"'|json -b 8
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbc0"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbc0"'|json -b 8
+$ echo -n '"\udbc3"'|json -b 1
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbc3"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbc3"'|json -b 1
+$ echo -n '"\udbc3"'|json -b 2
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbc3"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbc3"'|json -b 2
+$ echo -n '"\udbc3"'|json -b 3
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbc3"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbc3"'|json -b 3
+$ echo -n '"\udbc3"'|json -b 4
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbc3"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbc3"'|json -b 4
+$ echo -n '"\udbc3"'|json -b 5
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbc3"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbc3"'|json -b 5
+$ echo -n '"\udbc3"'|json -b 6
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbc3"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbc3"'|json -b 6
+$ echo -n '"\udbc3"'|json -b 7
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbc3"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbc3"'|json -b 7
+$ echo -n '"\udbc3"'|json -b 8
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbc3"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbc3"'|json -b 8
+$ echo -n '"\udbfc"'|json -b 1
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbfc"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbfc"'|json -b 1
+$ echo -n '"\udbfc"'|json -b 2
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbfc"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbfc"'|json -b 2
+$ echo -n '"\udbfc"'|json -b 3
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbfc"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbfc"'|json -b 3
+$ echo -n '"\udbfc"'|json -b 4
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbfc"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbfc"'|json -b 4
+$ echo -n '"\udbfc"'|json -b 5
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbfc"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbfc"'|json -b 5
+$ echo -n '"\udbfc"'|json -b 6
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbfc"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbfc"'|json -b 6
+$ echo -n '"\udbfc"'|json -b 7
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbfc"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbfc"'|json -b 7
+$ echo -n '"\udbfc"'|json -b 8
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbfc"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbfc"'|json -b 8
+$ echo -n '"\udbff"'|json -b 1
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbff"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbff"'|json -b 1
+$ echo -n '"\udbff"'|json -b 2
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbff"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbff"'|json -b 2
+$ echo -n '"\udbff"'|json -b 3
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbff"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbff"'|json -b 3
+$ echo -n '"\udbff"'|json -b 4
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbff"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbff"'|json -b 4
+$ echo -n '"\udbff"'|json -b 5
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbff"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbff"'|json -b 5
+$ echo -n '"\udbff"'|json -b 6
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbff"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbff"'|json -b 6
+$ echo -n '"\udbff"'|json -b 7
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbff"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbff"'|json -b 7
+$ echo -n '"\udbff"'|json -b 8
+json: error: <stdin>:1:8: lex error: invalid string literal
+json: error: <stdin>:1:8: "\\udbff"
+json: error: <stdin>:1:8:         ^
+command failed: echo -n '"\udbff"'|json -b 8
+$ echo -n '"\udc00"'|json -b 1
+json: error: <stdin>:1:7: lex error: invalid string literal
+json: error: <stdin>:1:7: "\\udc00"
+json: error: <stdin>:1:7:        ^
+command failed: echo -n '"\udc00"'|json -b 1
+$ echo -n '"\udc00"'|json -b 2
+json: error: <stdin>:1:7: lex error: invalid string literal
+json: error: <stdin>:1:7: "\\udc00"
+json: error: <stdin>:1:7:        ^
+command failed: echo -n '"\udc00"'|json -b 2
+$ echo -n '"\udc00"'|json -b 3
+json: error: <stdin>:1:7: lex error: invalid string literal
+json: error: <stdin>:1:7: "\\udc00"
+json: error: <stdin>:1:7:        ^
+command failed: echo -n '"\udc00"'|json -b 3
+$ echo -n '"\udc00"'|json -b 4
+json: error: <stdin>:1:7: lex error: invalid string literal
+json: error: <stdin>:1:7: "\\udc00"
+json: error: <stdin>:1:7:        ^
+command failed: echo -n '"\udc00"'|json -b 4
+$ echo -n '"\udc00"'|json -b 5
+json: error: <stdin>:1:7: lex error: invalid string literal
+json: error: <stdin>:1:7: "\\udc00"
+json: error: <stdin>:1:7:        ^
+command failed: echo -n '"\udc00"'|json -b 5
+$ echo -n '"\udc00"'|json -b 6
+json: error: <stdin>:1:7: lex error: invalid string literal
+json: error: <stdin>:1:7: "\\udc00"
+json: error: <stdin>:1:7:        ^
+command failed: echo -n '"\udc00"'|json -b 6
+$ echo -n '"\udc00"'|json -b 7
+json: error: <stdin>:1:7: lex error: invalid string literal
+json: error: <stdin>:1:7: "\\udc00"
+json: error: <stdin>:1:7:        ^
+command failed: echo -n '"\udc00"'|json -b 7
+$ echo -n '"\udc00"'|json -b 8
+json: error: <stdin>:1:7: lex error: invalid string literal
+json: error: <stdin>:1:7: "\\udc00"
+json: error: <stdin>:1:7:        ^
+command failed: echo -n '"\udc00"'|json -b 8
+$ echo -n '"\udc3f"'|json -b 1
+json: error: <stdin>:1:7: lex error: invalid string literal
+json: error: <stdin>:1:7: "\\udc3f"
+json: error: <stdin>:1:7:        ^
+command failed: echo -n '"\udc3f"'|json -b 1
+$ echo -n '"\udc3f"'|json -b 2
+json: error: <stdin>:1:7: lex error: invalid string literal
+json: error: <stdin>:1:7: "\\udc3f"
+json: error: <stdin>:1:7:        ^
+command failed: echo -n '"\udc3f"'|json -b 2
+$ echo -n '"\udc3f"'|json -b 3
+json: error: <stdin>:1:7: lex error: invalid string literal
+json: error: <stdin>:1:7: "\\udc3f"
+json: error: <stdin>:1:7:        ^
+command failed: echo -n '"\udc3f"'|json -b 3
+$ echo -n '"\udc3f"'|json -b 4
+json: error: <stdin>:1:7: lex error: invalid string literal
+json: error: <stdin>:1:7: "\\udc3f"
+json: error: <stdin>:1:7:        ^
+command failed: echo -n '"\udc3f"'|json -b 4
+$ echo -n '"\udc3f"'|json -b 5
+json: error: <stdin>:1:7: lex error: invalid string literal
+json: error: <stdin>:1:7: "\\udc3f"
+json: error: <stdin>:1:7:        ^
+command failed: echo -n '"\udc3f"'|json -b 5
+$ echo -n '"\udc3f"'|json -b 6
+json: error: <stdin>:1:7: lex error: invalid string literal
+json: error: <stdin>:1:7: "\\udc3f"
+json: error: <stdin>:1:7:        ^
+command failed: echo -n '"\udc3f"'|json -b 6
+$ echo -n '"\udc3f"'|json -b 7
+json: error: <stdin>:1:7: lex error: invalid string literal
+json: error: <stdin>:1:7: "\\udc3f"
+json: error: <stdin>:1:7:        ^
+command failed: echo -n '"\udc3f"'|json -b 7
+$ echo -n '"\udc3f"'|json -b 8
+json: error: <stdin>:1:7: lex error: invalid string literal
+json: error: <stdin>:1:7: "\\udc3f"
+json: error: <stdin>:1:7:        ^
+command failed: echo -n '"\udc3f"'|json -b 8
+$ echo -n '"\udfc0"'|json -b 1
+json: error: <stdin>:1:7: lex error: invalid string literal
+json: error: <stdin>:1:7: "\\udfc0"
+json: error: <stdin>:1:7:        ^
+command failed: echo -n '"\udfc0"'|json -b 1
+$ echo -n '"\udfc0"'|json -b 2
+json: error: <stdin>:1:7: lex error: invalid string literal
+json: error: <stdin>:1:7: "\\udfc0"
+json: error: <stdin>:1:7:        ^
+command failed: echo -n '"\udfc0"'|json -b 2
+$ echo -n '"\udfc0"'|json -b 3
+json: error: <stdin>:1:7: lex error: invalid string literal
+json: error: <stdin>:1:7: "\\udfc0"
+json: error: <stdin>:1:7:        ^
+command failed: echo -n '"\udfc0"'|json -b 3
+$ echo -n '"\udfc0"'|json -b 4
+json: error: <stdin>:1:7: lex error: invalid string literal
+json: error: <stdin>:1:7: "\\udfc0"
+json: error: <stdin>:1:7:        ^
+command failed: echo -n '"\udfc0"'|json -b 4
+$ echo -n '"\udfc0"'|json -b 5
+json: error: <stdin>:1:7: lex error: invalid string literal
+json: error: <stdin>:1:7: "\\udfc0"
+json: error: <stdin>:1:7:        ^
+command failed: echo -n '"\udfc0"'|json -b 5
+$ echo -n '"\udfc0"'|json -b 6
+json: error: <stdin>:1:7: lex error: invalid string literal
+json: error: <stdin>:1:7: "\\udfc0"
+json: error: <stdin>:1:7:        ^
+command failed: echo -n '"\udfc0"'|json -b 6
+$ echo -n '"\udfc0"'|json -b 7
+json: error: <stdin>:1:7: lex error: invalid string literal
+json: error: <stdin>:1:7: "\\udfc0"
+json: error: <stdin>:1:7:        ^
+command failed: echo -n '"\udfc0"'|json -b 7
+$ echo -n '"\udfc0"'|json -b 8
+json: error: <stdin>:1:7: lex error: invalid string literal
+json: error: <stdin>:1:7: "\\udfc0"
+json: error: <stdin>:1:7:        ^
+command failed: echo -n '"\udfc0"'|json -b 8
+$ echo -n '"\udfff"'|json -b 1
+json: error: <stdin>:1:7: lex error: invalid string literal
+json: error: <stdin>:1:7: "\\udfff"
+json: error: <stdin>:1:7:        ^
+command failed: echo -n '"\udfff"'|json -b 1
+$ echo -n '"\udfff"'|json -b 2
+json: error: <stdin>:1:7: lex error: invalid string literal
+json: error: <stdin>:1:7: "\\udfff"
+json: error: <stdin>:1:7:        ^
+command failed: echo -n '"\udfff"'|json -b 2
+$ echo -n '"\udfff"'|json -b 3
+json: error: <stdin>:1:7: lex error: invalid string literal
+json: error: <stdin>:1:7: "\\udfff"
+json: error: <stdin>:1:7:        ^
+command failed: echo -n '"\udfff"'|json -b 3
+$ echo -n '"\udfff"'|json -b 4
+json: error: <stdin>:1:7: lex error: invalid string literal
+json: error: <stdin>:1:7: "\\udfff"
+json: error: <stdin>:1:7:        ^
+command failed: echo -n '"\udfff"'|json -b 4
+$ echo -n '"\udfff"'|json -b 5
+json: error: <stdin>:1:7: lex error: invalid string literal
+json: error: <stdin>:1:7: "\\udfff"
+json: error: <stdin>:1:7:        ^
+command failed: echo -n '"\udfff"'|json -b 5
+$ echo -n '"\udfff"'|json -b 6
+json: error: <stdin>:1:7: lex error: invalid string literal
+json: error: <stdin>:1:7: "\\udfff"
+json: error: <stdin>:1:7:        ^
+command failed: echo -n '"\udfff"'|json -b 6
+$ echo -n '"\udfff"'|json -b 7
+json: error: <stdin>:1:7: lex error: invalid string literal
+json: error: <stdin>:1:7: "\\udfff"
+json: error: <stdin>:1:7:        ^
+command failed: echo -n '"\udfff"'|json -b 7
+$ echo -n '"\udfff"'|json -b 8
+json: error: <stdin>:1:7: lex error: invalid string literal
+json: error: <stdin>:1:7: "\\udfff"
+json: error: <stdin>:1:7:        ^
+command failed: echo -n '"\udfff"'|json -b 8
+$
+
+--[ string-surrogate-pairs2 ]---------------------------------------------------
+
+$ json() { json0 --literal-value --parse-only --validate-utf8 --surrogate-pairs "$@"; }
+#
+# # meta command:
+# $ for e in \\ud800 \\ud803 \\ud8bc \\ud8bf \\ud8c0 \\ud8c3 \\ud9bc \\ud9bf \\udac0 \\udac3 \\udbbc \\udbbf \\udbc0 \\udbc3 \\udbfc \\udbff; do for((k=1;k<=14;k++)); do c="echo -n '\"$e$e\"'|json -b $k"; echo "$ $c"; eval "$c 2>&1" || echo "command failed: $c"; done; done
+#
+$ echo -n '"\ud800\ud800"'|json -b 1
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud800\\ud800"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud800\ud800"'|json -b 1
+$ echo -n '"\ud800\ud800"'|json -b 2
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud800\\ud800"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud800\ud800"'|json -b 2
+$ echo -n '"\ud800\ud800"'|json -b 3
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud800\\ud800"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud800\ud800"'|json -b 3
+$ echo -n '"\ud800\ud800"'|json -b 4
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud800\\ud800"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud800\ud800"'|json -b 4
+$ echo -n '"\ud800\ud800"'|json -b 5
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud800\\ud800"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud800\ud800"'|json -b 5
+$ echo -n '"\ud800\ud800"'|json -b 6
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud800\\ud800"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud800\ud800"'|json -b 6
+$ echo -n '"\ud800\ud800"'|json -b 7
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud800\\ud800"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud800\ud800"'|json -b 7
+$ echo -n '"\ud800\ud800"'|json -b 8
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud800\\ud800"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud800\ud800"'|json -b 8
+$ echo -n '"\ud800\ud800"'|json -b 9
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud800\\ud800"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud800\ud800"'|json -b 9
+$ echo -n '"\ud800\ud800"'|json -b 10
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud800\\ud800"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud800\ud800"'|json -b 10
+$ echo -n '"\ud800\ud800"'|json -b 11
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud800\\ud800"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud800\ud800"'|json -b 11
+$ echo -n '"\ud800\ud800"'|json -b 12
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud800\\ud800"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud800\ud800"'|json -b 12
+$ echo -n '"\ud800\ud800"'|json -b 13
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud800\\ud800"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud800\ud800"'|json -b 13
+$ echo -n '"\ud800\ud800"'|json -b 14
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud800\\ud800"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud800\ud800"'|json -b 14
+$ echo -n '"\ud803\ud803"'|json -b 1
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud803\\ud803"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud803\ud803"'|json -b 1
+$ echo -n '"\ud803\ud803"'|json -b 2
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud803\\ud803"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud803\ud803"'|json -b 2
+$ echo -n '"\ud803\ud803"'|json -b 3
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud803\\ud803"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud803\ud803"'|json -b 3
+$ echo -n '"\ud803\ud803"'|json -b 4
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud803\\ud803"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud803\ud803"'|json -b 4
+$ echo -n '"\ud803\ud803"'|json -b 5
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud803\\ud803"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud803\ud803"'|json -b 5
+$ echo -n '"\ud803\ud803"'|json -b 6
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud803\\ud803"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud803\ud803"'|json -b 6
+$ echo -n '"\ud803\ud803"'|json -b 7
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud803\\ud803"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud803\ud803"'|json -b 7
+$ echo -n '"\ud803\ud803"'|json -b 8
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud803\\ud803"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud803\ud803"'|json -b 8
+$ echo -n '"\ud803\ud803"'|json -b 9
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud803\\ud803"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud803\ud803"'|json -b 9
+$ echo -n '"\ud803\ud803"'|json -b 10
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud803\\ud803"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud803\ud803"'|json -b 10
+$ echo -n '"\ud803\ud803"'|json -b 11
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud803\\ud803"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud803\ud803"'|json -b 11
+$ echo -n '"\ud803\ud803"'|json -b 12
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud803\\ud803"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud803\ud803"'|json -b 12
+$ echo -n '"\ud803\ud803"'|json -b 13
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud803\\ud803"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud803\ud803"'|json -b 13
+$ echo -n '"\ud803\ud803"'|json -b 14
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud803\\ud803"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud803\ud803"'|json -b 14
+$ echo -n '"\ud8bc\ud8bc"'|json -b 1
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8bc\\ud8bc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8bc\ud8bc"'|json -b 1
+$ echo -n '"\ud8bc\ud8bc"'|json -b 2
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8bc\\ud8bc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8bc\ud8bc"'|json -b 2
+$ echo -n '"\ud8bc\ud8bc"'|json -b 3
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8bc\\ud8bc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8bc\ud8bc"'|json -b 3
+$ echo -n '"\ud8bc\ud8bc"'|json -b 4
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8bc\\ud8bc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8bc\ud8bc"'|json -b 4
+$ echo -n '"\ud8bc\ud8bc"'|json -b 5
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8bc\\ud8bc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8bc\ud8bc"'|json -b 5
+$ echo -n '"\ud8bc\ud8bc"'|json -b 6
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8bc\\ud8bc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8bc\ud8bc"'|json -b 6
+$ echo -n '"\ud8bc\ud8bc"'|json -b 7
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8bc\\ud8bc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8bc\ud8bc"'|json -b 7
+$ echo -n '"\ud8bc\ud8bc"'|json -b 8
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8bc\\ud8bc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8bc\ud8bc"'|json -b 8
+$ echo -n '"\ud8bc\ud8bc"'|json -b 9
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8bc\\ud8bc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8bc\ud8bc"'|json -b 9
+$ echo -n '"\ud8bc\ud8bc"'|json -b 10
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8bc\\ud8bc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8bc\ud8bc"'|json -b 10
+$ echo -n '"\ud8bc\ud8bc"'|json -b 11
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8bc\\ud8bc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8bc\ud8bc"'|json -b 11
+$ echo -n '"\ud8bc\ud8bc"'|json -b 12
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8bc\\ud8bc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8bc\ud8bc"'|json -b 12
+$ echo -n '"\ud8bc\ud8bc"'|json -b 13
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8bc\\ud8bc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8bc\ud8bc"'|json -b 13
+$ echo -n '"\ud8bc\ud8bc"'|json -b 14
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8bc\\ud8bc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8bc\ud8bc"'|json -b 14
+$ echo -n '"\ud8bf\ud8bf"'|json -b 1
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8bf\\ud8bf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8bf\ud8bf"'|json -b 1
+$ echo -n '"\ud8bf\ud8bf"'|json -b 2
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8bf\\ud8bf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8bf\ud8bf"'|json -b 2
+$ echo -n '"\ud8bf\ud8bf"'|json -b 3
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8bf\\ud8bf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8bf\ud8bf"'|json -b 3
+$ echo -n '"\ud8bf\ud8bf"'|json -b 4
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8bf\\ud8bf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8bf\ud8bf"'|json -b 4
+$ echo -n '"\ud8bf\ud8bf"'|json -b 5
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8bf\\ud8bf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8bf\ud8bf"'|json -b 5
+$ echo -n '"\ud8bf\ud8bf"'|json -b 6
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8bf\\ud8bf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8bf\ud8bf"'|json -b 6
+$ echo -n '"\ud8bf\ud8bf"'|json -b 7
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8bf\\ud8bf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8bf\ud8bf"'|json -b 7
+$ echo -n '"\ud8bf\ud8bf"'|json -b 8
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8bf\\ud8bf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8bf\ud8bf"'|json -b 8
+$ echo -n '"\ud8bf\ud8bf"'|json -b 9
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8bf\\ud8bf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8bf\ud8bf"'|json -b 9
+$ echo -n '"\ud8bf\ud8bf"'|json -b 10
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8bf\\ud8bf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8bf\ud8bf"'|json -b 10
+$ echo -n '"\ud8bf\ud8bf"'|json -b 11
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8bf\\ud8bf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8bf\ud8bf"'|json -b 11
+$ echo -n '"\ud8bf\ud8bf"'|json -b 12
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8bf\\ud8bf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8bf\ud8bf"'|json -b 12
+$ echo -n '"\ud8bf\ud8bf"'|json -b 13
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8bf\\ud8bf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8bf\ud8bf"'|json -b 13
+$ echo -n '"\ud8bf\ud8bf"'|json -b 14
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8bf\\ud8bf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8bf\ud8bf"'|json -b 14
+$ echo -n '"\ud8c0\ud8c0"'|json -b 1
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8c0\\ud8c0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8c0\ud8c0"'|json -b 1
+$ echo -n '"\ud8c0\ud8c0"'|json -b 2
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8c0\\ud8c0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8c0\ud8c0"'|json -b 2
+$ echo -n '"\ud8c0\ud8c0"'|json -b 3
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8c0\\ud8c0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8c0\ud8c0"'|json -b 3
+$ echo -n '"\ud8c0\ud8c0"'|json -b 4
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8c0\\ud8c0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8c0\ud8c0"'|json -b 4
+$ echo -n '"\ud8c0\ud8c0"'|json -b 5
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8c0\\ud8c0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8c0\ud8c0"'|json -b 5
+$ echo -n '"\ud8c0\ud8c0"'|json -b 6
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8c0\\ud8c0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8c0\ud8c0"'|json -b 6
+$ echo -n '"\ud8c0\ud8c0"'|json -b 7
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8c0\\ud8c0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8c0\ud8c0"'|json -b 7
+$ echo -n '"\ud8c0\ud8c0"'|json -b 8
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8c0\\ud8c0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8c0\ud8c0"'|json -b 8
+$ echo -n '"\ud8c0\ud8c0"'|json -b 9
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8c0\\ud8c0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8c0\ud8c0"'|json -b 9
+$ echo -n '"\ud8c0\ud8c0"'|json -b 10
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8c0\\ud8c0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8c0\ud8c0"'|json -b 10
+$ echo -n '"\ud8c0\ud8c0"'|json -b 11
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8c0\\ud8c0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8c0\ud8c0"'|json -b 11
+$ echo -n '"\ud8c0\ud8c0"'|json -b 12
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8c0\\ud8c0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8c0\ud8c0"'|json -b 12
+$ echo -n '"\ud8c0\ud8c0"'|json -b 13
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8c0\\ud8c0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8c0\ud8c0"'|json -b 13
+$ echo -n '"\ud8c0\ud8c0"'|json -b 14
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8c0\\ud8c0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8c0\ud8c0"'|json -b 14
+$ echo -n '"\ud8c3\ud8c3"'|json -b 1
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8c3\\ud8c3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8c3\ud8c3"'|json -b 1
+$ echo -n '"\ud8c3\ud8c3"'|json -b 2
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8c3\\ud8c3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8c3\ud8c3"'|json -b 2
+$ echo -n '"\ud8c3\ud8c3"'|json -b 3
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8c3\\ud8c3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8c3\ud8c3"'|json -b 3
+$ echo -n '"\ud8c3\ud8c3"'|json -b 4
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8c3\\ud8c3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8c3\ud8c3"'|json -b 4
+$ echo -n '"\ud8c3\ud8c3"'|json -b 5
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8c3\\ud8c3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8c3\ud8c3"'|json -b 5
+$ echo -n '"\ud8c3\ud8c3"'|json -b 6
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8c3\\ud8c3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8c3\ud8c3"'|json -b 6
+$ echo -n '"\ud8c3\ud8c3"'|json -b 7
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8c3\\ud8c3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8c3\ud8c3"'|json -b 7
+$ echo -n '"\ud8c3\ud8c3"'|json -b 8
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8c3\\ud8c3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8c3\ud8c3"'|json -b 8
+$ echo -n '"\ud8c3\ud8c3"'|json -b 9
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8c3\\ud8c3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8c3\ud8c3"'|json -b 9
+$ echo -n '"\ud8c3\ud8c3"'|json -b 10
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8c3\\ud8c3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8c3\ud8c3"'|json -b 10
+$ echo -n '"\ud8c3\ud8c3"'|json -b 11
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8c3\\ud8c3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8c3\ud8c3"'|json -b 11
+$ echo -n '"\ud8c3\ud8c3"'|json -b 12
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8c3\\ud8c3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8c3\ud8c3"'|json -b 12
+$ echo -n '"\ud8c3\ud8c3"'|json -b 13
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8c3\\ud8c3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8c3\ud8c3"'|json -b 13
+$ echo -n '"\ud8c3\ud8c3"'|json -b 14
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud8c3\\ud8c3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud8c3\ud8c3"'|json -b 14
+$ echo -n '"\ud9bc\ud9bc"'|json -b 1
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud9bc\\ud9bc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud9bc\ud9bc"'|json -b 1
+$ echo -n '"\ud9bc\ud9bc"'|json -b 2
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud9bc\\ud9bc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud9bc\ud9bc"'|json -b 2
+$ echo -n '"\ud9bc\ud9bc"'|json -b 3
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud9bc\\ud9bc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud9bc\ud9bc"'|json -b 3
+$ echo -n '"\ud9bc\ud9bc"'|json -b 4
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud9bc\\ud9bc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud9bc\ud9bc"'|json -b 4
+$ echo -n '"\ud9bc\ud9bc"'|json -b 5
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud9bc\\ud9bc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud9bc\ud9bc"'|json -b 5
+$ echo -n '"\ud9bc\ud9bc"'|json -b 6
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud9bc\\ud9bc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud9bc\ud9bc"'|json -b 6
+$ echo -n '"\ud9bc\ud9bc"'|json -b 7
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud9bc\\ud9bc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud9bc\ud9bc"'|json -b 7
+$ echo -n '"\ud9bc\ud9bc"'|json -b 8
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud9bc\\ud9bc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud9bc\ud9bc"'|json -b 8
+$ echo -n '"\ud9bc\ud9bc"'|json -b 9
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud9bc\\ud9bc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud9bc\ud9bc"'|json -b 9
+$ echo -n '"\ud9bc\ud9bc"'|json -b 10
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud9bc\\ud9bc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud9bc\ud9bc"'|json -b 10
+$ echo -n '"\ud9bc\ud9bc"'|json -b 11
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud9bc\\ud9bc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud9bc\ud9bc"'|json -b 11
+$ echo -n '"\ud9bc\ud9bc"'|json -b 12
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud9bc\\ud9bc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud9bc\ud9bc"'|json -b 12
+$ echo -n '"\ud9bc\ud9bc"'|json -b 13
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud9bc\\ud9bc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud9bc\ud9bc"'|json -b 13
+$ echo -n '"\ud9bc\ud9bc"'|json -b 14
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud9bc\\ud9bc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud9bc\ud9bc"'|json -b 14
+$ echo -n '"\ud9bf\ud9bf"'|json -b 1
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud9bf\\ud9bf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud9bf\ud9bf"'|json -b 1
+$ echo -n '"\ud9bf\ud9bf"'|json -b 2
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud9bf\\ud9bf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud9bf\ud9bf"'|json -b 2
+$ echo -n '"\ud9bf\ud9bf"'|json -b 3
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud9bf\\ud9bf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud9bf\ud9bf"'|json -b 3
+$ echo -n '"\ud9bf\ud9bf"'|json -b 4
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud9bf\\ud9bf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud9bf\ud9bf"'|json -b 4
+$ echo -n '"\ud9bf\ud9bf"'|json -b 5
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud9bf\\ud9bf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud9bf\ud9bf"'|json -b 5
+$ echo -n '"\ud9bf\ud9bf"'|json -b 6
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud9bf\\ud9bf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud9bf\ud9bf"'|json -b 6
+$ echo -n '"\ud9bf\ud9bf"'|json -b 7
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud9bf\\ud9bf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud9bf\ud9bf"'|json -b 7
+$ echo -n '"\ud9bf\ud9bf"'|json -b 8
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud9bf\\ud9bf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud9bf\ud9bf"'|json -b 8
+$ echo -n '"\ud9bf\ud9bf"'|json -b 9
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud9bf\\ud9bf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud9bf\ud9bf"'|json -b 9
+$ echo -n '"\ud9bf\ud9bf"'|json -b 10
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud9bf\\ud9bf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud9bf\ud9bf"'|json -b 10
+$ echo -n '"\ud9bf\ud9bf"'|json -b 11
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud9bf\\ud9bf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud9bf\ud9bf"'|json -b 11
+$ echo -n '"\ud9bf\ud9bf"'|json -b 12
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud9bf\\ud9bf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud9bf\ud9bf"'|json -b 12
+$ echo -n '"\ud9bf\ud9bf"'|json -b 13
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud9bf\\ud9bf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud9bf\ud9bf"'|json -b 13
+$ echo -n '"\ud9bf\ud9bf"'|json -b 14
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\ud9bf\\ud9bf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\ud9bf\ud9bf"'|json -b 14
+$ echo -n '"\udac0\udac0"'|json -b 1
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udac0\\udac0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udac0\udac0"'|json -b 1
+$ echo -n '"\udac0\udac0"'|json -b 2
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udac0\\udac0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udac0\udac0"'|json -b 2
+$ echo -n '"\udac0\udac0"'|json -b 3
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udac0\\udac0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udac0\udac0"'|json -b 3
+$ echo -n '"\udac0\udac0"'|json -b 4
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udac0\\udac0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udac0\udac0"'|json -b 4
+$ echo -n '"\udac0\udac0"'|json -b 5
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udac0\\udac0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udac0\udac0"'|json -b 5
+$ echo -n '"\udac0\udac0"'|json -b 6
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udac0\\udac0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udac0\udac0"'|json -b 6
+$ echo -n '"\udac0\udac0"'|json -b 7
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udac0\\udac0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udac0\udac0"'|json -b 7
+$ echo -n '"\udac0\udac0"'|json -b 8
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udac0\\udac0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udac0\udac0"'|json -b 8
+$ echo -n '"\udac0\udac0"'|json -b 9
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udac0\\udac0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udac0\udac0"'|json -b 9
+$ echo -n '"\udac0\udac0"'|json -b 10
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udac0\\udac0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udac0\udac0"'|json -b 10
+$ echo -n '"\udac0\udac0"'|json -b 11
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udac0\\udac0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udac0\udac0"'|json -b 11
+$ echo -n '"\udac0\udac0"'|json -b 12
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udac0\\udac0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udac0\udac0"'|json -b 12
+$ echo -n '"\udac0\udac0"'|json -b 13
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udac0\\udac0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udac0\udac0"'|json -b 13
+$ echo -n '"\udac0\udac0"'|json -b 14
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udac0\\udac0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udac0\udac0"'|json -b 14
+$ echo -n '"\udac3\udac3"'|json -b 1
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udac3\\udac3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udac3\udac3"'|json -b 1
+$ echo -n '"\udac3\udac3"'|json -b 2
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udac3\\udac3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udac3\udac3"'|json -b 2
+$ echo -n '"\udac3\udac3"'|json -b 3
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udac3\\udac3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udac3\udac3"'|json -b 3
+$ echo -n '"\udac3\udac3"'|json -b 4
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udac3\\udac3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udac3\udac3"'|json -b 4
+$ echo -n '"\udac3\udac3"'|json -b 5
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udac3\\udac3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udac3\udac3"'|json -b 5
+$ echo -n '"\udac3\udac3"'|json -b 6
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udac3\\udac3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udac3\udac3"'|json -b 6
+$ echo -n '"\udac3\udac3"'|json -b 7
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udac3\\udac3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udac3\udac3"'|json -b 7
+$ echo -n '"\udac3\udac3"'|json -b 8
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udac3\\udac3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udac3\udac3"'|json -b 8
+$ echo -n '"\udac3\udac3"'|json -b 9
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udac3\\udac3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udac3\udac3"'|json -b 9
+$ echo -n '"\udac3\udac3"'|json -b 10
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udac3\\udac3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udac3\udac3"'|json -b 10
+$ echo -n '"\udac3\udac3"'|json -b 11
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udac3\\udac3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udac3\udac3"'|json -b 11
+$ echo -n '"\udac3\udac3"'|json -b 12
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udac3\\udac3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udac3\udac3"'|json -b 12
+$ echo -n '"\udac3\udac3"'|json -b 13
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udac3\\udac3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udac3\udac3"'|json -b 13
+$ echo -n '"\udac3\udac3"'|json -b 14
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udac3\\udac3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udac3\udac3"'|json -b 14
+$ echo -n '"\udbbc\udbbc"'|json -b 1
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbbc\\udbbc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbbc\udbbc"'|json -b 1
+$ echo -n '"\udbbc\udbbc"'|json -b 2
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbbc\\udbbc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbbc\udbbc"'|json -b 2
+$ echo -n '"\udbbc\udbbc"'|json -b 3
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbbc\\udbbc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbbc\udbbc"'|json -b 3
+$ echo -n '"\udbbc\udbbc"'|json -b 4
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbbc\\udbbc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbbc\udbbc"'|json -b 4
+$ echo -n '"\udbbc\udbbc"'|json -b 5
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbbc\\udbbc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbbc\udbbc"'|json -b 5
+$ echo -n '"\udbbc\udbbc"'|json -b 6
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbbc\\udbbc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbbc\udbbc"'|json -b 6
+$ echo -n '"\udbbc\udbbc"'|json -b 7
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbbc\\udbbc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbbc\udbbc"'|json -b 7
+$ echo -n '"\udbbc\udbbc"'|json -b 8
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbbc\\udbbc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbbc\udbbc"'|json -b 8
+$ echo -n '"\udbbc\udbbc"'|json -b 9
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbbc\\udbbc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbbc\udbbc"'|json -b 9
+$ echo -n '"\udbbc\udbbc"'|json -b 10
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbbc\\udbbc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbbc\udbbc"'|json -b 10
+$ echo -n '"\udbbc\udbbc"'|json -b 11
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbbc\\udbbc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbbc\udbbc"'|json -b 11
+$ echo -n '"\udbbc\udbbc"'|json -b 12
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbbc\\udbbc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbbc\udbbc"'|json -b 12
+$ echo -n '"\udbbc\udbbc"'|json -b 13
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbbc\\udbbc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbbc\udbbc"'|json -b 13
+$ echo -n '"\udbbc\udbbc"'|json -b 14
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbbc\\udbbc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbbc\udbbc"'|json -b 14
+$ echo -n '"\udbbf\udbbf"'|json -b 1
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbbf\\udbbf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbbf\udbbf"'|json -b 1
+$ echo -n '"\udbbf\udbbf"'|json -b 2
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbbf\\udbbf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbbf\udbbf"'|json -b 2
+$ echo -n '"\udbbf\udbbf"'|json -b 3
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbbf\\udbbf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbbf\udbbf"'|json -b 3
+$ echo -n '"\udbbf\udbbf"'|json -b 4
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbbf\\udbbf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbbf\udbbf"'|json -b 4
+$ echo -n '"\udbbf\udbbf"'|json -b 5
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbbf\\udbbf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbbf\udbbf"'|json -b 5
+$ echo -n '"\udbbf\udbbf"'|json -b 6
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbbf\\udbbf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbbf\udbbf"'|json -b 6
+$ echo -n '"\udbbf\udbbf"'|json -b 7
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbbf\\udbbf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbbf\udbbf"'|json -b 7
+$ echo -n '"\udbbf\udbbf"'|json -b 8
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbbf\\udbbf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbbf\udbbf"'|json -b 8
+$ echo -n '"\udbbf\udbbf"'|json -b 9
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbbf\\udbbf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbbf\udbbf"'|json -b 9
+$ echo -n '"\udbbf\udbbf"'|json -b 10
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbbf\\udbbf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbbf\udbbf"'|json -b 10
+$ echo -n '"\udbbf\udbbf"'|json -b 11
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbbf\\udbbf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbbf\udbbf"'|json -b 11
+$ echo -n '"\udbbf\udbbf"'|json -b 12
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbbf\\udbbf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbbf\udbbf"'|json -b 12
+$ echo -n '"\udbbf\udbbf"'|json -b 13
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbbf\\udbbf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbbf\udbbf"'|json -b 13
+$ echo -n '"\udbbf\udbbf"'|json -b 14
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbbf\\udbbf"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbbf\udbbf"'|json -b 14
+$ echo -n '"\udbc0\udbc0"'|json -b 1
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbc0\\udbc0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbc0\udbc0"'|json -b 1
+$ echo -n '"\udbc0\udbc0"'|json -b 2
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbc0\\udbc0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbc0\udbc0"'|json -b 2
+$ echo -n '"\udbc0\udbc0"'|json -b 3
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbc0\\udbc0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbc0\udbc0"'|json -b 3
+$ echo -n '"\udbc0\udbc0"'|json -b 4
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbc0\\udbc0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbc0\udbc0"'|json -b 4
+$ echo -n '"\udbc0\udbc0"'|json -b 5
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbc0\\udbc0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbc0\udbc0"'|json -b 5
+$ echo -n '"\udbc0\udbc0"'|json -b 6
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbc0\\udbc0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbc0\udbc0"'|json -b 6
+$ echo -n '"\udbc0\udbc0"'|json -b 7
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbc0\\udbc0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbc0\udbc0"'|json -b 7
+$ echo -n '"\udbc0\udbc0"'|json -b 8
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbc0\\udbc0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbc0\udbc0"'|json -b 8
+$ echo -n '"\udbc0\udbc0"'|json -b 9
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbc0\\udbc0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbc0\udbc0"'|json -b 9
+$ echo -n '"\udbc0\udbc0"'|json -b 10
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbc0\\udbc0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbc0\udbc0"'|json -b 10
+$ echo -n '"\udbc0\udbc0"'|json -b 11
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbc0\\udbc0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbc0\udbc0"'|json -b 11
+$ echo -n '"\udbc0\udbc0"'|json -b 12
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbc0\\udbc0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbc0\udbc0"'|json -b 12
+$ echo -n '"\udbc0\udbc0"'|json -b 13
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbc0\\udbc0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbc0\udbc0"'|json -b 13
+$ echo -n '"\udbc0\udbc0"'|json -b 14
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbc0\\udbc0"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbc0\udbc0"'|json -b 14
+$ echo -n '"\udbc3\udbc3"'|json -b 1
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbc3\\udbc3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbc3\udbc3"'|json -b 1
+$ echo -n '"\udbc3\udbc3"'|json -b 2
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbc3\\udbc3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbc3\udbc3"'|json -b 2
+$ echo -n '"\udbc3\udbc3"'|json -b 3
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbc3\\udbc3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbc3\udbc3"'|json -b 3
+$ echo -n '"\udbc3\udbc3"'|json -b 4
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbc3\\udbc3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbc3\udbc3"'|json -b 4
+$ echo -n '"\udbc3\udbc3"'|json -b 5
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbc3\\udbc3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbc3\udbc3"'|json -b 5
+$ echo -n '"\udbc3\udbc3"'|json -b 6
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbc3\\udbc3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbc3\udbc3"'|json -b 6
+$ echo -n '"\udbc3\udbc3"'|json -b 7
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbc3\\udbc3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbc3\udbc3"'|json -b 7
+$ echo -n '"\udbc3\udbc3"'|json -b 8
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbc3\\udbc3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbc3\udbc3"'|json -b 8
+$ echo -n '"\udbc3\udbc3"'|json -b 9
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbc3\\udbc3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbc3\udbc3"'|json -b 9
+$ echo -n '"\udbc3\udbc3"'|json -b 10
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbc3\\udbc3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbc3\udbc3"'|json -b 10
+$ echo -n '"\udbc3\udbc3"'|json -b 11
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbc3\\udbc3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbc3\udbc3"'|json -b 11
+$ echo -n '"\udbc3\udbc3"'|json -b 12
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbc3\\udbc3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbc3\udbc3"'|json -b 12
+$ echo -n '"\udbc3\udbc3"'|json -b 13
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbc3\\udbc3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbc3\udbc3"'|json -b 13
+$ echo -n '"\udbc3\udbc3"'|json -b 14
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbc3\\udbc3"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbc3\udbc3"'|json -b 14
+$ echo -n '"\udbfc\udbfc"'|json -b 1
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbfc\\udbfc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbfc\udbfc"'|json -b 1
+$ echo -n '"\udbfc\udbfc"'|json -b 2
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbfc\\udbfc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbfc\udbfc"'|json -b 2
+$ echo -n '"\udbfc\udbfc"'|json -b 3
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbfc\\udbfc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbfc\udbfc"'|json -b 3
+$ echo -n '"\udbfc\udbfc"'|json -b 4
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbfc\\udbfc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbfc\udbfc"'|json -b 4
+$ echo -n '"\udbfc\udbfc"'|json -b 5
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbfc\\udbfc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbfc\udbfc"'|json -b 5
+$ echo -n '"\udbfc\udbfc"'|json -b 6
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbfc\\udbfc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbfc\udbfc"'|json -b 6
+$ echo -n '"\udbfc\udbfc"'|json -b 7
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbfc\\udbfc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbfc\udbfc"'|json -b 7
+$ echo -n '"\udbfc\udbfc"'|json -b 8
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbfc\\udbfc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbfc\udbfc"'|json -b 8
+$ echo -n '"\udbfc\udbfc"'|json -b 9
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbfc\\udbfc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbfc\udbfc"'|json -b 9
+$ echo -n '"\udbfc\udbfc"'|json -b 10
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbfc\\udbfc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbfc\udbfc"'|json -b 10
+$ echo -n '"\udbfc\udbfc"'|json -b 11
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbfc\\udbfc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbfc\udbfc"'|json -b 11
+$ echo -n '"\udbfc\udbfc"'|json -b 12
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbfc\\udbfc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbfc\udbfc"'|json -b 12
+$ echo -n '"\udbfc\udbfc"'|json -b 13
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbfc\\udbfc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbfc\udbfc"'|json -b 13
+$ echo -n '"\udbfc\udbfc"'|json -b 14
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbfc\\udbfc"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbfc\udbfc"'|json -b 14
+$ echo -n '"\udbff\udbff"'|json -b 1
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbff\\udbff"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbff\udbff"'|json -b 1
+$ echo -n '"\udbff\udbff"'|json -b 2
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbff\\udbff"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbff\udbff"'|json -b 2
+$ echo -n '"\udbff\udbff"'|json -b 3
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbff\\udbff"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbff\udbff"'|json -b 3
+$ echo -n '"\udbff\udbff"'|json -b 4
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbff\\udbff"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbff\udbff"'|json -b 4
+$ echo -n '"\udbff\udbff"'|json -b 5
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbff\\udbff"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbff\udbff"'|json -b 5
+$ echo -n '"\udbff\udbff"'|json -b 6
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbff\\udbff"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbff\udbff"'|json -b 6
+$ echo -n '"\udbff\udbff"'|json -b 7
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbff\\udbff"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbff\udbff"'|json -b 7
+$ echo -n '"\udbff\udbff"'|json -b 8
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbff\\udbff"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbff\udbff"'|json -b 8
+$ echo -n '"\udbff\udbff"'|json -b 9
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbff\\udbff"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbff\udbff"'|json -b 9
+$ echo -n '"\udbff\udbff"'|json -b 10
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbff\\udbff"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbff\udbff"'|json -b 10
+$ echo -n '"\udbff\udbff"'|json -b 11
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbff\\udbff"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbff\udbff"'|json -b 11
+$ echo -n '"\udbff\udbff"'|json -b 12
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbff\\udbff"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbff\udbff"'|json -b 12
+$ echo -n '"\udbff\udbff"'|json -b 13
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbff\\udbff"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbff\udbff"'|json -b 13
+$ echo -n '"\udbff\udbff"'|json -b 14
+json: error: <stdin>:1:13: lex error: invalid string literal
+json: error: <stdin>:1:13: "\\udbff\\udbff"
+json: error: <stdin>:1:13:               ^
+command failed: echo -n '"\udbff\udbff"'|json -b 14
+$
+
+--[ string-surrogate-pairs3 ]---------------------------------------------------
+
+$ json() { json0 --literal-value --parse-only --validate-utf8 --surrogate-pairs "$@"; }
+#
+# # meta command:
+# $ for h in \\ud800 \\ud803 \\ud8bc \\ud8bf \\ud8c0 \\ud8c3 \\ud9bc \\ud9bf \\udac0 \\udac3 \\udbbc \\udbbf \\udbc0 \\udbc3 \\udbfc \\udbff; do for l in \\udc00 \\udc3f \\udfc0 \\udfff; do for((k=1;k<=14;k++)); do c="echo -n '\"$h$l\"'|json -b $k"; echo "$ $c"; eval "$c 2>&1" || echo "command failed: $c"; done; done; done
+$ echo -n '"\ud800\udc00"'|json -b 1
+$ echo -n '"\ud800\udc00"'|json -b 2
+$ echo -n '"\ud800\udc00"'|json -b 3
+$ echo -n '"\ud800\udc00"'|json -b 4
+$ echo -n '"\ud800\udc00"'|json -b 5
+$ echo -n '"\ud800\udc00"'|json -b 6
+$ echo -n '"\ud800\udc00"'|json -b 7
+$ echo -n '"\ud800\udc00"'|json -b 8
+$ echo -n '"\ud800\udc00"'|json -b 9
+$ echo -n '"\ud800\udc00"'|json -b 10
+$ echo -n '"\ud800\udc00"'|json -b 11
+$ echo -n '"\ud800\udc00"'|json -b 12
+$ echo -n '"\ud800\udc00"'|json -b 13
+$ echo -n '"\ud800\udc00"'|json -b 14
+$ echo -n '"\ud800\udc3f"'|json -b 1
+$ echo -n '"\ud800\udc3f"'|json -b 2
+$ echo -n '"\ud800\udc3f"'|json -b 3
+$ echo -n '"\ud800\udc3f"'|json -b 4
+$ echo -n '"\ud800\udc3f"'|json -b 5
+$ echo -n '"\ud800\udc3f"'|json -b 6
+$ echo -n '"\ud800\udc3f"'|json -b 7
+$ echo -n '"\ud800\udc3f"'|json -b 8
+$ echo -n '"\ud800\udc3f"'|json -b 9
+$ echo -n '"\ud800\udc3f"'|json -b 10
+$ echo -n '"\ud800\udc3f"'|json -b 11
+$ echo -n '"\ud800\udc3f"'|json -b 12
+$ echo -n '"\ud800\udc3f"'|json -b 13
+$ echo -n '"\ud800\udc3f"'|json -b 14
+$ echo -n '"\ud800\udfc0"'|json -b 1
+$ echo -n '"\ud800\udfc0"'|json -b 2
+$ echo -n '"\ud800\udfc0"'|json -b 3
+$ echo -n '"\ud800\udfc0"'|json -b 4
+$ echo -n '"\ud800\udfc0"'|json -b 5
+$ echo -n '"\ud800\udfc0"'|json -b 6
+$ echo -n '"\ud800\udfc0"'|json -b 7
+$ echo -n '"\ud800\udfc0"'|json -b 8
+$ echo -n '"\ud800\udfc0"'|json -b 9
+$ echo -n '"\ud800\udfc0"'|json -b 10
+$ echo -n '"\ud800\udfc0"'|json -b 11
+$ echo -n '"\ud800\udfc0"'|json -b 12
+$ echo -n '"\ud800\udfc0"'|json -b 13
+$ echo -n '"\ud800\udfc0"'|json -b 14
+$ echo -n '"\ud800\udfff"'|json -b 1
+$ echo -n '"\ud800\udfff"'|json -b 2
+$ echo -n '"\ud800\udfff"'|json -b 3
+$ echo -n '"\ud800\udfff"'|json -b 4
+$ echo -n '"\ud800\udfff"'|json -b 5
+$ echo -n '"\ud800\udfff"'|json -b 6
+$ echo -n '"\ud800\udfff"'|json -b 7
+$ echo -n '"\ud800\udfff"'|json -b 8
+$ echo -n '"\ud800\udfff"'|json -b 9
+$ echo -n '"\ud800\udfff"'|json -b 10
+$ echo -n '"\ud800\udfff"'|json -b 11
+$ echo -n '"\ud800\udfff"'|json -b 12
+$ echo -n '"\ud800\udfff"'|json -b 13
+$ echo -n '"\ud800\udfff"'|json -b 14
+$ echo -n '"\ud803\udc00"'|json -b 1
+$ echo -n '"\ud803\udc00"'|json -b 2
+$ echo -n '"\ud803\udc00"'|json -b 3
+$ echo -n '"\ud803\udc00"'|json -b 4
+$ echo -n '"\ud803\udc00"'|json -b 5
+$ echo -n '"\ud803\udc00"'|json -b 6
+$ echo -n '"\ud803\udc00"'|json -b 7
+$ echo -n '"\ud803\udc00"'|json -b 8
+$ echo -n '"\ud803\udc00"'|json -b 9
+$ echo -n '"\ud803\udc00"'|json -b 10
+$ echo -n '"\ud803\udc00"'|json -b 11
+$ echo -n '"\ud803\udc00"'|json -b 12
+$ echo -n '"\ud803\udc00"'|json -b 13
+$ echo -n '"\ud803\udc00"'|json -b 14
+$ echo -n '"\ud803\udc3f"'|json -b 1
+$ echo -n '"\ud803\udc3f"'|json -b 2
+$ echo -n '"\ud803\udc3f"'|json -b 3
+$ echo -n '"\ud803\udc3f"'|json -b 4
+$ echo -n '"\ud803\udc3f"'|json -b 5
+$ echo -n '"\ud803\udc3f"'|json -b 6
+$ echo -n '"\ud803\udc3f"'|json -b 7
+$ echo -n '"\ud803\udc3f"'|json -b 8
+$ echo -n '"\ud803\udc3f"'|json -b 9
+$ echo -n '"\ud803\udc3f"'|json -b 10
+$ echo -n '"\ud803\udc3f"'|json -b 11
+$ echo -n '"\ud803\udc3f"'|json -b 12
+$ echo -n '"\ud803\udc3f"'|json -b 13
+$ echo -n '"\ud803\udc3f"'|json -b 14
+$ echo -n '"\ud803\udfc0"'|json -b 1
+$ echo -n '"\ud803\udfc0"'|json -b 2
+$ echo -n '"\ud803\udfc0"'|json -b 3
+$ echo -n '"\ud803\udfc0"'|json -b 4
+$ echo -n '"\ud803\udfc0"'|json -b 5
+$ echo -n '"\ud803\udfc0"'|json -b 6
+$ echo -n '"\ud803\udfc0"'|json -b 7
+$ echo -n '"\ud803\udfc0"'|json -b 8
+$ echo -n '"\ud803\udfc0"'|json -b 9
+$ echo -n '"\ud803\udfc0"'|json -b 10
+$ echo -n '"\ud803\udfc0"'|json -b 11
+$ echo -n '"\ud803\udfc0"'|json -b 12
+$ echo -n '"\ud803\udfc0"'|json -b 13
+$ echo -n '"\ud803\udfc0"'|json -b 14
+$ echo -n '"\ud803\udfff"'|json -b 1
+$ echo -n '"\ud803\udfff"'|json -b 2
+$ echo -n '"\ud803\udfff"'|json -b 3
+$ echo -n '"\ud803\udfff"'|json -b 4
+$ echo -n '"\ud803\udfff"'|json -b 5
+$ echo -n '"\ud803\udfff"'|json -b 6
+$ echo -n '"\ud803\udfff"'|json -b 7
+$ echo -n '"\ud803\udfff"'|json -b 8
+$ echo -n '"\ud803\udfff"'|json -b 9
+$ echo -n '"\ud803\udfff"'|json -b 10
+$ echo -n '"\ud803\udfff"'|json -b 11
+$ echo -n '"\ud803\udfff"'|json -b 12
+$ echo -n '"\ud803\udfff"'|json -b 13
+$ echo -n '"\ud803\udfff"'|json -b 14
+$ echo -n '"\ud8bc\udc00"'|json -b 1
+$ echo -n '"\ud8bc\udc00"'|json -b 2
+$ echo -n '"\ud8bc\udc00"'|json -b 3
+$ echo -n '"\ud8bc\udc00"'|json -b 4
+$ echo -n '"\ud8bc\udc00"'|json -b 5
+$ echo -n '"\ud8bc\udc00"'|json -b 6
+$ echo -n '"\ud8bc\udc00"'|json -b 7
+$ echo -n '"\ud8bc\udc00"'|json -b 8
+$ echo -n '"\ud8bc\udc00"'|json -b 9
+$ echo -n '"\ud8bc\udc00"'|json -b 10
+$ echo -n '"\ud8bc\udc00"'|json -b 11
+$ echo -n '"\ud8bc\udc00"'|json -b 12
+$ echo -n '"\ud8bc\udc00"'|json -b 13
+$ echo -n '"\ud8bc\udc00"'|json -b 14
+$ echo -n '"\ud8bc\udc3f"'|json -b 1
+$ echo -n '"\ud8bc\udc3f"'|json -b 2
+$ echo -n '"\ud8bc\udc3f"'|json -b 3
+$ echo -n '"\ud8bc\udc3f"'|json -b 4
+$ echo -n '"\ud8bc\udc3f"'|json -b 5
+$ echo -n '"\ud8bc\udc3f"'|json -b 6
+$ echo -n '"\ud8bc\udc3f"'|json -b 7
+$ echo -n '"\ud8bc\udc3f"'|json -b 8
+$ echo -n '"\ud8bc\udc3f"'|json -b 9
+$ echo -n '"\ud8bc\udc3f"'|json -b 10
+$ echo -n '"\ud8bc\udc3f"'|json -b 11
+$ echo -n '"\ud8bc\udc3f"'|json -b 12
+$ echo -n '"\ud8bc\udc3f"'|json -b 13
+$ echo -n '"\ud8bc\udc3f"'|json -b 14
+$ echo -n '"\ud8bc\udfc0"'|json -b 1
+$ echo -n '"\ud8bc\udfc0"'|json -b 2
+$ echo -n '"\ud8bc\udfc0"'|json -b 3
+$ echo -n '"\ud8bc\udfc0"'|json -b 4
+$ echo -n '"\ud8bc\udfc0"'|json -b 5
+$ echo -n '"\ud8bc\udfc0"'|json -b 6
+$ echo -n '"\ud8bc\udfc0"'|json -b 7
+$ echo -n '"\ud8bc\udfc0"'|json -b 8
+$ echo -n '"\ud8bc\udfc0"'|json -b 9
+$ echo -n '"\ud8bc\udfc0"'|json -b 10
+$ echo -n '"\ud8bc\udfc0"'|json -b 11
+$ echo -n '"\ud8bc\udfc0"'|json -b 12
+$ echo -n '"\ud8bc\udfc0"'|json -b 13
+$ echo -n '"\ud8bc\udfc0"'|json -b 14
+$ echo -n '"\ud8bc\udfff"'|json -b 1
+$ echo -n '"\ud8bc\udfff"'|json -b 2
+$ echo -n '"\ud8bc\udfff"'|json -b 3
+$ echo -n '"\ud8bc\udfff"'|json -b 4
+$ echo -n '"\ud8bc\udfff"'|json -b 5
+$ echo -n '"\ud8bc\udfff"'|json -b 6
+$ echo -n '"\ud8bc\udfff"'|json -b 7
+$ echo -n '"\ud8bc\udfff"'|json -b 8
+$ echo -n '"\ud8bc\udfff"'|json -b 9
+$ echo -n '"\ud8bc\udfff"'|json -b 10
+$ echo -n '"\ud8bc\udfff"'|json -b 11
+$ echo -n '"\ud8bc\udfff"'|json -b 12
+$ echo -n '"\ud8bc\udfff"'|json -b 13
+$ echo -n '"\ud8bc\udfff"'|json -b 14
+$ echo -n '"\ud8bf\udc00"'|json -b 1
+$ echo -n '"\ud8bf\udc00"'|json -b 2
+$ echo -n '"\ud8bf\udc00"'|json -b 3
+$ echo -n '"\ud8bf\udc00"'|json -b 4
+$ echo -n '"\ud8bf\udc00"'|json -b 5
+$ echo -n '"\ud8bf\udc00"'|json -b 6
+$ echo -n '"\ud8bf\udc00"'|json -b 7
+$ echo -n '"\ud8bf\udc00"'|json -b 8
+$ echo -n '"\ud8bf\udc00"'|json -b 9
+$ echo -n '"\ud8bf\udc00"'|json -b 10
+$ echo -n '"\ud8bf\udc00"'|json -b 11
+$ echo -n '"\ud8bf\udc00"'|json -b 12
+$ echo -n '"\ud8bf\udc00"'|json -b 13
+$ echo -n '"\ud8bf\udc00"'|json -b 14
+$ echo -n '"\ud8bf\udc3f"'|json -b 1
+$ echo -n '"\ud8bf\udc3f"'|json -b 2
+$ echo -n '"\ud8bf\udc3f"'|json -b 3
+$ echo -n '"\ud8bf\udc3f"'|json -b 4
+$ echo -n '"\ud8bf\udc3f"'|json -b 5
+$ echo -n '"\ud8bf\udc3f"'|json -b 6
+$ echo -n '"\ud8bf\udc3f"'|json -b 7
+$ echo -n '"\ud8bf\udc3f"'|json -b 8
+$ echo -n '"\ud8bf\udc3f"'|json -b 9
+$ echo -n '"\ud8bf\udc3f"'|json -b 10
+$ echo -n '"\ud8bf\udc3f"'|json -b 11
+$ echo -n '"\ud8bf\udc3f"'|json -b 12
+$ echo -n '"\ud8bf\udc3f"'|json -b 13
+$ echo -n '"\ud8bf\udc3f"'|json -b 14
+$ echo -n '"\ud8bf\udfc0"'|json -b 1
+$ echo -n '"\ud8bf\udfc0"'|json -b 2
+$ echo -n '"\ud8bf\udfc0"'|json -b 3
+$ echo -n '"\ud8bf\udfc0"'|json -b 4
+$ echo -n '"\ud8bf\udfc0"'|json -b 5
+$ echo -n '"\ud8bf\udfc0"'|json -b 6
+$ echo -n '"\ud8bf\udfc0"'|json -b 7
+$ echo -n '"\ud8bf\udfc0"'|json -b 8
+$ echo -n '"\ud8bf\udfc0"'|json -b 9
+$ echo -n '"\ud8bf\udfc0"'|json -b 10
+$ echo -n '"\ud8bf\udfc0"'|json -b 11
+$ echo -n '"\ud8bf\udfc0"'|json -b 12
+$ echo -n '"\ud8bf\udfc0"'|json -b 13
+$ echo -n '"\ud8bf\udfc0"'|json -b 14
+$ echo -n '"\ud8bf\udfff"'|json -b 1
+$ echo -n '"\ud8bf\udfff"'|json -b 2
+$ echo -n '"\ud8bf\udfff"'|json -b 3
+$ echo -n '"\ud8bf\udfff"'|json -b 4
+$ echo -n '"\ud8bf\udfff"'|json -b 5
+$ echo -n '"\ud8bf\udfff"'|json -b 6
+$ echo -n '"\ud8bf\udfff"'|json -b 7
+$ echo -n '"\ud8bf\udfff"'|json -b 8
+$ echo -n '"\ud8bf\udfff"'|json -b 9
+$ echo -n '"\ud8bf\udfff"'|json -b 10
+$ echo -n '"\ud8bf\udfff"'|json -b 11
+$ echo -n '"\ud8bf\udfff"'|json -b 12
+$ echo -n '"\ud8bf\udfff"'|json -b 13
+$ echo -n '"\ud8bf\udfff"'|json -b 14
+$ echo -n '"\ud8c0\udc00"'|json -b 1
+$ echo -n '"\ud8c0\udc00"'|json -b 2
+$ echo -n '"\ud8c0\udc00"'|json -b 3
+$ echo -n '"\ud8c0\udc00"'|json -b 4
+$ echo -n '"\ud8c0\udc00"'|json -b 5
+$ echo -n '"\ud8c0\udc00"'|json -b 6
+$ echo -n '"\ud8c0\udc00"'|json -b 7
+$ echo -n '"\ud8c0\udc00"'|json -b 8
+$ echo -n '"\ud8c0\udc00"'|json -b 9
+$ echo -n '"\ud8c0\udc00"'|json -b 10
+$ echo -n '"\ud8c0\udc00"'|json -b 11
+$ echo -n '"\ud8c0\udc00"'|json -b 12
+$ echo -n '"\ud8c0\udc00"'|json -b 13
+$ echo -n '"\ud8c0\udc00"'|json -b 14
+$ echo -n '"\ud8c0\udc3f"'|json -b 1
+$ echo -n '"\ud8c0\udc3f"'|json -b 2
+$ echo -n '"\ud8c0\udc3f"'|json -b 3
+$ echo -n '"\ud8c0\udc3f"'|json -b 4
+$ echo -n '"\ud8c0\udc3f"'|json -b 5
+$ echo -n '"\ud8c0\udc3f"'|json -b 6
+$ echo -n '"\ud8c0\udc3f"'|json -b 7
+$ echo -n '"\ud8c0\udc3f"'|json -b 8
+$ echo -n '"\ud8c0\udc3f"'|json -b 9
+$ echo -n '"\ud8c0\udc3f"'|json -b 10
+$ echo -n '"\ud8c0\udc3f"'|json -b 11
+$ echo -n '"\ud8c0\udc3f"'|json -b 12
+$ echo -n '"\ud8c0\udc3f"'|json -b 13
+$ echo -n '"\ud8c0\udc3f"'|json -b 14
+$ echo -n '"\ud8c0\udfc0"'|json -b 1
+$ echo -n '"\ud8c0\udfc0"'|json -b 2
+$ echo -n '"\ud8c0\udfc0"'|json -b 3
+$ echo -n '"\ud8c0\udfc0"'|json -b 4
+$ echo -n '"\ud8c0\udfc0"'|json -b 5
+$ echo -n '"\ud8c0\udfc0"'|json -b 6
+$ echo -n '"\ud8c0\udfc0"'|json -b 7
+$ echo -n '"\ud8c0\udfc0"'|json -b 8
+$ echo -n '"\ud8c0\udfc0"'|json -b 9
+$ echo -n '"\ud8c0\udfc0"'|json -b 10
+$ echo -n '"\ud8c0\udfc0"'|json -b 11
+$ echo -n '"\ud8c0\udfc0"'|json -b 12
+$ echo -n '"\ud8c0\udfc0"'|json -b 13
+$ echo -n '"\ud8c0\udfc0"'|json -b 14
+$ echo -n '"\ud8c0\udfff"'|json -b 1
+$ echo -n '"\ud8c0\udfff"'|json -b 2
+$ echo -n '"\ud8c0\udfff"'|json -b 3
+$ echo -n '"\ud8c0\udfff"'|json -b 4
+$ echo -n '"\ud8c0\udfff"'|json -b 5
+$ echo -n '"\ud8c0\udfff"'|json -b 6
+$ echo -n '"\ud8c0\udfff"'|json -b 7
+$ echo -n '"\ud8c0\udfff"'|json -b 8
+$ echo -n '"\ud8c0\udfff"'|json -b 9
+$ echo -n '"\ud8c0\udfff"'|json -b 10
+$ echo -n '"\ud8c0\udfff"'|json -b 11
+$ echo -n '"\ud8c0\udfff"'|json -b 12
+$ echo -n '"\ud8c0\udfff"'|json -b 13
+$ echo -n '"\ud8c0\udfff"'|json -b 14
+$ echo -n '"\ud8c3\udc00"'|json -b 1
+$ echo -n '"\ud8c3\udc00"'|json -b 2
+$ echo -n '"\ud8c3\udc00"'|json -b 3
+$ echo -n '"\ud8c3\udc00"'|json -b 4
+$ echo -n '"\ud8c3\udc00"'|json -b 5
+$ echo -n '"\ud8c3\udc00"'|json -b 6
+$ echo -n '"\ud8c3\udc00"'|json -b 7
+$ echo -n '"\ud8c3\udc00"'|json -b 8
+$ echo -n '"\ud8c3\udc00"'|json -b 9
+$ echo -n '"\ud8c3\udc00"'|json -b 10
+$ echo -n '"\ud8c3\udc00"'|json -b 11
+$ echo -n '"\ud8c3\udc00"'|json -b 12
+$ echo -n '"\ud8c3\udc00"'|json -b 13
+$ echo -n '"\ud8c3\udc00"'|json -b 14
+$ echo -n '"\ud8c3\udc3f"'|json -b 1
+$ echo -n '"\ud8c3\udc3f"'|json -b 2
+$ echo -n '"\ud8c3\udc3f"'|json -b 3
+$ echo -n '"\ud8c3\udc3f"'|json -b 4
+$ echo -n '"\ud8c3\udc3f"'|json -b 5
+$ echo -n '"\ud8c3\udc3f"'|json -b 6
+$ echo -n '"\ud8c3\udc3f"'|json -b 7
+$ echo -n '"\ud8c3\udc3f"'|json -b 8
+$ echo -n '"\ud8c3\udc3f"'|json -b 9
+$ echo -n '"\ud8c3\udc3f"'|json -b 10
+$ echo -n '"\ud8c3\udc3f"'|json -b 11
+$ echo -n '"\ud8c3\udc3f"'|json -b 12
+$ echo -n '"\ud8c3\udc3f"'|json -b 13
+$ echo -n '"\ud8c3\udc3f"'|json -b 14
+$ echo -n '"\ud8c3\udfc0"'|json -b 1
+$ echo -n '"\ud8c3\udfc0"'|json -b 2
+$ echo -n '"\ud8c3\udfc0"'|json -b 3
+$ echo -n '"\ud8c3\udfc0"'|json -b 4
+$ echo -n '"\ud8c3\udfc0"'|json -b 5
+$ echo -n '"\ud8c3\udfc0"'|json -b 6
+$ echo -n '"\ud8c3\udfc0"'|json -b 7
+$ echo -n '"\ud8c3\udfc0"'|json -b 8
+$ echo -n '"\ud8c3\udfc0"'|json -b 9
+$ echo -n '"\ud8c3\udfc0"'|json -b 10
+$ echo -n '"\ud8c3\udfc0"'|json -b 11
+$ echo -n '"\ud8c3\udfc0"'|json -b 12
+$ echo -n '"\ud8c3\udfc0"'|json -b 13
+$ echo -n '"\ud8c3\udfc0"'|json -b 14
+$ echo -n '"\ud8c3\udfff"'|json -b 1
+$ echo -n '"\ud8c3\udfff"'|json -b 2
+$ echo -n '"\ud8c3\udfff"'|json -b 3
+$ echo -n '"\ud8c3\udfff"'|json -b 4
+$ echo -n '"\ud8c3\udfff"'|json -b 5
+$ echo -n '"\ud8c3\udfff"'|json -b 6
+$ echo -n '"\ud8c3\udfff"'|json -b 7
+$ echo -n '"\ud8c3\udfff"'|json -b 8
+$ echo -n '"\ud8c3\udfff"'|json -b 9
+$ echo -n '"\ud8c3\udfff"'|json -b 10
+$ echo -n '"\ud8c3\udfff"'|json -b 11
+$ echo -n '"\ud8c3\udfff"'|json -b 12
+$ echo -n '"\ud8c3\udfff"'|json -b 13
+$ echo -n '"\ud8c3\udfff"'|json -b 14
+$ echo -n '"\ud9bc\udc00"'|json -b 1
+$ echo -n '"\ud9bc\udc00"'|json -b 2
+$ echo -n '"\ud9bc\udc00"'|json -b 3
+$ echo -n '"\ud9bc\udc00"'|json -b 4
+$ echo -n '"\ud9bc\udc00"'|json -b 5
+$ echo -n '"\ud9bc\udc00"'|json -b 6
+$ echo -n '"\ud9bc\udc00"'|json -b 7
+$ echo -n '"\ud9bc\udc00"'|json -b 8
+$ echo -n '"\ud9bc\udc00"'|json -b 9
+$ echo -n '"\ud9bc\udc00"'|json -b 10
+$ echo -n '"\ud9bc\udc00"'|json -b 11
+$ echo -n '"\ud9bc\udc00"'|json -b 12
+$ echo -n '"\ud9bc\udc00"'|json -b 13
+$ echo -n '"\ud9bc\udc00"'|json -b 14
+$ echo -n '"\ud9bc\udc3f"'|json -b 1
+$ echo -n '"\ud9bc\udc3f"'|json -b 2
+$ echo -n '"\ud9bc\udc3f"'|json -b 3
+$ echo -n '"\ud9bc\udc3f"'|json -b 4
+$ echo -n '"\ud9bc\udc3f"'|json -b 5
+$ echo -n '"\ud9bc\udc3f"'|json -b 6
+$ echo -n '"\ud9bc\udc3f"'|json -b 7
+$ echo -n '"\ud9bc\udc3f"'|json -b 8
+$ echo -n '"\ud9bc\udc3f"'|json -b 9
+$ echo -n '"\ud9bc\udc3f"'|json -b 10
+$ echo -n '"\ud9bc\udc3f"'|json -b 11
+$ echo -n '"\ud9bc\udc3f"'|json -b 12
+$ echo -n '"\ud9bc\udc3f"'|json -b 13
+$ echo -n '"\ud9bc\udc3f"'|json -b 14
+$ echo -n '"\ud9bc\udfc0"'|json -b 1
+$ echo -n '"\ud9bc\udfc0"'|json -b 2
+$ echo -n '"\ud9bc\udfc0"'|json -b 3
+$ echo -n '"\ud9bc\udfc0"'|json -b 4
+$ echo -n '"\ud9bc\udfc0"'|json -b 5
+$ echo -n '"\ud9bc\udfc0"'|json -b 6
+$ echo -n '"\ud9bc\udfc0"'|json -b 7
+$ echo -n '"\ud9bc\udfc0"'|json -b 8
+$ echo -n '"\ud9bc\udfc0"'|json -b 9
+$ echo -n '"\ud9bc\udfc0"'|json -b 10
+$ echo -n '"\ud9bc\udfc0"'|json -b 11
+$ echo -n '"\ud9bc\udfc0"'|json -b 12
+$ echo -n '"\ud9bc\udfc0"'|json -b 13
+$ echo -n '"\ud9bc\udfc0"'|json -b 14
+$ echo -n '"\ud9bc\udfff"'|json -b 1
+$ echo -n '"\ud9bc\udfff"'|json -b 2
+$ echo -n '"\ud9bc\udfff"'|json -b 3
+$ echo -n '"\ud9bc\udfff"'|json -b 4
+$ echo -n '"\ud9bc\udfff"'|json -b 5
+$ echo -n '"\ud9bc\udfff"'|json -b 6
+$ echo -n '"\ud9bc\udfff"'|json -b 7
+$ echo -n '"\ud9bc\udfff"'|json -b 8
+$ echo -n '"\ud9bc\udfff"'|json -b 9
+$ echo -n '"\ud9bc\udfff"'|json -b 10
+$ echo -n '"\ud9bc\udfff"'|json -b 11
+$ echo -n '"\ud9bc\udfff"'|json -b 12
+$ echo -n '"\ud9bc\udfff"'|json -b 13
+$ echo -n '"\ud9bc\udfff"'|json -b 14
+$ echo -n '"\ud9bf\udc00"'|json -b 1
+$ echo -n '"\ud9bf\udc00"'|json -b 2
+$ echo -n '"\ud9bf\udc00"'|json -b 3
+$ echo -n '"\ud9bf\udc00"'|json -b 4
+$ echo -n '"\ud9bf\udc00"'|json -b 5
+$ echo -n '"\ud9bf\udc00"'|json -b 6
+$ echo -n '"\ud9bf\udc00"'|json -b 7
+$ echo -n '"\ud9bf\udc00"'|json -b 8
+$ echo -n '"\ud9bf\udc00"'|json -b 9
+$ echo -n '"\ud9bf\udc00"'|json -b 10
+$ echo -n '"\ud9bf\udc00"'|json -b 11
+$ echo -n '"\ud9bf\udc00"'|json -b 12
+$ echo -n '"\ud9bf\udc00"'|json -b 13
+$ echo -n '"\ud9bf\udc00"'|json -b 14
+$ echo -n '"\ud9bf\udc3f"'|json -b 1
+$ echo -n '"\ud9bf\udc3f"'|json -b 2
+$ echo -n '"\ud9bf\udc3f"'|json -b 3
+$ echo -n '"\ud9bf\udc3f"'|json -b 4
+$ echo -n '"\ud9bf\udc3f"'|json -b 5
+$ echo -n '"\ud9bf\udc3f"'|json -b 6
+$ echo -n '"\ud9bf\udc3f"'|json -b 7
+$ echo -n '"\ud9bf\udc3f"'|json -b 8
+$ echo -n '"\ud9bf\udc3f"'|json -b 9
+$ echo -n '"\ud9bf\udc3f"'|json -b 10
+$ echo -n '"\ud9bf\udc3f"'|json -b 11
+$ echo -n '"\ud9bf\udc3f"'|json -b 12
+$ echo -n '"\ud9bf\udc3f"'|json -b 13
+$ echo -n '"\ud9bf\udc3f"'|json -b 14
+$ echo -n '"\ud9bf\udfc0"'|json -b 1
+$ echo -n '"\ud9bf\udfc0"'|json -b 2
+$ echo -n '"\ud9bf\udfc0"'|json -b 3
+$ echo -n '"\ud9bf\udfc0"'|json -b 4
+$ echo -n '"\ud9bf\udfc0"'|json -b 5
+$ echo -n '"\ud9bf\udfc0"'|json -b 6
+$ echo -n '"\ud9bf\udfc0"'|json -b 7
+$ echo -n '"\ud9bf\udfc0"'|json -b 8
+$ echo -n '"\ud9bf\udfc0"'|json -b 9
+$ echo -n '"\ud9bf\udfc0"'|json -b 10
+$ echo -n '"\ud9bf\udfc0"'|json -b 11
+$ echo -n '"\ud9bf\udfc0"'|json -b 12
+$ echo -n '"\ud9bf\udfc0"'|json -b 13
+$ echo -n '"\ud9bf\udfc0"'|json -b 14
+$ echo -n '"\ud9bf\udfff"'|json -b 1
+$ echo -n '"\ud9bf\udfff"'|json -b 2
+$ echo -n '"\ud9bf\udfff"'|json -b 3
+$ echo -n '"\ud9bf\udfff"'|json -b 4
+$ echo -n '"\ud9bf\udfff"'|json -b 5
+$ echo -n '"\ud9bf\udfff"'|json -b 6
+$ echo -n '"\ud9bf\udfff"'|json -b 7
+$ echo -n '"\ud9bf\udfff"'|json -b 8
+$ echo -n '"\ud9bf\udfff"'|json -b 9
+$ echo -n '"\ud9bf\udfff"'|json -b 10
+$ echo -n '"\ud9bf\udfff"'|json -b 11
+$ echo -n '"\ud9bf\udfff"'|json -b 12
+$ echo -n '"\ud9bf\udfff"'|json -b 13
+$ echo -n '"\ud9bf\udfff"'|json -b 14
+$ echo -n '"\udac0\udc00"'|json -b 1
+$ echo -n '"\udac0\udc00"'|json -b 2
+$ echo -n '"\udac0\udc00"'|json -b 3
+$ echo -n '"\udac0\udc00"'|json -b 4
+$ echo -n '"\udac0\udc00"'|json -b 5
+$ echo -n '"\udac0\udc00"'|json -b 6
+$ echo -n '"\udac0\udc00"'|json -b 7
+$ echo -n '"\udac0\udc00"'|json -b 8
+$ echo -n '"\udac0\udc00"'|json -b 9
+$ echo -n '"\udac0\udc00"'|json -b 10
+$ echo -n '"\udac0\udc00"'|json -b 11
+$ echo -n '"\udac0\udc00"'|json -b 12
+$ echo -n '"\udac0\udc00"'|json -b 13
+$ echo -n '"\udac0\udc00"'|json -b 14
+$ echo -n '"\udac0\udc3f"'|json -b 1
+$ echo -n '"\udac0\udc3f"'|json -b 2
+$ echo -n '"\udac0\udc3f"'|json -b 3
+$ echo -n '"\udac0\udc3f"'|json -b 4
+$ echo -n '"\udac0\udc3f"'|json -b 5
+$ echo -n '"\udac0\udc3f"'|json -b 6
+$ echo -n '"\udac0\udc3f"'|json -b 7
+$ echo -n '"\udac0\udc3f"'|json -b 8
+$ echo -n '"\udac0\udc3f"'|json -b 9
+$ echo -n '"\udac0\udc3f"'|json -b 10
+$ echo -n '"\udac0\udc3f"'|json -b 11
+$ echo -n '"\udac0\udc3f"'|json -b 12
+$ echo -n '"\udac0\udc3f"'|json -b 13
+$ echo -n '"\udac0\udc3f"'|json -b 14
+$ echo -n '"\udac0\udfc0"'|json -b 1
+$ echo -n '"\udac0\udfc0"'|json -b 2
+$ echo -n '"\udac0\udfc0"'|json -b 3
+$ echo -n '"\udac0\udfc0"'|json -b 4
+$ echo -n '"\udac0\udfc0"'|json -b 5
+$ echo -n '"\udac0\udfc0"'|json -b 6
+$ echo -n '"\udac0\udfc0"'|json -b 7
+$ echo -n '"\udac0\udfc0"'|json -b 8
+$ echo -n '"\udac0\udfc0"'|json -b 9
+$ echo -n '"\udac0\udfc0"'|json -b 10
+$ echo -n '"\udac0\udfc0"'|json -b 11
+$ echo -n '"\udac0\udfc0"'|json -b 12
+$ echo -n '"\udac0\udfc0"'|json -b 13
+$ echo -n '"\udac0\udfc0"'|json -b 14
+$ echo -n '"\udac0\udfff"'|json -b 1
+$ echo -n '"\udac0\udfff"'|json -b 2
+$ echo -n '"\udac0\udfff"'|json -b 3
+$ echo -n '"\udac0\udfff"'|json -b 4
+$ echo -n '"\udac0\udfff"'|json -b 5
+$ echo -n '"\udac0\udfff"'|json -b 6
+$ echo -n '"\udac0\udfff"'|json -b 7
+$ echo -n '"\udac0\udfff"'|json -b 8
+$ echo -n '"\udac0\udfff"'|json -b 9
+$ echo -n '"\udac0\udfff"'|json -b 10
+$ echo -n '"\udac0\udfff"'|json -b 11
+$ echo -n '"\udac0\udfff"'|json -b 12
+$ echo -n '"\udac0\udfff"'|json -b 13
+$ echo -n '"\udac0\udfff"'|json -b 14
+$ echo -n '"\udac3\udc00"'|json -b 1
+$ echo -n '"\udac3\udc00"'|json -b 2
+$ echo -n '"\udac3\udc00"'|json -b 3
+$ echo -n '"\udac3\udc00"'|json -b 4
+$ echo -n '"\udac3\udc00"'|json -b 5
+$ echo -n '"\udac3\udc00"'|json -b 6
+$ echo -n '"\udac3\udc00"'|json -b 7
+$ echo -n '"\udac3\udc00"'|json -b 8
+$ echo -n '"\udac3\udc00"'|json -b 9
+$ echo -n '"\udac3\udc00"'|json -b 10
+$ echo -n '"\udac3\udc00"'|json -b 11
+$ echo -n '"\udac3\udc00"'|json -b 12
+$ echo -n '"\udac3\udc00"'|json -b 13
+$ echo -n '"\udac3\udc00"'|json -b 14
+$ echo -n '"\udac3\udc3f"'|json -b 1
+$ echo -n '"\udac3\udc3f"'|json -b 2
+$ echo -n '"\udac3\udc3f"'|json -b 3
+$ echo -n '"\udac3\udc3f"'|json -b 4
+$ echo -n '"\udac3\udc3f"'|json -b 5
+$ echo -n '"\udac3\udc3f"'|json -b 6
+$ echo -n '"\udac3\udc3f"'|json -b 7
+$ echo -n '"\udac3\udc3f"'|json -b 8
+$ echo -n '"\udac3\udc3f"'|json -b 9
+$ echo -n '"\udac3\udc3f"'|json -b 10
+$ echo -n '"\udac3\udc3f"'|json -b 11
+$ echo -n '"\udac3\udc3f"'|json -b 12
+$ echo -n '"\udac3\udc3f"'|json -b 13
+$ echo -n '"\udac3\udc3f"'|json -b 14
+$ echo -n '"\udac3\udfc0"'|json -b 1
+$ echo -n '"\udac3\udfc0"'|json -b 2
+$ echo -n '"\udac3\udfc0"'|json -b 3
+$ echo -n '"\udac3\udfc0"'|json -b 4
+$ echo -n '"\udac3\udfc0"'|json -b 5
+$ echo -n '"\udac3\udfc0"'|json -b 6
+$ echo -n '"\udac3\udfc0"'|json -b 7
+$ echo -n '"\udac3\udfc0"'|json -b 8
+$ echo -n '"\udac3\udfc0"'|json -b 9
+$ echo -n '"\udac3\udfc0"'|json -b 10
+$ echo -n '"\udac3\udfc0"'|json -b 11
+$ echo -n '"\udac3\udfc0"'|json -b 12
+$ echo -n '"\udac3\udfc0"'|json -b 13
+$ echo -n '"\udac3\udfc0"'|json -b 14
+$ echo -n '"\udac3\udfff"'|json -b 1
+$ echo -n '"\udac3\udfff"'|json -b 2
+$ echo -n '"\udac3\udfff"'|json -b 3
+$ echo -n '"\udac3\udfff"'|json -b 4
+$ echo -n '"\udac3\udfff"'|json -b 5
+$ echo -n '"\udac3\udfff"'|json -b 6
+$ echo -n '"\udac3\udfff"'|json -b 7
+$ echo -n '"\udac3\udfff"'|json -b 8
+$ echo -n '"\udac3\udfff"'|json -b 9
+$ echo -n '"\udac3\udfff"'|json -b 10
+$ echo -n '"\udac3\udfff"'|json -b 11
+$ echo -n '"\udac3\udfff"'|json -b 12
+$ echo -n '"\udac3\udfff"'|json -b 13
+$ echo -n '"\udac3\udfff"'|json -b 14
+$ echo -n '"\udbbc\udc00"'|json -b 1
+$ echo -n '"\udbbc\udc00"'|json -b 2
+$ echo -n '"\udbbc\udc00"'|json -b 3
+$ echo -n '"\udbbc\udc00"'|json -b 4
+$ echo -n '"\udbbc\udc00"'|json -b 5
+$ echo -n '"\udbbc\udc00"'|json -b 6
+$ echo -n '"\udbbc\udc00"'|json -b 7
+$ echo -n '"\udbbc\udc00"'|json -b 8
+$ echo -n '"\udbbc\udc00"'|json -b 9
+$ echo -n '"\udbbc\udc00"'|json -b 10
+$ echo -n '"\udbbc\udc00"'|json -b 11
+$ echo -n '"\udbbc\udc00"'|json -b 12
+$ echo -n '"\udbbc\udc00"'|json -b 13
+$ echo -n '"\udbbc\udc00"'|json -b 14
+$ echo -n '"\udbbc\udc3f"'|json -b 1
+$ echo -n '"\udbbc\udc3f"'|json -b 2
+$ echo -n '"\udbbc\udc3f"'|json -b 3
+$ echo -n '"\udbbc\udc3f"'|json -b 4
+$ echo -n '"\udbbc\udc3f"'|json -b 5
+$ echo -n '"\udbbc\udc3f"'|json -b 6
+$ echo -n '"\udbbc\udc3f"'|json -b 7
+$ echo -n '"\udbbc\udc3f"'|json -b 8
+$ echo -n '"\udbbc\udc3f"'|json -b 9
+$ echo -n '"\udbbc\udc3f"'|json -b 10
+$ echo -n '"\udbbc\udc3f"'|json -b 11
+$ echo -n '"\udbbc\udc3f"'|json -b 12
+$ echo -n '"\udbbc\udc3f"'|json -b 13
+$ echo -n '"\udbbc\udc3f"'|json -b 14
+$ echo -n '"\udbbc\udfc0"'|json -b 1
+$ echo -n '"\udbbc\udfc0"'|json -b 2
+$ echo -n '"\udbbc\udfc0"'|json -b 3
+$ echo -n '"\udbbc\udfc0"'|json -b 4
+$ echo -n '"\udbbc\udfc0"'|json -b 5
+$ echo -n '"\udbbc\udfc0"'|json -b 6
+$ echo -n '"\udbbc\udfc0"'|json -b 7
+$ echo -n '"\udbbc\udfc0"'|json -b 8
+$ echo -n '"\udbbc\udfc0"'|json -b 9
+$ echo -n '"\udbbc\udfc0"'|json -b 10
+$ echo -n '"\udbbc\udfc0"'|json -b 11
+$ echo -n '"\udbbc\udfc0"'|json -b 12
+$ echo -n '"\udbbc\udfc0"'|json -b 13
+$ echo -n '"\udbbc\udfc0"'|json -b 14
+$ echo -n '"\udbbc\udfff"'|json -b 1
+$ echo -n '"\udbbc\udfff"'|json -b 2
+$ echo -n '"\udbbc\udfff"'|json -b 3
+$ echo -n '"\udbbc\udfff"'|json -b 4
+$ echo -n '"\udbbc\udfff"'|json -b 5
+$ echo -n '"\udbbc\udfff"'|json -b 6
+$ echo -n '"\udbbc\udfff"'|json -b 7
+$ echo -n '"\udbbc\udfff"'|json -b 8
+$ echo -n '"\udbbc\udfff"'|json -b 9
+$ echo -n '"\udbbc\udfff"'|json -b 10
+$ echo -n '"\udbbc\udfff"'|json -b 11
+$ echo -n '"\udbbc\udfff"'|json -b 12
+$ echo -n '"\udbbc\udfff"'|json -b 13
+$ echo -n '"\udbbc\udfff"'|json -b 14
+$ echo -n '"\udbbf\udc00"'|json -b 1
+$ echo -n '"\udbbf\udc00"'|json -b 2
+$ echo -n '"\udbbf\udc00"'|json -b 3
+$ echo -n '"\udbbf\udc00"'|json -b 4
+$ echo -n '"\udbbf\udc00"'|json -b 5
+$ echo -n '"\udbbf\udc00"'|json -b 6
+$ echo -n '"\udbbf\udc00"'|json -b 7
+$ echo -n '"\udbbf\udc00"'|json -b 8
+$ echo -n '"\udbbf\udc00"'|json -b 9
+$ echo -n '"\udbbf\udc00"'|json -b 10
+$ echo -n '"\udbbf\udc00"'|json -b 11
+$ echo -n '"\udbbf\udc00"'|json -b 12
+$ echo -n '"\udbbf\udc00"'|json -b 13
+$ echo -n '"\udbbf\udc00"'|json -b 14
+$ echo -n '"\udbbf\udc3f"'|json -b 1
+$ echo -n '"\udbbf\udc3f"'|json -b 2
+$ echo -n '"\udbbf\udc3f"'|json -b 3
+$ echo -n '"\udbbf\udc3f"'|json -b 4
+$ echo -n '"\udbbf\udc3f"'|json -b 5
+$ echo -n '"\udbbf\udc3f"'|json -b 6
+$ echo -n '"\udbbf\udc3f"'|json -b 7
+$ echo -n '"\udbbf\udc3f"'|json -b 8
+$ echo -n '"\udbbf\udc3f"'|json -b 9
+$ echo -n '"\udbbf\udc3f"'|json -b 10
+$ echo -n '"\udbbf\udc3f"'|json -b 11
+$ echo -n '"\udbbf\udc3f"'|json -b 12
+$ echo -n '"\udbbf\udc3f"'|json -b 13
+$ echo -n '"\udbbf\udc3f"'|json -b 14
+$ echo -n '"\udbbf\udfc0"'|json -b 1
+$ echo -n '"\udbbf\udfc0"'|json -b 2
+$ echo -n '"\udbbf\udfc0"'|json -b 3
+$ echo -n '"\udbbf\udfc0"'|json -b 4
+$ echo -n '"\udbbf\udfc0"'|json -b 5
+$ echo -n '"\udbbf\udfc0"'|json -b 6
+$ echo -n '"\udbbf\udfc0"'|json -b 7
+$ echo -n '"\udbbf\udfc0"'|json -b 8
+$ echo -n '"\udbbf\udfc0"'|json -b 9
+$ echo -n '"\udbbf\udfc0"'|json -b 10
+$ echo -n '"\udbbf\udfc0"'|json -b 11
+$ echo -n '"\udbbf\udfc0"'|json -b 12
+$ echo -n '"\udbbf\udfc0"'|json -b 13
+$ echo -n '"\udbbf\udfc0"'|json -b 14
+$ echo -n '"\udbbf\udfff"'|json -b 1
+$ echo -n '"\udbbf\udfff"'|json -b 2
+$ echo -n '"\udbbf\udfff"'|json -b 3
+$ echo -n '"\udbbf\udfff"'|json -b 4
+$ echo -n '"\udbbf\udfff"'|json -b 5
+$ echo -n '"\udbbf\udfff"'|json -b 6
+$ echo -n '"\udbbf\udfff"'|json -b 7
+$ echo -n '"\udbbf\udfff"'|json -b 8
+$ echo -n '"\udbbf\udfff"'|json -b 9
+$ echo -n '"\udbbf\udfff"'|json -b 10
+$ echo -n '"\udbbf\udfff"'|json -b 11
+$ echo -n '"\udbbf\udfff"'|json -b 12
+$ echo -n '"\udbbf\udfff"'|json -b 13
+$ echo -n '"\udbbf\udfff"'|json -b 14
+$ echo -n '"\udbc0\udc00"'|json -b 1
+$ echo -n '"\udbc0\udc00"'|json -b 2
+$ echo -n '"\udbc0\udc00"'|json -b 3
+$ echo -n '"\udbc0\udc00"'|json -b 4
+$ echo -n '"\udbc0\udc00"'|json -b 5
+$ echo -n '"\udbc0\udc00"'|json -b 6
+$ echo -n '"\udbc0\udc00"'|json -b 7
+$ echo -n '"\udbc0\udc00"'|json -b 8
+$ echo -n '"\udbc0\udc00"'|json -b 9
+$ echo -n '"\udbc0\udc00"'|json -b 10
+$ echo -n '"\udbc0\udc00"'|json -b 11
+$ echo -n '"\udbc0\udc00"'|json -b 12
+$ echo -n '"\udbc0\udc00"'|json -b 13
+$ echo -n '"\udbc0\udc00"'|json -b 14
+$ echo -n '"\udbc0\udc3f"'|json -b 1
+$ echo -n '"\udbc0\udc3f"'|json -b 2
+$ echo -n '"\udbc0\udc3f"'|json -b 3
+$ echo -n '"\udbc0\udc3f"'|json -b 4
+$ echo -n '"\udbc0\udc3f"'|json -b 5
+$ echo -n '"\udbc0\udc3f"'|json -b 6
+$ echo -n '"\udbc0\udc3f"'|json -b 7
+$ echo -n '"\udbc0\udc3f"'|json -b 8
+$ echo -n '"\udbc0\udc3f"'|json -b 9
+$ echo -n '"\udbc0\udc3f"'|json -b 10
+$ echo -n '"\udbc0\udc3f"'|json -b 11
+$ echo -n '"\udbc0\udc3f"'|json -b 12
+$ echo -n '"\udbc0\udc3f"'|json -b 13
+$ echo -n '"\udbc0\udc3f"'|json -b 14
+$ echo -n '"\udbc0\udfc0"'|json -b 1
+$ echo -n '"\udbc0\udfc0"'|json -b 2
+$ echo -n '"\udbc0\udfc0"'|json -b 3
+$ echo -n '"\udbc0\udfc0"'|json -b 4
+$ echo -n '"\udbc0\udfc0"'|json -b 5
+$ echo -n '"\udbc0\udfc0"'|json -b 6
+$ echo -n '"\udbc0\udfc0"'|json -b 7
+$ echo -n '"\udbc0\udfc0"'|json -b 8
+$ echo -n '"\udbc0\udfc0"'|json -b 9
+$ echo -n '"\udbc0\udfc0"'|json -b 10
+$ echo -n '"\udbc0\udfc0"'|json -b 11
+$ echo -n '"\udbc0\udfc0"'|json -b 12
+$ echo -n '"\udbc0\udfc0"'|json -b 13
+$ echo -n '"\udbc0\udfc0"'|json -b 14
+$ echo -n '"\udbc0\udfff"'|json -b 1
+$ echo -n '"\udbc0\udfff"'|json -b 2
+$ echo -n '"\udbc0\udfff"'|json -b 3
+$ echo -n '"\udbc0\udfff"'|json -b 4
+$ echo -n '"\udbc0\udfff"'|json -b 5
+$ echo -n '"\udbc0\udfff"'|json -b 6
+$ echo -n '"\udbc0\udfff"'|json -b 7
+$ echo -n '"\udbc0\udfff"'|json -b 8
+$ echo -n '"\udbc0\udfff"'|json -b 9
+$ echo -n '"\udbc0\udfff"'|json -b 10
+$ echo -n '"\udbc0\udfff"'|json -b 11
+$ echo -n '"\udbc0\udfff"'|json -b 12
+$ echo -n '"\udbc0\udfff"'|json -b 13
+$ echo -n '"\udbc0\udfff"'|json -b 14
+$ echo -n '"\udbc3\udc00"'|json -b 1
+$ echo -n '"\udbc3\udc00"'|json -b 2
+$ echo -n '"\udbc3\udc00"'|json -b 3
+$ echo -n '"\udbc3\udc00"'|json -b 4
+$ echo -n '"\udbc3\udc00"'|json -b 5
+$ echo -n '"\udbc3\udc00"'|json -b 6
+$ echo -n '"\udbc3\udc00"'|json -b 7
+$ echo -n '"\udbc3\udc00"'|json -b 8
+$ echo -n '"\udbc3\udc00"'|json -b 9
+$ echo -n '"\udbc3\udc00"'|json -b 10
+$ echo -n '"\udbc3\udc00"'|json -b 11
+$ echo -n '"\udbc3\udc00"'|json -b 12
+$ echo -n '"\udbc3\udc00"'|json -b 13
+$ echo -n '"\udbc3\udc00"'|json -b 14
+$ echo -n '"\udbc3\udc3f"'|json -b 1
+$ echo -n '"\udbc3\udc3f"'|json -b 2
+$ echo -n '"\udbc3\udc3f"'|json -b 3
+$ echo -n '"\udbc3\udc3f"'|json -b 4
+$ echo -n '"\udbc3\udc3f"'|json -b 5
+$ echo -n '"\udbc3\udc3f"'|json -b 6
+$ echo -n '"\udbc3\udc3f"'|json -b 7
+$ echo -n '"\udbc3\udc3f"'|json -b 8
+$ echo -n '"\udbc3\udc3f"'|json -b 9
+$ echo -n '"\udbc3\udc3f"'|json -b 10
+$ echo -n '"\udbc3\udc3f"'|json -b 11
+$ echo -n '"\udbc3\udc3f"'|json -b 12
+$ echo -n '"\udbc3\udc3f"'|json -b 13
+$ echo -n '"\udbc3\udc3f"'|json -b 14
+$ echo -n '"\udbc3\udfc0"'|json -b 1
+$ echo -n '"\udbc3\udfc0"'|json -b 2
+$ echo -n '"\udbc3\udfc0"'|json -b 3
+$ echo -n '"\udbc3\udfc0"'|json -b 4
+$ echo -n '"\udbc3\udfc0"'|json -b 5
+$ echo -n '"\udbc3\udfc0"'|json -b 6
+$ echo -n '"\udbc3\udfc0"'|json -b 7
+$ echo -n '"\udbc3\udfc0"'|json -b 8
+$ echo -n '"\udbc3\udfc0"'|json -b 9
+$ echo -n '"\udbc3\udfc0"'|json -b 10
+$ echo -n '"\udbc3\udfc0"'|json -b 11
+$ echo -n '"\udbc3\udfc0"'|json -b 12
+$ echo -n '"\udbc3\udfc0"'|json -b 13
+$ echo -n '"\udbc3\udfc0"'|json -b 14
+$ echo -n '"\udbc3\udfff"'|json -b 1
+$ echo -n '"\udbc3\udfff"'|json -b 2
+$ echo -n '"\udbc3\udfff"'|json -b 3
+$ echo -n '"\udbc3\udfff"'|json -b 4
+$ echo -n '"\udbc3\udfff"'|json -b 5
+$ echo -n '"\udbc3\udfff"'|json -b 6
+$ echo -n '"\udbc3\udfff"'|json -b 7
+$ echo -n '"\udbc3\udfff"'|json -b 8
+$ echo -n '"\udbc3\udfff"'|json -b 9
+$ echo -n '"\udbc3\udfff"'|json -b 10
+$ echo -n '"\udbc3\udfff"'|json -b 11
+$ echo -n '"\udbc3\udfff"'|json -b 12
+$ echo -n '"\udbc3\udfff"'|json -b 13
+$ echo -n '"\udbc3\udfff"'|json -b 14
+$ echo -n '"\udbfc\udc00"'|json -b 1
+$ echo -n '"\udbfc\udc00"'|json -b 2
+$ echo -n '"\udbfc\udc00"'|json -b 3
+$ echo -n '"\udbfc\udc00"'|json -b 4
+$ echo -n '"\udbfc\udc00"'|json -b 5
+$ echo -n '"\udbfc\udc00"'|json -b 6
+$ echo -n '"\udbfc\udc00"'|json -b 7
+$ echo -n '"\udbfc\udc00"'|json -b 8
+$ echo -n '"\udbfc\udc00"'|json -b 9
+$ echo -n '"\udbfc\udc00"'|json -b 10
+$ echo -n '"\udbfc\udc00"'|json -b 11
+$ echo -n '"\udbfc\udc00"'|json -b 12
+$ echo -n '"\udbfc\udc00"'|json -b 13
+$ echo -n '"\udbfc\udc00"'|json -b 14
+$ echo -n '"\udbfc\udc3f"'|json -b 1
+$ echo -n '"\udbfc\udc3f"'|json -b 2
+$ echo -n '"\udbfc\udc3f"'|json -b 3
+$ echo -n '"\udbfc\udc3f"'|json -b 4
+$ echo -n '"\udbfc\udc3f"'|json -b 5
+$ echo -n '"\udbfc\udc3f"'|json -b 6
+$ echo -n '"\udbfc\udc3f"'|json -b 7
+$ echo -n '"\udbfc\udc3f"'|json -b 8
+$ echo -n '"\udbfc\udc3f"'|json -b 9
+$ echo -n '"\udbfc\udc3f"'|json -b 10
+$ echo -n '"\udbfc\udc3f"'|json -b 11
+$ echo -n '"\udbfc\udc3f"'|json -b 12
+$ echo -n '"\udbfc\udc3f"'|json -b 13
+$ echo -n '"\udbfc\udc3f"'|json -b 14
+$ echo -n '"\udbfc\udfc0"'|json -b 1
+$ echo -n '"\udbfc\udfc0"'|json -b 2
+$ echo -n '"\udbfc\udfc0"'|json -b 3
+$ echo -n '"\udbfc\udfc0"'|json -b 4
+$ echo -n '"\udbfc\udfc0"'|json -b 5
+$ echo -n '"\udbfc\udfc0"'|json -b 6
+$ echo -n '"\udbfc\udfc0"'|json -b 7
+$ echo -n '"\udbfc\udfc0"'|json -b 8
+$ echo -n '"\udbfc\udfc0"'|json -b 9
+$ echo -n '"\udbfc\udfc0"'|json -b 10
+$ echo -n '"\udbfc\udfc0"'|json -b 11
+$ echo -n '"\udbfc\udfc0"'|json -b 12
+$ echo -n '"\udbfc\udfc0"'|json -b 13
+$ echo -n '"\udbfc\udfc0"'|json -b 14
+$ echo -n '"\udbfc\udfff"'|json -b 1
+$ echo -n '"\udbfc\udfff"'|json -b 2
+$ echo -n '"\udbfc\udfff"'|json -b 3
+$ echo -n '"\udbfc\udfff"'|json -b 4
+$ echo -n '"\udbfc\udfff"'|json -b 5
+$ echo -n '"\udbfc\udfff"'|json -b 6
+$ echo -n '"\udbfc\udfff"'|json -b 7
+$ echo -n '"\udbfc\udfff"'|json -b 8
+$ echo -n '"\udbfc\udfff"'|json -b 9
+$ echo -n '"\udbfc\udfff"'|json -b 10
+$ echo -n '"\udbfc\udfff"'|json -b 11
+$ echo -n '"\udbfc\udfff"'|json -b 12
+$ echo -n '"\udbfc\udfff"'|json -b 13
+$ echo -n '"\udbfc\udfff"'|json -b 14
+$ echo -n '"\udbff\udc00"'|json -b 1
+$ echo -n '"\udbff\udc00"'|json -b 2
+$ echo -n '"\udbff\udc00"'|json -b 3
+$ echo -n '"\udbff\udc00"'|json -b 4
+$ echo -n '"\udbff\udc00"'|json -b 5
+$ echo -n '"\udbff\udc00"'|json -b 6
+$ echo -n '"\udbff\udc00"'|json -b 7
+$ echo -n '"\udbff\udc00"'|json -b 8
+$ echo -n '"\udbff\udc00"'|json -b 9
+$ echo -n '"\udbff\udc00"'|json -b 10
+$ echo -n '"\udbff\udc00"'|json -b 11
+$ echo -n '"\udbff\udc00"'|json -b 12
+$ echo -n '"\udbff\udc00"'|json -b 13
+$ echo -n '"\udbff\udc00"'|json -b 14
+$ echo -n '"\udbff\udc3f"'|json -b 1
+$ echo -n '"\udbff\udc3f"'|json -b 2
+$ echo -n '"\udbff\udc3f"'|json -b 3
+$ echo -n '"\udbff\udc3f"'|json -b 4
+$ echo -n '"\udbff\udc3f"'|json -b 5
+$ echo -n '"\udbff\udc3f"'|json -b 6
+$ echo -n '"\udbff\udc3f"'|json -b 7
+$ echo -n '"\udbff\udc3f"'|json -b 8
+$ echo -n '"\udbff\udc3f"'|json -b 9
+$ echo -n '"\udbff\udc3f"'|json -b 10
+$ echo -n '"\udbff\udc3f"'|json -b 11
+$ echo -n '"\udbff\udc3f"'|json -b 12
+$ echo -n '"\udbff\udc3f"'|json -b 13
+$ echo -n '"\udbff\udc3f"'|json -b 14
+$ echo -n '"\udbff\udfc0"'|json -b 1
+$ echo -n '"\udbff\udfc0"'|json -b 2
+$ echo -n '"\udbff\udfc0"'|json -b 3
+$ echo -n '"\udbff\udfc0"'|json -b 4
+$ echo -n '"\udbff\udfc0"'|json -b 5
+$ echo -n '"\udbff\udfc0"'|json -b 6
+$ echo -n '"\udbff\udfc0"'|json -b 7
+$ echo -n '"\udbff\udfc0"'|json -b 8
+$ echo -n '"\udbff\udfc0"'|json -b 9
+$ echo -n '"\udbff\udfc0"'|json -b 10
+$ echo -n '"\udbff\udfc0"'|json -b 11
+$ echo -n '"\udbff\udfc0"'|json -b 12
+$ echo -n '"\udbff\udfc0"'|json -b 13
+$ echo -n '"\udbff\udfc0"'|json -b 14
+$ echo -n '"\udbff\udfff"'|json -b 1
+$ echo -n '"\udbff\udfff"'|json -b 2
+$ echo -n '"\udbff\udfff"'|json -b 3
+$ echo -n '"\udbff\udfff"'|json -b 4
+$ echo -n '"\udbff\udfff"'|json -b 5
+$ echo -n '"\udbff\udfff"'|json -b 6
+$ echo -n '"\udbff\udfff"'|json -b 7
+$ echo -n '"\udbff\udfff"'|json -b 8
+$ echo -n '"\udbff\udfff"'|json -b 9
+$ echo -n '"\udbff\udfff"'|json -b 10
+$ echo -n '"\udbff\udfff"'|json -b 11
+$ echo -n '"\udbff\udfff"'|json -b 12
+$ echo -n '"\udbff\udfff"'|json -b 13
+$ echo -n '"\udbff\udfff"'|json -b 14
 $
 
 --[ string3 ]-------------------------------------------------------------------

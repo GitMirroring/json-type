@@ -28,12 +28,35 @@ u=""
 
 diff -u$u -L string-unicode.old <(echo \
 '$ json0() { LD_LIBRARY_PATH=../lib ../src/json --pretty --verbose "$@"; }
-$ json() { json0 --literal-value "$@"; }
+$ json() { json0 --literal-value --parse-only "$@"; }
+$ echo '\''"\uD7FF"'\''|json
+$ echo '\''"\uD800"'\''|json
+json: error: <stdin>:1:7: lex error: invalid string literal
+json: error: <stdin>:1:7: "\\uD800"
+json: error: <stdin>:1:7:        ^
+command failed: echo '\''"\uD800"'\''|json
+$ echo '\''"\uD801"'\''|json
+json: error: <stdin>:1:7: lex error: invalid string literal
+json: error: <stdin>:1:7: "\\uD801"
+json: error: <stdin>:1:7:        ^
+command failed: echo '\''"\uD801"'\''|json
 $ echo '\''"\uDEAD"'\''|json
 json: error: <stdin>:1:7: lex error: invalid string literal
 json: error: <stdin>:1:7: "\\uDEAD"
 json: error: <stdin>:1:7:        ^
 command failed: echo '\''"\uDEAD"'\''|json
+$ echo '\''"\uDFFE"'\''|json
+json: error: <stdin>:1:7: lex error: invalid string literal
+json: error: <stdin>:1:7: "\\uDFFE"
+json: error: <stdin>:1:7:        ^
+command failed: echo '\''"\uDFFE"'\''|json
+$ echo '\''"\uDFFF"'\''|json
+json: error: <stdin>:1:7: lex error: invalid string literal
+json: error: <stdin>:1:7: "\\uDFFF"
+json: error: <stdin>:1:7:        ^
+command failed: echo '\''"\uDFFF"'\''|json
+$ echo '\''"\uE000"'\''|json
+$ json() { json0 --literal-value "$@"; }
 $ echo '\''"\u0000"'\''|json -b 1
 "\u0000"
 $ echo '\''"\u0000"'\''|json -b 2
@@ -551,13 +574,41 @@ echo '$ json0() { LD_LIBRARY_PATH=../lib ../src/json --pretty --verbose "$@"; }'
 json0() { LD_LIBRARY_PATH=../lib ../src/json --pretty --verbose "$@"; } 2>&1 ||
 echo 'command failed: json0() { LD_LIBRARY_PATH=../lib ../src/json --pretty --verbose "$@"; }'
 
-echo '$ json() { json0 --literal-value "$@"; }'
-json() { json0 --literal-value "$@"; } 2>&1 ||
-echo 'command failed: json() { json0 --literal-value "$@"; }'
+echo '$ json() { json0 --literal-value --parse-only "$@"; }'
+json() { json0 --literal-value --parse-only "$@"; } 2>&1 ||
+echo 'command failed: json() { json0 --literal-value --parse-only "$@"; }'
+
+echo '$ echo '\''"\uD7FF"'\''|json'
+echo '"\uD7FF"'|json 2>&1 ||
+echo 'command failed: echo '\''"\uD7FF"'\''|json'
+
+echo '$ echo '\''"\uD800"'\''|json'
+echo '"\uD800"'|json 2>&1 ||
+echo 'command failed: echo '\''"\uD800"'\''|json'
+
+echo '$ echo '\''"\uD801"'\''|json'
+echo '"\uD801"'|json 2>&1 ||
+echo 'command failed: echo '\''"\uD801"'\''|json'
 
 echo '$ echo '\''"\uDEAD"'\''|json'
 echo '"\uDEAD"'|json 2>&1 ||
 echo 'command failed: echo '\''"\uDEAD"'\''|json'
+
+echo '$ echo '\''"\uDFFE"'\''|json'
+echo '"\uDFFE"'|json 2>&1 ||
+echo 'command failed: echo '\''"\uDFFE"'\''|json'
+
+echo '$ echo '\''"\uDFFF"'\''|json'
+echo '"\uDFFF"'|json 2>&1 ||
+echo 'command failed: echo '\''"\uDFFF"'\''|json'
+
+echo '$ echo '\''"\uE000"'\''|json'
+echo '"\uE000"'|json 2>&1 ||
+echo 'command failed: echo '\''"\uE000"'\''|json'
+
+echo '$ json() { json0 --literal-value "$@"; }'
+json() { json0 --literal-value "$@"; } 2>&1 ||
+echo 'command failed: json() { json0 --literal-value "$@"; }'
 
 echo '$ echo '\''"\u0000"'\''|json -b 1'
 echo '"\u0000"'|json -b 1 2>&1 ||
