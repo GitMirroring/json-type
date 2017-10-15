@@ -139,7 +139,6 @@ struct VSTACK_TYPE
 
 #define VSTACK_ASSERT_NODE_INVARIANTS(q)  \
     do {                                  \
-        STATIC(TYPEOF_IS_VSTACK(stack));  \
         STATIC(TYPEOF_IS_VSTACK_NODE(q)); \
         ASSERT((q)->size > 0);            \
     } while (0)
