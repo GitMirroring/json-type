@@ -818,7 +818,7 @@ static bool json_parse_number_token(
 
     ASSERT(muf->size >= muf->len);
 
-    while (buf->ptr < buf->end && !done) {
+    while (buf->ptr < buf->end) {
         uchar_t ch = *buf->ptr;
 
     next_state:
