@@ -122,7 +122,7 @@ of Json-Type and it can be invoked simply by issuing:
 The main test script 'test/test.sh' invokes each of the shell scripts of form
 'test/test-*.sh' -- which subsequently are calling for a number of other shell
 scripts placed in the sub-directories of 'test'. These scripts are bash scripts
-which depend upon a handful of power-tools commonly found of every GNU/Linux
+which depend upon a handful of power-tools commonly found on every GNU/Linux
 installation.  The 'test' directory contains also the source files from which
 the test bash scripts were generated: the files 'test/test-*.txt'.
 
