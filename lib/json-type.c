@@ -6336,7 +6336,7 @@ static struct json_type_dict_trie_t* json_type_lib_new_dict_trie(
     return t;
 }
 
-#define JSON_TYPE_ALLOCATE_BITSET(s) \
+#define JSON_TYPE_LIB_ALLOCATE_BITSET(s) \
     json_type_lib_allocate(lib, s, MEM_ALIGNOF(uchar_t))
 
 static struct bit_set_t* json_type_lib_new_bit_set(
@@ -6345,7 +6345,7 @@ static struct bit_set_t* json_type_lib_new_bit_set(
     struct bit_set_t* s;
 
     s = JSON_TYPE_LIB_ALLOCATE_STRUCT(bit_set_t);
-    BIT_SET_INIT(s, JSON_TYPE_ALLOCATE_BITSET, size);
+    BIT_SET_INIT(s, JSON_TYPE_LIB_ALLOCATE_BITSET, size);
 
     return s;
 }
