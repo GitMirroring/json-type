@@ -82,6 +82,42 @@
                                 {
                                     "name": "comment_count",
                                     "type": "number"
+                                },
+                                {
+                                    "name": "verification",
+                                    "type": {
+                                        "type": "object",
+                                        "args": [
+                                            {
+                                                "name": "verified",
+                                                "type": "boolean"
+                                            },
+                                            {
+                                                "name": "reason",
+                                                "type": "string"
+                                            },
+                                            {
+                                                "name": "signature",
+                                                "type": {
+                                                    "type": "list",
+                                                    "args": [
+                                                        "null",
+                                                        "string"
+                                                    ]
+                                                }
+                                            },
+                                            {
+                                                "name": "payload",
+                                                "type": {
+                                                    "type": "list",
+                                                    "args": [
+                                                        "null",
+                                                        "string"
+                                                    ]
+                                                }
+                                            }
+                                        ]
+                                    }
                                 }
                             ]
                         }

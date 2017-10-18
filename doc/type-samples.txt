@@ -352,7 +352,7 @@ in through and provide output of the form of JSON text.
 
 The file 'doc/github.json' contains an incipient set of type definitions which
 can be used for querying one of the web service APIs of 'github'. (This is true
-for at least today, Wed May 25 12:16:21 EEST 2016.)
+for at least today, Wed Oct 18 22:40:16 EEST 2017.)
 
 For starters, let's type-check the JSON output of the most recent 100 commits
 of GCC that 'github' is mirroring:
