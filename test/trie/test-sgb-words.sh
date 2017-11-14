@@ -37,7 +37,7 @@ $ test-trie
 iter:     29
 sib-iter: 14
 lvl-iter: 5757
-$ test-trie() { set -o pipefail && ../lib/test-trie -p 2M -T "$@" < sgb-words.txt 2>&1 >/dev/null|sed -r '\''/fatal error:/s/:[0-9]+:/:???:/'\''; }
+$ test-trie() { set -o pipefail && ../lib/test-trie -p 2M -T "$@" < sgb-words.txt 2>&1 >/dev/null|sed -r '\''/fatal error:/{s|(fatal error: )\s*\./+|\1|;s/:[0-9]+:/:???:/}'\''; }
 $ test-trie -l 5756
 test-trie: fatal error: trie-impl.h:???:test_trie_lvl_iterator_inc: stack overflow
 command failed: test-trie -l 5756
@@ -67,9 +67,9 @@ echo '$ test-trie'
 test-trie 2>&1 ||
 echo 'command failed: test-trie'
 
-echo '$ test-trie() { set -o pipefail && ../lib/test-trie -p 2M -T "$@" < sgb-words.txt 2>&1 >/dev/null|sed -r '\''/fatal error:/s/:[0-9]+:/:???:/'\''; }'
-test-trie() { set -o pipefail && ../lib/test-trie -p 2M -T "$@" < sgb-words.txt 2>&1 >/dev/null|sed -r '/fatal error:/s/:[0-9]+:/:???:/'; } 2>&1 ||
-echo 'command failed: test-trie() { set -o pipefail && ../lib/test-trie -p 2M -T "$@" < sgb-words.txt 2>&1 >/dev/null|sed -r '\''/fatal error:/s/:[0-9]+:/:???:/'\''; }'
+echo '$ test-trie() { set -o pipefail && ../lib/test-trie -p 2M -T "$@" < sgb-words.txt 2>&1 >/dev/null|sed -r '\''/fatal error:/{s|(fatal error: )\s*\./+|\1|;s/:[0-9]+:/:???:/}'\''; }'
+test-trie() { set -o pipefail && ../lib/test-trie -p 2M -T "$@" < sgb-words.txt 2>&1 >/dev/null|sed -r '/fatal error:/{s|(fatal error: )\s*\./+|\1|;s/:[0-9]+:/:???:/}'; } 2>&1 ||
+echo 'command failed: test-trie() { set -o pipefail && ../lib/test-trie -p 2M -T "$@" < sgb-words.txt 2>&1 >/dev/null|sed -r '\''/fatal error:/{s|(fatal error: )\s*\./+|\1|;s/:[0-9]+:/:???:/}'\''; }'
 
 echo '$ test-trie -l 5756'
 test-trie -l 5756 2>&1 ||
