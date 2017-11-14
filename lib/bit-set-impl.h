@@ -106,13 +106,16 @@ static void BITSET_GEN_DEF(
              p < e;
              p ++,
              k ++) {
-            if (*p) {
-                size_t u =
-                    UINT_TO_SIZE(*p);
+            size_t u =
+                UINT_TO_SIZE(*p);
+
+            if (p == e - 1)
+                u &= m;
+            if (u) {
                 fprintf(file,
                     "\n"
                     "    [%zu] = 0x%02zxu,",
-                    k, p == e - 1 ? (u & m) : u);
+                    k, u);
                 n ++;
             }
         }
