@@ -159,14 +159,17 @@ size_t bit_set_get_ptr_count(
     (                                       \
         STATIC(                             \
           SIZE_BIT >= BIT_SET_VAL_BITS),    \
-        ! (b)->size > BIT_SET_VAL_BITS      \
-        ? BIT_SET_BIT_((b)->size) - 1       \
         /* stev: avoid undef behaviour */   \
         /* in BIT_SET_NTH_ when size_t */   \
         /* is identical with uintptr_t */   \
-        : (b)->size < BIT_SET_VAL_BITS      \
+          (b)->size < BIT_SET_VAL_BITS      \
         ? BIT_SET_NTH_((b)->size) - 1       \
-        : UINTPTR_MAX                       \
+        : (b)->size == BIT_SET_VAL_BITS     \
+        ? UINTPTR_MAX                       \
+        /* (b)->size > BIT_SET_VAL_BITS */  \
+        : BIT_SET_MOD_((b)->size)           \
+        ? BIT_SET_BIT_((b)->size) - 1       \
+        : UCHAR_MAX                         \
     )
 
 #define BIT_SET_PTR_SIZE(n)                 \
