@@ -139,7 +139,9 @@ static void print_number(
 static void print_string(
     struct obj_json2_t* this, const uchar_t* str, size_t len)
 {
+#ifdef DEBUG
     const uchar_t* e = str + len;
+#endif
     size_t s;
     bool n;
 
