@@ -27,6 +27,28 @@
 #error we need a GCC compiler
 #endif
 
+#define PRAGMA_(s) \
+    _Pragma(#s)
+#define PRAGMA_DIAG_(s) \
+    PRAGMA_(GCC diagnostic s)
+#define PRAGMA_DIAG_POP_() \
+    PRAGMA_DIAG_(pop)
+#define PRAGMA_DIAG_PUSH_(s) \
+    PRAGMA_DIAG_(push) \
+    PRAGMA_DIAG_(s)
+#define PRAGMA_DIAG_PUSH_IGNORED_(s) \
+    PRAGMA_DIAG_PUSH_(ignored s)
+
+#if GCC_VERSION >= 70000
+#define PRAGMA_DIAG_PUSH_IGNORED_IMPLICIT_FALLTHROUGH \
+    PRAGMA_DIAG_PUSH_IGNORED_("-Wimplicit-fallthrough")
+#define PRAGMA_DIAG_POP_IGNORED_IMPLICIT_FALLTHROUGH \
+    PRAGMA_DIAG_POP_()
+#else
+#define PRAGMA_DIAG_PUSH_IGNORED_IMPLICIT_FALLTHROUGH
+#define PRAGMA_DIAG_POP_IGNORED_IMPLICIT_FALLTHROUGH
+#endif
+
 #define UNUSED    __attribute__((unused))
 #define PRINTF(F) __attribute__((format(printf, F, F + 1)))
 #define NORETURN  __attribute__((noreturn))

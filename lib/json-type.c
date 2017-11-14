@@ -1791,6 +1791,8 @@ static void json_type_ruler_print_error_desc(
             "\"name\" objects", file);
         break;
 
+PRAGMA_DIAG_PUSH_IGNORED_IMPLICIT_FALLTHROUGH
+
     CASE(invalid_dict_expr_unexpected_char):
         k ++;
     CASE(invalid_dict_expr_unexpected_token):
@@ -1801,6 +1803,8 @@ static void json_type_ruler_print_error_desc(
             ARRAY_NULL_ELEM(dict_exprs, k));
         break;
     }
+
+PRAGMA_DIAG_POP_IGNORED_IMPLICIT_FALLTHROUGH
 
     CASE(invalid_dict_expr_empty_quoted_key):
         fputs("invalid dict expression: empty quoted key", file);
@@ -7126,6 +7130,8 @@ static void json_type_lib_attr_print_error_desc(
     };
     size_t k = 0;
 
+PRAGMA_DIAG_PUSH_IGNORED_IMPLICIT_FALLTHROUGH
+
     switch (attr->type) {
     CASE(invalid_list_dup_any):
         k ++;
@@ -7225,6 +7231,8 @@ static void json_type_lib_attr_print_error_desc(
     default:
         UNEXPECT_VAR("%d", attr->type);
     }
+
+PRAGMA_DIAG_POP_IGNORED_IMPLICIT_FALLTHROUGH
 }
 
 static void json_type_lib_error_info_print_error_desc(

@@ -1667,6 +1667,8 @@ next_node:
 
     switch (e->state) {
 
+PRAGMA_DIAG_PUSH_IGNORED_IMPLICIT_FALLTHROUGH
+
     case trie_iter_lo_state:
         e->state ++;
         if (e->node->lo != NULL) {
@@ -1706,6 +1708,8 @@ next_node:
     case trie_iter_pop_state:
         TRIE_ITER_STACK_POP();
         goto test_done;
+
+PRAGMA_DIAG_POP_IGNORED_IMPLICIT_FALLTHROUGH
 
     default:
         UNEXPECT_VAR("%d", e->state);
@@ -1835,6 +1839,8 @@ next_node:
 
     switch (e->state) {
 
+PRAGMA_DIAG_PUSH_IGNORED_IMPLICIT_FALLTHROUGH
+
     case trie_sib_iter_lo_state:
         e->state ++;
         if (e->node->lo != NULL) {
@@ -1858,6 +1864,8 @@ next_node:
     case trie_sib_iter_pop_state:
         TRIE_SIB_ITER_STACK_POP();
         goto test_done;
+
+PRAGMA_DIAG_POP_IGNORED_IMPLICIT_FALLTHROUGH
 
     default:
         UNEXPECT_VAR("%d", e->state);
@@ -2049,6 +2057,8 @@ next_node:
 
     switch (e->state) {
 
+PRAGMA_DIAG_PUSH_IGNORED_IMPLICIT_FALLTHROUGH
+
     case trie_lvl_iter_lvl_state:
         e->state ++;
         break;
@@ -2080,6 +2090,8 @@ next_node:
     case trie_lvl_iter_pop_state:
         TRIE_LVL_ITER_STACK_POP();
         goto test_done;
+
+PRAGMA_DIAG_POP_IGNORED_IMPLICIT_FALLTHROUGH
 
     default:
         UNEXPECT_VAR("%d", e->state);
