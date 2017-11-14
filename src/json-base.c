@@ -896,7 +896,7 @@ int obj_json_base_run(struct obj_json_base_t* this)
             &w, 0, NULL, 0,
             false, false);
 
-    if (c)
+    if (c && !this->no_error)
         pos_error(this->input, 0, 0,
             "'error-context-size' is too small for "
             "printing out input error context");
