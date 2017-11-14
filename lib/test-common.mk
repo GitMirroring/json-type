@@ -29,8 +29,9 @@ endif
 
 GCC := gcc
 GCC_STD := gnu99
-CFLAGS := -Wall -Wextra -std=${GCC_STD} \
-          -g -I. -I.. -fPIC -fvisibility=hidden \
+CFLAGS := -Wall -Wextra \
+          -std=${GCC_STD} -g -I. -I.. \
+          -fPIC -fvisibility=hidden \
           -DPROGRAM=${PROGRAM} \
           -DJSON_NO_LIB_MAIN \
           -DJSON_DEBUG

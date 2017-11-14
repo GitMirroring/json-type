@@ -27,7 +27,7 @@ LIB_HOME := ../lib
 GCC := gcc
 GCC_STD := gnu99
 CFLAGS := -Wall -Wextra \
-          -std=${GCC_STD}  -g -I.. -I. \
+          -std=${GCC_STD} -g -I.. -I. \
           -DPROGRAM=${PROGRAM} \
           -DLIBRARY=${LIBRARY}
 LDFLAGS := -Wl,-L=${LIB_HOME} \

@@ -21,8 +21,9 @@ default:: all
 
 GCC := gcc
 GCC_STD := gnu99
-CFLAGS := -Wall -Wextra -std=${GCC_STD} \
-          -g -I. -I.. -fPIC -fvisibility=hidden \
+CFLAGS := -Wall -Wextra \
+          -std=${GCC_STD} -g -I. -I.. \
+          -fPIC -fvisibility=hidden \
           -DPROGRAM=json.so
 LDFLAGS := -Wl,-L${LD_LIBRARY_PATH} \
            -Wl,--rpath-link=${LD_LIBRARY_PATH} \
