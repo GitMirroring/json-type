@@ -40,6 +40,11 @@ SRCS := $(wildcard *.c)
 OBJS := $(patsubst %.c, %.o, ${SRCS})
 BIN  := ${PROGRAM}
 
+ifeq (${32BIT},yes)
+CFLAGS += -m32
+LDFLAGS += -m32
+endif
+
 # dependency rules
 
 ifeq (.depend, $(wildcard .depend))
