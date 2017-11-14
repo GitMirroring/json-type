@@ -150,6 +150,18 @@ are the following:
   * GNU gcc 4.3.4, and
   * GNU sed 4.1.5.
 
+As final note about building and testing Json-Type, let mention two very useful
+optional parameters the makefiles of Json-Type are accepting, namely 'SANITIZE'
+and 'OPT':
+
+  $ make SANITIZE=$SANITIZE OPT=$OPT
+
+These two are passed to GCC as command line options `-fsanitize=$SANITIZE' and,
+respectively, `-O$OPT'. The '$SANITIZE' parameter allows building instrumented
+versions of Json-Type (read about instrumentation in GCC's own documentation),
+while '$OPT' tells GCC to build optimized binaries of Json-Type, enabled at the
+level '$OPT' specifies.
+
 
 4. Primary Use Cases of Json-Type
 =================================
