@@ -84,7 +84,7 @@ static void BITSET_GEN_DEF(
     BITSET_PTR_SPACE_TYPE* space,
     FILE* file)
 {
-    BITSET_PTR_SPACE_NODE_TYPE *t, *u;
+    BITSET_PTR_SPACE_NODE_TYPE *t, *u = NULL;
     size_t m;
     bool v;
 

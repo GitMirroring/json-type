@@ -6568,7 +6568,7 @@ static const uchar_t* json_type_lib_new_expr_key(
     struct json_type_lib_t* lib, const uchar_t* key,
     size_t len)
 {
-    const uchar_t *e, *p;
+    const uchar_t *e = NULL, *p;
     uchar_t *q, *r;
     size_t n = len;
 
