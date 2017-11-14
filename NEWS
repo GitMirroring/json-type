@@ -1,0 +1,213 @@
+--------------------------------------------------------------------------------
+
+Released Json-Type v0.10.1
+
+Tue Nov 14 17:18:21 EET 2017
+
+Work done both in the library and in the front-end program:
+
+* found and fixed a bug (#38) in the library (see the latest entry in BUGS);
+* removed the CONFIG_PTR_* parameters in 'config.h' relating to non-standard
+  pointer operations; also removed the library code under the control of these
+  configuration parameters;
+* adjusted the source code for it to be consumed cleanly by GCC 7.2.0 (that is
+  build Json-Type with `-Wall -Wextra' getting no warnings);
+* built and ran the front-end program and the library with GCC's 7.2.0 ASAN and,
+  respectively, UBSAN instrumentation enabled: these instrumented binaries pass
+  the entire test suite of Json-Type;
+* several minor code corrections and clean-ups in the library, in the front-end
+  program and also in the test suite.
+
+Added a new documentation file 'doc/clang-build.txt' which describes briefly
+patching the source tree (with the attached patch file 'doc/clang-build.patch')
+for to be able to obtain a clean build from Clang 3.4 or newer.
+
+--------------------------------------------------------------------------------
+
+Released Json-Type v0.10.0
+
+Sun 15 Oct 2017 02:59:19 PM EEST
+
+Work done both in the library and in the front-end program:
+
+* implemented surrogate pair escape parsing and generating;
+* improved a bit the help info text provided by the front-end program;
+* minor code clean-up.
+
+--------------------------------------------------------------------------------
+
+Released Json-Type v0.9.2
+
+Mon 19 Jun 2017 11:46:06 AM EEST
+
+Work done in the library:
+
+* found and fixed a minor bug (#37) in "dict" expressions parser (see the
+  latest entry in BUGS);
+* simplified a bit the tokenizer of "dict" expression parser (function
+  'json_type_ruler_dict_expr_next_token').
+
+--------------------------------------------------------------------------------
+
+Released Json-Type v0.9.1
+
+Fri 16 Jun 2017 10:37:45 AM EEST
+
+Work done almost only in the library:
+
+* fix wrong wording defining "dict" expression constraints in doc/type-spec.txt;
+* fix minor issues in the library code (no impact to the outside world).
+
+--------------------------------------------------------------------------------
+
+Released Json-Type v0.9.0
+
+Tue 06 Jun 2017 04:50:33 PM EEST
+
+Work done in the library:
+
+* implementation and tests for "dict" expressions (for details see
+  doc/type-spec.txt and doc/type-samples.txt);
+* a few minute corrections (no impact to the outside world).
+
+--------------------------------------------------------------------------------
+
+Released Json-Type v0.8.1
+
+Mon 08 May 2017 12:23:35 PM EEST
+
+Work done both in the library and in the front-end program:
+
+* new library API class and front-end class for JSON-escaping of UTF-8 text;
+* new command line options `-S|--escape-json' and `-r|--trim-spaces' in the
+  front-end program exposing the newly added functionality;
+* reviewed the UTF-8 processing in the library and trimmed off the code a bit
+  (also added and fixed bug #36).
+
+--------------------------------------------------------------------------------
+
+Released Json-Type v0.8.0
+
+Mon 10 Apr 2017 11:45:10 PM EEST
+
+Work done for the most part in the library:
+
+* implementation and tests for basic "dict" type objects ("dict"s are not
+  yet supported as elements of "list" type objects);
+* re-balancing of attribute tries prior to generating the type def code of
+  a given type library.
+
+--------------------------------------------------------------------------------
+
+Released Json-Type v0.7.5
+
+Mon 20 Feb 2017 12:06:15 PM EET
+
+Fixed yet another bugs (#33 and #34) in lib/json.c:json_validate_utf8 in the library.
+
+Also fixed a few minor typos in 'doc/type-spec.txt' and 'doc/gen-func.txt'.
+
+--------------------------------------------------------------------------------
+
+Released Json-Type v0.7.4
+
+Sun 18 Sep 2016 08:55:02 PM EEST
+
+Fixed an embarrassing bug in the library (lib/json.c:json_validate_utf8):
+
+* Invalid UTF8 string "\xf4\xbf\xbf\xbf" wasn't rejected as erroneous;
+* Related invalid UTF8 strings "\xf4\xbf" and "\xf4\xbf\xbf" correctly rejected
+  but with improper error position.
+
+Also included two more documentation files:
+
+* 'doc/gen-func.txt': accounts for the usage of Trie-Gen
+  (http://www.nongnu.org/trie-gen/) as a meta-tool;
+* 'doc/trie-impl.txt': describes to a certain extent the trie data structure
+  and its algorithms implemented in the header file 'lib/trie-impl.h'.
+
+--------------------------------------------------------------------------------
+
+Released Json-Type v0.7.3
+
+Thu 30 Jun 2016 01:05:44 PM EEST
+
+Work done only in the front end:
+
+* Reworked the implementation of the class which is responsible for action
+  option `-J|--json2'.
+
+--------------------------------------------------------------------------------
+
+Released Json-Type v0.7.2
+
+Mon 27 Jun 2016 11:44:30 PM EEST
+
+Work done only in the front end:
+
+* src/json-base.c: fixed updating the error position flag
+* src/json2.c: reworked the string stack implementation, adding proper pointer
+  alignment adjustment
+
+--------------------------------------------------------------------------------
+
+Released Json-Type v0.7.1
+
+Thu 16 Jun 2016 10:42:26 AM EEST
+
+Work done only in the front end:
+
+* fix a few typos in README
+* found and fixed a bug (#29) in the front end: see the latest entry in BUGS
+
+--------------------------------------------------------------------------------
+
+Initial announcement of Json-Type (v0.7.0)
+
+Sun 12 Jun 2016 05:27:27 PM EEST
+
+This is the initial announcement of Json-Type project:
+
+  http://www.nongnu.org/json-type/
+
+Json-Type is a fully-compliant RFC 7159 and ECMA 404 push parser -- validating
+UTF8 as per the Unicode Standard 8.0.0 -- and an on-the-fly type checker of
+JSON text. It has a two-tiered structure: the core of its functionality is
+enclosed in a dynamic library, while the front-end, the main program assembles
+the variety of use-cases of the library into a convenient and comprehensive
+command line interface.
+
+Json-Type was first and foremost designed for employing its main service --
+the type checking of JSON texts -- in shell scripts that call in Web services
+programmatically. The program and the library are able to handle gracefully,
+securely and very efficiently such scenarios as when Web services are sending
+back huge amounts of JSON data.
+
+The type checker of Json-Type is kind of unconventional: it does not build
+any kind of a DOM tree nor an AST of its JSON input prior to proceed with
+type validation. Alternatively, the type checker runs alongside the parser,
+obeying the very logic of the push-parsing itself: while consuming given
+chunks of input text one at a time, it stops as soon as it is detecting a
+type error occurrence in the input given.
+
+The author of this software is Stefan Vargyas <stvar@yahoo.com>.
+
+================================================================================
+
+Copyright (C) 2016, 2017  Stefan Vargyas
+
+This file is part of Json-Type.
+
+Json-Type is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Json-Type is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Json-Type.  If not, see <http://www.gnu.org/licenses/>.
+
