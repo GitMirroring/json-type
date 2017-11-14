@@ -1,0 +1,159 @@
+# Copyright (C) 2016, 2017  Stefan Vargyas
+# 
+# This file is part of Json-Type.
+# 
+# Json-Type is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+# 
+# Json-Type is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+# 
+# You should have received a copy of the GNU General Public License
+# along with Json-Type.  If not, see <http://www.gnu.org/licenses/>.
+# 
+--- lib/Makefile
++++ lib/Makefile
+@@ -22,6 +22,8 @@
+ GCC := gcc
+ GCC_STD := gnu99
+ CFLAGS := -Wall -Wextra \
++          -Wno-gnu-designator \
++          -Wno-tautological-constant-out-of-range-compare \
+           -std=${GCC_STD} -g -I. -I.. \
+           -fPIC -fvisibility=hidden \
+           -DPROGRAM=json.so
+--- lib/bit-set.h
++++ lib/bit-set.h
+@@ -399,13 +399,15 @@
+     struct                                  \
+     {                                       \
+         struct bit_set_t set;               \
+-        uchar_t ptr[BIT_SET_PTR_SIZE(s)];   \
++        uchar_t* ptr;                       \
+     } v ## _bs__;                           \
+     const size_t v ## _sz__ = (s);          \
++    v ## _bs__.ptr = BIT_SET_PTR_SIZE(s)    \
++        ? alloca(BIT_SET_PTR_SIZE(s))       \
++        : NULL;                             \
+ 
+ #define BIT_SET_ALLOC_AUTO_(s, v)           \
+     ({                                      \
+-        ASSERT(sizeof(v.ptr) == (s));       \
+         v.ptr;                              \
+     })
+ #define BIT_SET_INIT_AUTO(v)                \
+--- lib/bit-set.mk
++++ lib/bit-set.mk
+@@ -22,6 +22,8 @@
+ GCC := gcc
+ GCC_STD := gnu99
+ CFLAGS := -Wall -Wextra \
++          -Wno-gnu-designator \
++          -Wno-tautological-constant-out-of-range-compare \
+           -std=${GCC_STD} -g -I. -I.. \
+           -fPIC -fvisibility=hidden \
+           -DPROGRAM=bit-set \
+--- lib/common.h
++++ lib/common.h
+@@ -111,12 +111,15 @@
+     do {} while (0)
+ #endif
+ 
+-#define STATIC(E)                                   \
+-    ({                                              \
+-        extern int __attribute__                    \
+-            ((error("assertion failed: '" #E "'"))) \
+-            static_assert();                        \
+-        (void) ((E) ? 0 : static_assert());         \
++#define STATIC__(A, B) A ## _ ## B
++#define STATIC_(A, B)  STATIC__(A, B)
++#define STATIC(E)                    \
++    ({                               \
++        typedef char STATIC_(        \
++            static_assertion_failed, \
++            __COUNTER__)             \
++            [(E) ? 1 : -1];          \
++        (void) 0;                    \
+     })
+ 
+ void fatal_error(const char* fmt, ...)
+--- lib/json-type.c
++++ lib/json-type.c
+@@ -6711,7 +6711,10 @@
+         json_type_any_array_type + 0 ==
+         json_type_ruler_basic_array_type);
+ 
++#pragma GCC diagnostic push
++#pragma GCC diagnostic ignored "-Wenum-conversion"
+     n = json_type_lib_new_any_node(lib, pos, val);
++#pragma GCC diagnostic pop
+ 
+     JSON_TYPE_LIB_STACK_PUSH_NODE(n);
+ }
+--- lib/test-common.mk
++++ lib/test-common.mk
+@@ -30,6 +30,8 @@
+ GCC := gcc
+ GCC_STD := gnu99
+ CFLAGS := -Wall -Wextra \
++          -Wno-gnu-designator \
++          -Wno-tautological-constant-out-of-range-compare \
+           -std=${GCC_STD} -g -I. -I.. \
+           -fPIC -fvisibility=hidden \
+           -DPROGRAM=${PROGRAM} \
+--- src/Makefile
++++ src/Makefile
+@@ -27,6 +27,8 @@
+ GCC := gcc
+ GCC_STD := gnu99
+ CFLAGS := -Wall -Wextra \
++          -Wno-gnu-designator \
++          -Wno-tautological-constant-out-of-range-compare \
+           -std=${GCC_STD} -g -I.. -I. \
+           -DPROGRAM=${PROGRAM} \
+           -DLIBRARY=${LIBRARY}
+--- src/common.c
++++ src/common.c
+@@ -180,11 +180,14 @@
+ void pos_error_header(
+     const char* file, size_t line, size_t col)
+ {
++#pragma GCC diagnostic push
++#pragma GCC diagnostic ignored "-Wformat-extra-args"
+     error_fmt(
+         false,
+         line && col ? "%s:%zu:%zu: " : "%s: ",
+         file ? file : stdin_name,
+         line, col);
++#pragma GCC diagnostic pop
+ }
+ 
+ void pos_error(
+--- src/common.h
++++ src/common.h
+@@ -80,12 +80,15 @@
+     do {} while (0)
+ #endif
+ 
+-#define STATIC(E)                                   \
+-    ({                                              \
+-        extern int __attribute__                    \
+-            ((error("assertion failed: '" #E "'"))) \
+-            static_assert();                        \
+-        (void) ((E) ? 0 : static_assert());         \
++#define STATIC__(A, B) A ## _ ## B
++#define STATIC_(A, B)  STATIC__(A, B)
++#define STATIC(E)                    \
++    ({                               \
++        typedef char STATIC_(        \
++            static_assertion_failed, \
++            __COUNTER__)             \
++            [(E) ? 1 : -1];          \
++        (void) 0;                    \
+     })
+ 
+ extern const char stdin_name[];

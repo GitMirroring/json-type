@@ -88,7 +88,9 @@ enclosed in parentheses' expressions (also for the construction of a wide
 array of useful C macros).
 
 Even though I did not investigated thoroughly, I know no serious impediment
-building Json-Type with any recent version of clang.
+building Json-Type with any recent version of Clang. The source tree contains
+the document 'doc/clang-build.txt' which describes briefly patching the tree
+for to be able to obtain from Clang a clean build of Json-Type.
 
 
 3. Building and Testing Json-Type
