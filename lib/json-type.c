@@ -1895,14 +1895,14 @@ static void json_type_lib_error_oper_print_desc(
 #define CASE(n) \
     [json_type_lib_error_oper_ ## n ## _context] = #n
 
-static void json_type_lib_error_oper_print_debug(
+static void json_type_lib_error_oper_print_error_debug(
     const struct json_type_lib_error_oper_t* error,
     FILE* file)
 {
     static const char* const contexts[] = {
         CASE(sobj)
     };
-    fprintf(file, ".type = %s .context=%s",
+    fprintf(file, ".type=%s .context=%s",
         json_type_lib_error_oper_type_get_name(
             error->type),
         ARRAY_NON_NULL_ELEM(contexts, error->context));
@@ -7311,6 +7311,22 @@ static const char* json_type_lib_error_sys_context_get_name(
 }
 
 #undef  CASE
+#define CASE(E) case json_type_lib_generic_lib_error_ ## E: return #E
+
+static const char* json_type_lib_generic_lib_error_type_get_name(
+    enum json_type_lib_generic_lib_error_type_t type)
+{
+    switch (type) {
+    CASE(invalid_name);
+    CASE(type_name_not_available);
+    CASE(type_name_not_specified);
+    CASE(type_def_not_found);
+    default:
+        UNEXPECT_VAR("%d", type);
+    }
+}
+
+#undef  CASE
 #define CASE(E) case json_type_lib_shared_lib_error_ ## E: return #E
 
 static const char* json_type_lib_shared_lib_error_type_get_name(
@@ -7326,6 +7342,27 @@ static const char* json_type_lib_shared_lib_error_type_get_name(
     CASE(def_not_valid);
     default:
         UNEXPECT_VAR("%d", type);
+    }
+}
+
+#undef  CASE
+#define CASE(n)                                              \
+    case json_type_lib_error_ ## n ## _lib:                  \
+        fprintf(file, "type=" #n " ." #n "=%s .name=%s",     \
+            json_type_lib_ ## n ## _lib_error_type_get_name( \
+                error->lib.n),                               \
+            error->name);                                    \
+        break;
+
+static void json_type_lib_error_lib_print_error_debug(
+    const struct json_type_lib_error_lib_t* error,
+    FILE* file)
+{
+    switch (error->type) {
+    CASE(generic);
+    CASE(shared);
+    default:
+        UNEXPECT_VAR("%d", error->type);
     }
 }
 
@@ -7367,7 +7404,7 @@ static void json_type_lib_error_info_print_error_debug(
         break;
     case json_type_lib_error_oper:
         fputs("# oper {", file);
-        json_type_lib_error_oper_print_debug(
+        json_type_lib_error_oper_print_error_debug(
             &info->oper, file);
         fputc('}', file);
         break;
@@ -7378,9 +7415,10 @@ static void json_type_lib_error_info_print_error_debug(
             info->sys.error, strerror(info->sys.error));
         break;
     case json_type_lib_error_lib:
-        fprintf(file, "# lib {.type=%s}",
-            json_type_lib_shared_lib_error_type_get_name(
-                info->lib.type));
+        fputs("# lib {", file);
+        json_type_lib_error_lib_print_error_debug(
+            &info->lib, file);
+        fputc('}', file);
         break;
     case json_type_lib_error_ast:
         fputs("# ast {", file);
