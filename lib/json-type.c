@@ -10715,7 +10715,7 @@ union json_type_obj_args_pack_t
     const struct json_type_object_node_t*      object;
     const struct json_type_array_node_t*       array;
     const struct json_type_object_trie_node_t* object_trie;
-    const struct json_type_trie_node_t*        array_trie;
+    const struct json_type_array_trie_node_t*  array_trie;
     const struct json_type_dict_node_t*        dict;
 };
 
@@ -11056,77 +11056,78 @@ static enum json_type_check_error_type_t
     }
     else
     if ((a = JSON_TYPE_NODE_AS_IF_CONST(input, any))) {
+        union json_type_obj_args_pack_t n;
+        struct json_type_obj_args_t* o;
+
+        memset(&n, 0, sizeof(n));
         if (JSON_TYPE_ANY_NODE_IS_CONST(a, object)) {
             if (JSON_TYPE_NODE_IS_CONST(node, list)) {
-                const struct json_type_object_trie_node_t* n = NULL;
-                struct json_type_obj_args_t* o;
-
                 if (!json_type_check_list_any(node, input) &&
-                    !(n = JSON_TYPE_CHECK_LIST_OBJECT(node)))
+                    !(n.object_trie = JSON_TYPE_CHECK_LIST_OBJECT(node)))
                     return json_type_check_error_type_mismatch;
 
-                o = JSON_TYPE_STACK_PUSH_OBJECT_TRIE(node, n, *pos);
+                o = JSON_TYPE_STACK_PUSH_OBJECT_TRIE(
+                        node, n.object_trie,
+                        *pos);
                 ASSERT(o->n_arg == 0);
             }
             else
             if (JSON_TYPE_NODE_IS_CONST(node, dict)) {
-                const struct json_type_dict_node_t* n;
-                struct json_type_obj_args_t* o;
+                n.dict = JSON_TYPE_NODE_AS_IF_CONST(node, dict);
+                ASSERT(n.dict != NULL);
 
-                n = JSON_TYPE_NODE_AS_IF_CONST(node, dict);
-                ASSERT(n != NULL);
-
-                o = JSON_TYPE_STACK_PUSH_DICT(n, *pos);
+                o = JSON_TYPE_STACK_PUSH_DICT(n.dict, *pos);
                 ASSERT(o->n_arg == 0);
             }
             else {
-                const struct json_type_object_node_t* n = NULL;
-                struct json_type_obj_args_t* o;
-
                 if (!JSON_TYPE_CHECK_NODE(node, input, any) &&
-                    !(n = JSON_TYPE_NODE_AS_IF_CONST(node, object)))
+                    !(n.object = JSON_TYPE_NODE_AS_IF_CONST(node, object)))
                     return json_type_check_error_type_mismatch;
 
-                o = JSON_TYPE_STACK_PUSH_ARGS(object, n, *pos);
+                o = JSON_TYPE_STACK_PUSH_ARGS(
+                        object, n.object,
+                        *pos);
                 ASSERT(o->n_arg == 0);
             }
         }
         else
         if (JSON_TYPE_ANY_NODE_IS_CONST(a, array)) {
             if (JSON_TYPE_NODE_IS_CONST(node, list)) {
-                const struct json_type_array_trie_node_t* n = NULL;
-                struct json_type_obj_args_t* o;
                 bool c = false;
 
                 if (!json_type_check_list_any(node, input) &&
-                    !(n = JSON_TYPE_CHECK_LIST_ARRAY(node, c)))
+                    !(n.array_trie = JSON_TYPE_CHECK_LIST_ARRAY(node, c)))
                     return json_type_check_error_type_mismatch;
 
-                o = JSON_TYPE_STACK_PUSH_ARRAY_TRIE(node, n, c, *pos);
+                o = JSON_TYPE_STACK_PUSH_ARRAY_TRIE(
+                        node, n.array_trie, c,
+                        *pos);
                 ASSERT(o->n_arg == 0);
             }
             else {
-                const struct json_type_array_node_t* n = NULL;
                 union json_type_array_node_pack_t p;
-                struct json_type_obj_args_t* o;
 
                 if (!JSON_TYPE_CHECK_NODE(node, input, any) &&
-                    !(n = JSON_TYPE_NODE_AS_IF_CONST(node, array)))
+                    !(n.array = JSON_TYPE_NODE_AS_IF_CONST(node, array)))
                     return json_type_check_error_type_mismatch;
 
-                o = JSON_TYPE_STACK_PUSH_ARGS(array, n, *pos);
-                if ((n == NULL) ||
+                o = JSON_TYPE_STACK_PUSH_ARGS(
+                        array, n.array,
+                        *pos);
+                if ((n.array == NULL) ||
                     (p.open =
-                        JSON_TYPE_ARRAY_NODE_AS_IF_CONST(n, open)))
+                        JSON_TYPE_ARRAY_NODE_AS_IF_CONST(
+                            n.array, open)))
                     ; // stev: nop
                 else
                 if ((p.closed =
-                        JSON_TYPE_ARRAY_NODE_AS_IF_CONST(n, closed))) {
+                        JSON_TYPE_ARRAY_NODE_AS_IF_CONST(
+                            n.array, closed))) {
                     if (p.closed->size > 0)
                         ASSERT(o->n_arg == 0);
                 }
                 else
-                    UNEXPECT_VAR("%d", n->type);
+                    UNEXPECT_VAR("%d", n.array->type);
             }
         }
         else
