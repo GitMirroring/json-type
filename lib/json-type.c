@@ -4118,7 +4118,7 @@ static bool json_get_current_time(char* buf, size_t len)
         &m);
     ASSERT(s < len);
 
-    return true;
+    return s > 0;
 }
 
 #undef  CASE
