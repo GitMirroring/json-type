@@ -102,36 +102,22 @@
 
 //
 // CONFIG_PTR_NULL_ZERO_REPRESENTATION
-// CONFIG_PTR_NON_C99_C11_RELATIONAL_COMPARISON
-// CONFIG_PTR_OUT_OF_BOUNDS_ARITHMETIC
 //
 
-// stev: these CONFIG_* parameters subsume to the issues described,
+// stev: this configuration param subsumes to the issues described,
 // for example, by the work of Kayvan Memarian and Peter Sewell, of
 // University of Cambridge: 'Clarifying the C memory object model'
 // (see http://www.open-std.org/jtc1/sc22/wg14/www/docs/n2012.htm
-// for the section on null pointers, the one on pointer relational
-// comparison and the one on out-of-bounds pointer arithmetic).
+// for the section on null pointers).
 //
-// Prior to enabling these CONFIG_* parameters, make sure that the
-// things implied by them work on the target platform and compiler.
-// These issues are to be of concern since they come orthogonally
-// against the present-day C language standards (ISO/IEC 9899:TC3
-// and ISO/IEC 9899:2011: e.g. 6.5.6 pt. 8 and 6.5.8 pt. 5).
+// Prior to enabling CONFIG_PTR_NULL_ZERO_REPRESENTATION, make sure
+// that the things implied by it work on the target platform and
+// compiler.
 
 // Joseph Myers, https://gcc.gnu.org/ml/gcc/2015-04/msg00325.html:
 //   > Can null pointers be assumed to be represented with 0?
 //   For all targets supported by GCC, yes.
-#define CONFIG_PTR_NULL_ZERO_REPRESENTATION          1
-
-#define CONFIG_PTR_NON_C99_C11_RELATIONAL_COMPARISON 0
-#define CONFIG_PTR_OUT_OF_BOUNDS_ARITHMETIC          0
-
-#define CONFIG_PTR_NON_STANDARD_OPERATIONS              \
-    (                                                   \
-        CONFIG_PTR_NON_C99_C11_RELATIONAL_COMPARISON && \
-        CONFIG_PTR_OUT_OF_BOUNDS_ARITHMETIC             \
-    )
+#define CONFIG_PTR_NULL_ZERO_REPRESENTATION 1
 
 // stev: instead of spreading STATIC(...) assertions throughout
 // the source files, in places where the config parameter below

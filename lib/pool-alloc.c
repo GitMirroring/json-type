@@ -63,9 +63,7 @@ void* pool_alloc_allocate(
     struct pool_alloc_t* alloc,
     size_t n_bytes, size_t align)
 {
-#if !CONFIG_PTR_OUT_OF_BOUNDS_ARITHMETIC
     size_t a, s;
-#endif
     char* r;
 
     // stev: 'align' need to be a power of 2
@@ -77,11 +75,6 @@ void* pool_alloc_allocate(
     if (n_bytes == 0)
         n_bytes = 1;
 
-#if CONFIG_PTR_OUT_OF_BOUNDS_ARITHMETIC
-    r = PTR_ALIGN(alloc->ptr, align);
-    if (r + n_bytes > alloc->end)
-        return NULL;
-#else
     // stev: the amount bytes of alignment
     a = PTR_ALIGN_SIZE(alloc->ptr, align);
 
@@ -103,7 +96,6 @@ void* pool_alloc_allocate(
         return NULL;
 
     r = alloc->ptr + a;
-#endif
     alloc->ptr = r + n_bytes;
 
     return r;

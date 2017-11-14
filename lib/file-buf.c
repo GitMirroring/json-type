@@ -31,12 +31,6 @@
 #include "ptr-traits.h"
 #include "common.h"
 
-#if CONFIG_PTR_NON_STANDARD_OPERATIONS
-#define FILE_BUF_PTR_NON_STD_OPS
-#else
-#undef  FILE_BUF_PTR_NON_STD_OPS 
-#endif
-
 #define FILE_BUF_SYS_ERROR(c, e)       \
     do {                               \
         buf->error_info.type =         \
@@ -90,12 +84,7 @@ static bool file_buf_read_incremental(struct file_buf_t* buf,
     char c[sz];
 
     uchar_t* b = NULL;
-#ifdef FILE_BUF_PTR_NON_STD_OPS
-    uchar_t* p = NULL;
-    size_t d;
-#else
     size_t d = 0;
-#endif
     size_t s = 0;
 
     while (1) {
@@ -111,32 +100,12 @@ static bool file_buf_read_incremental(struct file_buf_t* buf,
             break;
 
         r = INT_AS_SIZE(n);
-#ifdef FILE_BUF_PTR_NON_STD_OPS
-        ASSERT_SIZE_ADD_NO_OVERFLOW(s, r);
-        if (s + r > buf->max_size) {
-#else
         ASSERT_SIZE_ADD_NO_OVERFLOW(d, r);
         if (d + r > buf->max_size) {
-#endif
             FILE_BUF_SYS_ERROR(read, EFBIG);
             return false;
         }
 
-#ifdef FILE_BUF_PTR_NON_STD_OPS
-        ASSERT(p >= b);
-        ASSERT(p <= b + s);
-
-        if (p + r > b + s) {
-            d = PTR_DIFF(p, b);
-            FILE_BUF_ENLARGE(b, s);
-
-            p = b + d;
-            ASSERT(p + r <= b + s);
-        }
-
-        memcpy(p, c, r);
-        p += r;
-#else
         ASSERT(d <= s);
 
         ASSERT_SIZE_ADD_NO_OVERFLOW(d, r);
@@ -147,12 +116,8 @@ static bool file_buf_read_incremental(struct file_buf_t* buf,
 
         memcpy(b + d, c, r);
         d += r;
-#endif
     }
 
-#ifdef FILE_BUF_PTR_NON_STD_OPS
-    d = PTR_DIFF(p, b);
-#endif
     if (d) FILE_BUF_REALLOC(b, d);
     buf->size = d;
     buf->ptr = b;
