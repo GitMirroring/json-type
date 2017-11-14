@@ -94,7 +94,7 @@ static bool file_buf_read_incremental(struct file_buf_t* buf,
         n = read(fd, c, sizeof(c));
         if (n < 0) {
             FILE_BUF_SYS_ERROR(read, errno);
-            return false;
+            goto error;
         }
         if (n == 0)
             break;
@@ -103,7 +103,7 @@ static bool file_buf_read_incremental(struct file_buf_t* buf,
         ASSERT_SIZE_ADD_NO_OVERFLOW(d, r);
         if (d + r > buf->max_size) {
             FILE_BUF_SYS_ERROR(read, EFBIG);
-            return false;
+            goto error;
         }
 
         ASSERT(d <= s);
@@ -121,8 +121,11 @@ static bool file_buf_read_incremental(struct file_buf_t* buf,
     if (d) FILE_BUF_REALLOC(b, d);
     buf->size = d;
     buf->ptr = b;
-
     return true;
+
+error:
+    free(b);
+    return false;
 }
 
 void file_buf_read(struct file_buf_t* buf)
