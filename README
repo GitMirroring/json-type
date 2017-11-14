@@ -65,10 +65,13 @@ a convenient and comprehensive command line interface.
 ========================
 
 Json-Type is written in modern C and was developed under a GNU/Linux environment
-using the GCC C compiler v4.3.4 and an experimental v4.8.0 build from sources (a
-version which is not yet supporting `-std=c11'). The development of Json-Type's
-test suite was based completely on GNU/Linux power-tools: bash, coreutils, awk,
-sed and ssed (aka super-sed), grep, diff and patch to name only a few.
+using the GCC C compiler v4.3.4 and an experimental v4.8.0 build from sources
+(a version which wasn't yet supporting `-std=c11'). The newest GCC version with
+which Json-Type builds cleanly is 7.2.0 (passing to it the option `-std=gnu11').
+
+The development of Json-Type's test suite was based completely on GNU/Linux power
+tools: bash, coreutils, awk, sed and ssed (aka super-sed), grep, diff and patch
+to name only a few.
 
 The header file 'config.h', located in the top directory of the source tree,
 contains a couple of compile-time 'CONFIG_*' parameters which determines the
