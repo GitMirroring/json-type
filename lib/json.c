@@ -714,14 +714,6 @@ static inline void json_mem_buf_done(struct json_mem_buf_t* buf)
 static inline void json_mem_buf_reset(struct json_mem_buf_t* buf)
 { mem_buf_update(buf, NULL, 0, mem_buf_reset); }
 
-static inline void json_mem_buf_assign(struct json_mem_buf_t* buf,
-    const uchar_t* str, size_t len)
-{ mem_buf_update(buf, str, len, mem_buf_reset); }
-
-static inline void json_mem_buf_append(struct json_mem_buf_t* buf,
-    const uchar_t* str, size_t len)
-{ mem_buf_update(buf, str, len, mem_buf_append); }
-
 #define JSON_MEM_BUF_APPEND(buf, ch) MEM_BUF_APPEND(buf, ch)
 
 static enum json_code_point_type_t json_mem_buf_encode_utf8(
