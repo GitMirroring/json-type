@@ -67,9 +67,11 @@ size_t options_parse_su_size_optarg(
     size_t min, size_t max);
 
 void options_invalid_opt_arg(
-    const char* opt_name, const char* opt_arg);
+    const char* opt_name, const char* opt_arg)
+    NORETURN;
 void options_illegal_opt_arg(
-    const char* opt_name, const char* opt_arg);
+    const char* opt_name, const char* opt_arg)
+    NORETURN;
 
 void options_parse_args(void* opts,
     const struct options_funcs_t* funcs,
