@@ -24,6 +24,23 @@
 --------------------------------------------------------------------------------
 
 $ date
+Sun Dec  3 20:45:34 EET 2017
+
+$ json -VO -u <<< $'{"plain":"\xef\xbf\xc0"}'
+json: error: <stdin>:1:13: lex error: invalid utf-8 encoding
+json: error: <stdin>:1:13: {"plain":"\xef\xbf\xc0"}
+json: error: <stdin>:1:13:                   ^
+$
+
+# stev: BUG: the byte sequence '\xef\xbf\xc0' is invalid UTF8 and was correctly
+# rejected by the command above; the following command should also reject it:
+$ json -VT -u <<< $'{"plain":"\xef\xbf\xc0"}' && echo OK
+OK
+$
+
+--------------------------------------------------------------------------------
+
+$ date
 Wed Nov  8 15:14:32 EET 2017
 
 $ cd test
