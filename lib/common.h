@@ -111,6 +111,9 @@
     do {} while (0)
 #endif
 
+#if !CONFIG_ERROR_FUNCTION_ATTRIBUTE
+#error we need GCC to support the 'error' function attribute
+#else
 #define STATIC(E)                                   \
     ({                                              \
         extern int __attribute__                    \
@@ -118,6 +121,7 @@
             static_assert();                        \
         (void) ((E) ? 0 : static_assert());         \
     })
+#endif
 
 void fatal_error(const char* fmt, ...)
     PRINTF(1)

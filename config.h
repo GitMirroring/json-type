@@ -34,6 +34,28 @@
     (__GNUC__ * 10000 + __GNUC_MINOR__ * 100 + __GNUC_PATCHLEVEL__)
 
 //
+// CONFIG_ERROR_FUNCTION_ATTRIBUTE
+//
+
+// stev: CONFIG_ERROR_FUNCTION_ATTRIBUTE establishes whether GCC
+// supports the function attribute of the kind:
+//   `__attribute__ ((error(MESSAGE)))'.
+// This attribute is used for defining a powerful static (that
+// is compile-time) assertion checking macro.
+
+// The GCC's documentation of version 4.3.0 mentions for the
+// first time the presence of the 'error' function attribute:
+// http://gcc.gnu.org/onlinedocs/gcc-4.3.0/gcc/Function-Attributes.html.
+//
+// Note that I did not tested the attribute to work with GCC
+// of versions prior to the particular 4.3.4.
+#if GCC_VERSION < 40300
+#define CONFIG_ERROR_FUNCTION_ATTRIBUTE 0
+#else
+#define CONFIG_ERROR_FUNCTION_ATTRIBUTE 1
+#endif
+
+//
 // CONFIG_MEM_ALIGNOF
 //
 
