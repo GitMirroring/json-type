@@ -32,6 +32,7 @@
 #include "lib/pretty-print.h"
 
 #include "common.h"
+#include "char-traits.h"
 
 #ifdef DEBUG
 #define PRINT_DEBUG_COND true
@@ -40,6 +41,9 @@
 
 #define STRINGIFY_(s) #s
 #define STRINGIFY(s)  STRINGIFY_(s)
+
+#define ISASCII CHAR_IS_ASCII
+#define ISDIGIT CHAR_IS_DIGIT
 
 static const char program[] = STRINGIFY(PROGRAM);
 static const char library[] = STRINGIFY(LIBRARY);
@@ -1075,7 +1079,7 @@ static enum options_typelib_func_t parse_typelib_func_optarg(
 static size_t parse_num(
     const char* p, const char** q, int b)
 {
-    if (!isdigit(*p)) {
+    if (!ISDIGIT(*p)) {
         *q = p;
         errno = EINVAL;
         return 0;
@@ -1152,7 +1156,7 @@ static size_t parse_debug_optarg(
     if (opt_arg == NULL)
         return 1;
     else {
-        if (!isdigit(opt_arg[0]) || opt_arg[1] != '\0')
+        if (!ISDIGIT(opt_arg[0]) || opt_arg[1] != '\0')
             invalid_opt_arg(opt_name, opt_arg);
         return *opt_arg - '0';
     }
@@ -1405,10 +1409,10 @@ const struct options_t* options(int argc, char* argv[])
         argv[i - 1];                       \
     })
 
-#define optopt_char()            \
-    ({                           \
-        ASSERT(isascii(optopt)); \
-        (char) optopt;           \
+#define optopt_char()                   \
+    ({                                  \
+        ASSERT(ISASCII((char) optopt)); \
+        (char) optopt;                  \
     })
 
     opterr = 0;

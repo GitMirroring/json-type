@@ -28,6 +28,7 @@
 #include "mem-buf.h"
 #include "pretty-print.h"
 #include "int-traits.h"
+#include "char-traits.h"
 #include "ptr-traits.h"
 #include "error.h"
 
@@ -843,22 +844,16 @@ enum {
     del_char = ascii_mask
 };
 
-#define CH(x)       ((char)(x))
-#define IS_CNTRL(c) (((c) & ~cntrl_mask) == 0 || ((c) == del_char))
-#define IS_ASCII(c) (((c) & ~ascii_mask) == 0)
+#define CH(x)    ((char)(x))
+#define IS_CNTRL CHAR_IS_CNTRL
+#define IS_ASCII CHAR_IS_ASCII
+#define IS_DIGIT CHAR_IS_DIGIT
 
 #define JSON_NUM_STATE(n) (json_token_number_ ## n ## _state)
 
 static bool json_parse_number_token(
     struct json_obj_t* obj, struct json_parse_buf_t* buf)
 {
-    static const bool digits[ascii_size] = {
-        ['0'] = true,  ['1'] = true,  ['2'] = true,  ['3'] = true,  ['4'] = true,
-        ['5'] = true,  ['6'] = true,  ['7'] = true,  ['8'] = true,  ['9'] = true,
-    };
-
-#define IS_DIGIT(c) (IS_ASCII(c) && digits[c])
-
     struct json_token_number_part_t* part;
     struct json_mem_buf_token_val_t* val;
     struct json_mem_buf_t* muf;

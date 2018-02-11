@@ -28,9 +28,13 @@
 #include <ctype.h>
 
 #include "common.h"
+#include "char-traits.h"
 #include "ptr-traits.h"
 
 #include "test-common.h"
+
+#define ISASCII CHAR_IS_ASCII
+#define ISDIGIT CHAR_IS_DIGIT
 
 const char stdin_name[] = "<stdin>";
 
@@ -142,7 +146,7 @@ static size_t strtosz(
 size_t parse_num(
     const char* p, const char** q, int b)
 {
-    if (!isdigit(*p)) {
+    if (!ISDIGIT(*p)) {
         *q = p;
         errno = EINVAL;
         return 0;
@@ -274,10 +278,10 @@ void options_parse_args(void* opts,
         argv[i - 1];                       \
     })
 
-#define optopt_char()            \
-    ({                           \
-        ASSERT(isascii(optopt)); \
-        (char) optopt;           \
+#define optopt_char()                   \
+    ({                                  \
+        ASSERT(ISASCII((char) optopt)); \
+        (char) optopt;                  \
     })
 
     opterr = 0;

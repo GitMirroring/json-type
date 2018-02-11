@@ -23,6 +23,11 @@
 #include "common.h"
 #include "pretty-print.h"
 #include "int-traits.h"
+#include "char-traits.h"
+
+#define ISPRINT CHAR_IS_PRINT
+#define ISASCII CHAR_IS_ASCII
+#define ISCNTRL CHAR_IS_CNTRL
 
 size_t pretty_print_len(char ch, size_t flags)
 {
@@ -48,7 +53,7 @@ size_t pretty_print_len(char ch, size_t flags)
             ? 2
             : 1;
     default:
-        return !isprint(ch)
+        return !ISPRINT(ch)
             ? 4
             : 1;
     }
@@ -92,7 +97,7 @@ const char* pretty_print_fmt(char ch, size_t flags)
             ? quoted_char
             : plain_char;
     default:
-        return !isprint(ch)
+        return !ISPRINT(ch)
             ? quoted_hex
             : plain_char;
     }
@@ -183,15 +188,15 @@ void pretty_print_repr(
             if (c < 0x20u)
                 n = 4;
             else
-            if (!isascii(c)
+            if (!ISASCII(c)
                 && (flags & pretty_print_repr_quote_non_ascii))
                 n = 2;
             else
-            if (iscntrl(c)
+            if (ISCNTRL(c)
                 && (flags & pretty_print_repr_unicode_quote_cntrl))
                 n = 4;
             else
-            if (!isprint(c)
+            if (!ISPRINT(c)
                 && (flags & pretty_print_repr_quote_non_print))
                 n = 2;
             else

@@ -34,6 +34,7 @@
 #include "json-ast.h"
 #include "json-type.h"
 #include "int-traits.h"
+#include "char-traits.h"
 #include "ptr-traits.h"
 #include "pool-alloc.h"
 #include "pretty-print.h"
@@ -49,6 +50,11 @@
 #define PRINT_DEBUG_COND ruler->debug
 #include "debug.h"
 #endif
+
+#define ISASCII CHAR_IS_ASCII
+#define ISALPHA CHAR_IS_ALPHA
+#define ISALNUM CHAR_IS_ALNUM
+#define ISSPACE CHAR_IS_SPACE
 
 #define strucmp(a, b)                                \
     (                                                \
@@ -942,8 +948,8 @@ static bool json_type_ruler_dict_expr_next_token(
          p < expr->input.end;
          p ++,
          n ++) {
-        if (!isascii(*p) ||
-            !isspace(*p))
+        if (!ISASCII(*p) ||
+            !ISSPACE(*p))
             break;
 
         n += escapes[*p];
@@ -960,7 +966,7 @@ static bool json_type_ruler_dict_expr_next_token(
         expr->token.pos = expr->input_pos;
     }
     else
-    if (isascii(*p) && (t = tokens[*p])) {
+    if (ISASCII(*p) && (t = tokens[*p])) {
         const uchar_t *q = p + 1;
         size_t d;
 
@@ -987,7 +993,7 @@ static bool json_type_ruler_dict_expr_next_token(
         case TOK(key):
             if (*p == '`') {
                 while (q < expr->input.end) {
-                    if (isascii(*q))
+                    if (ISASCII(*q))
                         n += escapes[*q];
 
                     if (*q == '`') {
@@ -1016,8 +1022,8 @@ static bool json_type_ruler_dict_expr_next_token(
             }
             else {
                 while (q < expr->input.end) {
-                    if (!isascii(*q)
-                        || !(isalnum(*q) || *q == '_'))
+                    if (!ISASCII(*q)
+                        || !(ISALNUM(*q) || *q == '_'))
                         break;
 
                     ASSERT(!escapes[*q]);
@@ -9033,9 +9039,6 @@ static const struct json_type_def_t*
     JSON_TYPE_LIB_LIB_ERROR__(shared, e, NULL, impl->lib_name)
 #define JSON_TYPE_LIB_SHARED_LIB_ERROR(e) \
     JSON_TYPE_LIB_LIB_ERROR_(shared, e, NULL, impl->lib_name)
-
-#define ISALPHA(c) (isascii(c) && isalpha(c))
-#define ISALNUM(c) (isascii(c) && isalnum(c))
 
 static const struct json_type_def_t*
     json_type_lib_sobj_load(
