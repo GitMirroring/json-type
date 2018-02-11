@@ -27,11 +27,11 @@ u="${1:2}" ||
 u=""
 
 diff -u$u -L json-type.old <(echo \
-'$ json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --from-ast-print --verbose --no-error; }
-$ json <<< '\''{"type":"list","args":[{"plain":"type"},{"plain":"null"},{"plain":"boolean"},{"plain":"number"},{"plain":"string"},{"plain":"object"},{"plain":"array"},{"type":"object","args":[{"name":"plain","type":{"type":"list","args":["null","boolean","number","string"]}}]},{"type":"object","args":[{"name":"type","type":{"plain":"object"}},{"name":"args","type":{"type":"array","args":{"type":"object","args":[{"name":"name","type":"string"},{"name":"type","type":"type"}]}}}]},{"type":"object","args":[{"name":"type","type":{"plain":"array"}},{"name":"args","type":{"type":"list","args":["type",{"type":"array","args":"type"}]}}]},{"type":"object","args":[{"name":"type","type":{"plain":"list"}},{"name":"args","type":{"type":"array","args":"type"}}]}]}'\''
-json: error: <stdin>:1:153: attribute error: invalid "list" type object: sort of object of list type not yet supported (the inner list is at 1:201)
-json: error: <stdin>:1:153: in":"object"},{"plain":"array"},{"type":"object","args":[{"name":
-json: error: <stdin>:1:153:                                 ^
+'$ json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --literal-value --from-ast-print --verbose --no-error; }
+$ json json-type.json
+json: error: json-type.json:11:9: attribute error: invalid "list" type object: sort of object of list type not yet supported (the inner list is at 16:29)
+json: error: json-type.json:11:9:   { "plain": "array" },\n        {\n            "type": "object",\n 
+json: error: json-type.json:11:9:                                  ^
 {
     "type": "list",
     "args": [
@@ -217,6 +217,70 @@ json: error: <stdin>:1:153:                                 ^
                         "type": "array",
                         "args": "type"
                     }
+                }
+            ]
+        },
+        {
+            "type": "object",
+            "args": [
+                {
+                    "name": "type",
+                    "type": {
+                        "plain": "dict"
+                    }
+                },
+                {
+                    "name": "args",
+                    "type": {
+                        "type": "array",
+                        "args": {
+                            "type": "object",
+                            "args": [
+                                {
+                                    "name": "name",
+                                    "type": "string"
+                                },
+                                {
+                                    "name": "type",
+                                    "type": "type"
+                                }
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "type": "object",
+            "args": [
+                {
+                    "name": "type",
+                    "type": {
+                        "plain": "dict"
+                    }
+                },
+                {
+                    "name": "args",
+                    "type": {
+                        "type": "array",
+                        "args": {
+                            "type": "object",
+                            "args": [
+                                {
+                                    "name": "name",
+                                    "type": "string"
+                                },
+                                {
+                                    "name": "type",
+                                    "type": "type"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "expr",
+                    "type": "string"
                 }
             ]
         }
@@ -431,7 +495,129 @@ json: error: <stdin>:1:153:                                 ^
                                     "plain": "list"
                                 }
                             },
-                            "lo": null,
+                            "lo": {
+                                "sym": {
+                                    "node": {
+                                        "plain": "dict"
+                                    }
+                                },
+                                "lo": null,
+                                "eq": {
+                                    "sym": {
+                                        "name": "args"
+                                    },
+                                    "lo": null,
+                                    "eq": {
+                                        "sym": {
+                                            "node": {
+                                                "type": "array",
+                                                "args": {
+                                                    "type": "object",
+                                                    "args": [
+                                                        {
+                                                            "name": "name",
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "name": "type",
+                                                            "type": "type"
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        },
+                                        "lo": null,
+                                        "eq": {
+                                            "val": {
+                                                "type": "object",
+                                                "args": [
+                                                    {
+                                                        "name": "type",
+                                                        "type": {
+                                                            "plain": "dict"
+                                                        }
+                                                    },
+                                                    {
+                                                        "name": "args",
+                                                        "type": {
+                                                            "type": "array",
+                                                            "args": {
+                                                                "type": "object",
+                                                                "args": [
+                                                                    {
+                                                                        "name": "name",
+                                                                        "type": "string"
+                                                                    },
+                                                                    {
+                                                                        "name": "type",
+                                                                        "type": "type"
+                                                                    }
+                                                                ]
+                                                            }
+                                                        }
+                                                    }
+                                                ]
+                                            },
+                                            "lo": null,
+                                            "hi": {
+                                                "sym": {
+                                                    "name": "expr"
+                                                },
+                                                "lo": null,
+                                                "eq": {
+                                                    "sym": {
+                                                        "node": "string"
+                                                    },
+                                                    "lo": null,
+                                                    "eq": {
+                                                        "val": {
+                                                            "type": "object",
+                                                            "args": [
+                                                                {
+                                                                    "name": "type",
+                                                                    "type": {
+                                                                        "plain": "dict"
+                                                                    }
+                                                                },
+                                                                {
+                                                                    "name": "args",
+                                                                    "type": {
+                                                                        "type": "array",
+                                                                        "args": {
+                                                                            "type": "object",
+                                                                            "args": [
+                                                                                {
+                                                                                    "name": "name",
+                                                                                    "type": "string"
+                                                                                },
+                                                                                {
+                                                                                    "name": "type",
+                                                                                    "type": "type"
+                                                                                }
+                                                                            ]
+                                                                        }
+                                                                    }
+                                                                },
+                                                                {
+                                                                    "name": "expr",
+                                                                    "type": "string"
+                                                                }
+                                                            ]
+                                                        },
+                                                        "lo": null,
+                                                        "hi": null
+                                                    },
+                                                    "hi": null
+                                                },
+                                                "hi": null
+                                            }
+                                        },
+                                        "hi": null
+                                    },
+                                    "hi": null
+                                },
+                                "hi": null
+                            },
                             "eq": {
                                 "sym": {
                                     "name": "args"
@@ -548,14 +734,48 @@ json: error: <stdin>:1:153:                                 ^
         }
     }
 }
-command failed: json <<< '\''{"type":"list","args":[{"plain":"type"},{"plain":"null"},{"plain":"boolean"},{"plain":"number"},{"plain":"string"},{"plain":"object"},{"plain":"array"},{"type":"object","args":[{"name":"plain","type":{"type":"list","args":["null","boolean","number","string"]}}]},{"type":"object","args":[{"name":"type","type":{"plain":"object"}},{"name":"args","type":{"type":"array","args":{"type":"object","args":[{"name":"name","type":"string"},{"name":"type","type":"type"}]}}}]},{"type":"object","args":[{"name":"type","type":{"plain":"array"}},{"name":"args","type":{"type":"list","args":["type",{"type":"array","args":"type"}]}}]},{"type":"object","args":[{"name":"type","type":{"plain":"list"}},{"name":"args","type":{"type":"array","args":"type"}}]}]}'\'''
+command failed: json json-type.json
+$ json() { LD_LIBRARY_PATH=../lib ../src/json -V "$@"; }
+$ json -Tv json-type.json
+$ json -Tc json-type.json
+json: error: json-type.json:11:9: attribute error: invalid "list" type object: sort of object of list type not yet supported (the inner list is at 16:29)
+json: error: json-type.json:11:9:   { "plain": "array" },\n        {\n            "type": "object",\n 
+json: error: json-type.json:11:9:                                  ^
+command failed: json -Tc json-type.json
+$ json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json -V "$@"|LD_LIBRARY_PATH=../lib ../src/json --parse-only --verbose; }
+$ json -Tp json-type.json
+$ json -Ta json-type.json'
 ) -L json-type.new <(
-echo '$ json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --from-ast-print --verbose --no-error; }'
-json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --from-ast-print --verbose --no-error; } 2>&1 ||
-echo 'command failed: json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --from-ast-print --verbose --no-error; }'
+echo '$ json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --literal-value --from-ast-print --verbose --no-error; }'
+json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --literal-value --from-ast-print --verbose --no-error; } 2>&1 ||
+echo 'command failed: json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --literal-value --from-ast-print --verbose --no-error; }'
 
-echo '$ json <<< '\''{"type":"list","args":[{"plain":"type"},{"plain":"null"},{"plain":"boolean"},{"plain":"number"},{"plain":"string"},{"plain":"object"},{"plain":"array"},{"type":"object","args":[{"name":"plain","type":{"type":"list","args":["null","boolean","number","string"]}}]},{"type":"object","args":[{"name":"type","type":{"plain":"object"}},{"name":"args","type":{"type":"array","args":{"type":"object","args":[{"name":"name","type":"string"},{"name":"type","type":"type"}]}}}]},{"type":"object","args":[{"name":"type","type":{"plain":"array"}},{"name":"args","type":{"type":"list","args":["type",{"type":"array","args":"type"}]}}]},{"type":"object","args":[{"name":"type","type":{"plain":"list"}},{"name":"args","type":{"type":"array","args":"type"}}]}]}'\'''
-json <<< '{"type":"list","args":[{"plain":"type"},{"plain":"null"},{"plain":"boolean"},{"plain":"number"},{"plain":"string"},{"plain":"object"},{"plain":"array"},{"type":"object","args":[{"name":"plain","type":{"type":"list","args":["null","boolean","number","string"]}}]},{"type":"object","args":[{"name":"type","type":{"plain":"object"}},{"name":"args","type":{"type":"array","args":{"type":"object","args":[{"name":"name","type":"string"},{"name":"type","type":"type"}]}}}]},{"type":"object","args":[{"name":"type","type":{"plain":"array"}},{"name":"args","type":{"type":"list","args":["type",{"type":"array","args":"type"}]}}]},{"type":"object","args":[{"name":"type","type":{"plain":"list"}},{"name":"args","type":{"type":"array","args":"type"}}]}]}' 2>&1 ||
-echo 'command failed: json <<< '\''{"type":"list","args":[{"plain":"type"},{"plain":"null"},{"plain":"boolean"},{"plain":"number"},{"plain":"string"},{"plain":"object"},{"plain":"array"},{"type":"object","args":[{"name":"plain","type":{"type":"list","args":["null","boolean","number","string"]}}]},{"type":"object","args":[{"name":"type","type":{"plain":"object"}},{"name":"args","type":{"type":"array","args":{"type":"object","args":[{"name":"name","type":"string"},{"name":"type","type":"type"}]}}}]},{"type":"object","args":[{"name":"type","type":{"plain":"array"}},{"name":"args","type":{"type":"list","args":["type",{"type":"array","args":"type"}]}}]},{"type":"object","args":[{"name":"type","type":{"plain":"list"}},{"name":"args","type":{"type":"array","args":"type"}}]}]}'\'''
+echo '$ json json-type.json'
+json json-type.json 2>&1 ||
+echo 'command failed: json json-type.json'
+
+echo '$ json() { LD_LIBRARY_PATH=../lib ../src/json -V "$@"; }'
+json() { LD_LIBRARY_PATH=../lib ../src/json -V "$@"; } 2>&1 ||
+echo 'command failed: json() { LD_LIBRARY_PATH=../lib ../src/json -V "$@"; }'
+
+echo '$ json -Tv json-type.json'
+json -Tv json-type.json 2>&1 ||
+echo 'command failed: json -Tv json-type.json'
+
+echo '$ json -Tc json-type.json'
+json -Tc json-type.json 2>&1 ||
+echo 'command failed: json -Tc json-type.json'
+
+echo '$ json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json -V "$@"|LD_LIBRARY_PATH=../lib ../src/json --parse-only --verbose; }'
+json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json -V "$@"|LD_LIBRARY_PATH=../lib ../src/json --parse-only --verbose; } 2>&1 ||
+echo 'command failed: json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json -V "$@"|LD_LIBRARY_PATH=../lib ../src/json --parse-only --verbose; }'
+
+echo '$ json -Tp json-type.json'
+json -Tp json-type.json 2>&1 ||
+echo 'command failed: json -Tp json-type.json'
+
+echo '$ json -Ta json-type.json'
+json -Ta json-type.json 2>&1 ||
+echo 'command failed: json -Ta json-type.json'
 )
 

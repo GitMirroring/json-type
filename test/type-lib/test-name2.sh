@@ -27,7 +27,7 @@ u="${1:2}" ||
 u=""
 
 diff -u$u -L name2.old <(echo \
-'$ json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --from-ast-print --verbose --no-error; }
+'$ json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --literal-value --from-ast-print --verbose --no-error; }
 $ json <<< '\''{"name":"faa","fuu":null}'\''
 json: error: <stdin>:1:1: meta error: invalid "name" object: key of second argument is not "type"
 json: error: <stdin>:1:1: {"name":"faa","fuu":null}
@@ -209,9 +209,9 @@ json: error: <stdin>:1:23: {"name":"faa","type":["foo","bar"]}
 json: error: <stdin>:1:23:                       ^
 command failed: json <<< '\''{"name":"faa","type":["foo","bar"]}'\'''
 ) -L name2.new <(
-echo '$ json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --from-ast-print --verbose --no-error; }'
-json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --from-ast-print --verbose --no-error; } 2>&1 ||
-echo 'command failed: json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --from-ast-print --verbose --no-error; }'
+echo '$ json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --literal-value --from-ast-print --verbose --no-error; }'
+json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --literal-value --from-ast-print --verbose --no-error; } 2>&1 ||
+echo 'command failed: json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --literal-value --from-ast-print --verbose --no-error; }'
 
 echo '$ json <<< '\''{"name":"faa","fuu":null}'\'''
 json <<< '{"name":"faa","fuu":null}' 2>&1 ||

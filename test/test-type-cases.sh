@@ -127,7 +127,8 @@ for t in \
     84 \
     85 \
     86 \
-    87
+    87 \
+    88
 do
     test -z "$q" &&
     printf >&2 "%-$((w + 6))s " "test: type-cases:$t"

@@ -46,6 +46,8 @@ for t in \
     ascii2 \
     non-ascii \
     non-ascii2 \
+    non-ascii3 \
+    non-ascii4 \
     utf8 \
     utf8-2 \
     utf8-3 \

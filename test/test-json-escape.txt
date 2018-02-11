@@ -4810,6 +4810,1556 @@ json: error: <stdin>:1:1: ^
 command failed: echo -e '\xff'|json -b 3
 $
 
+--[ non-ascii3 ]----------------------------------------------------------------
+
+$ json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --no-validate-utf8 --escape-json --verbose "$@"|sed -n l; }
+#
+# # meta command:
+# $ for((k=0x80;k<0x100;k++));do printf -v v '%x' $k; c0="echo -ne '\x$v'"; for((b=1;b<3;b++));do c="$c0|json -b $b"; echo "$ $c"; eval "$c"; done; done
+#
+$ echo -ne '\x80'|json -b 1
+\200$
+$ echo -ne '\x80'|json -b 2
+\200$
+$ echo -ne '\x81'|json -b 1
+\201$
+$ echo -ne '\x81'|json -b 2
+\201$
+$ echo -ne '\x82'|json -b 1
+\202$
+$ echo -ne '\x82'|json -b 2
+\202$
+$ echo -ne '\x83'|json -b 1
+\203$
+$ echo -ne '\x83'|json -b 2
+\203$
+$ echo -ne '\x84'|json -b 1
+\204$
+$ echo -ne '\x84'|json -b 2
+\204$
+$ echo -ne '\x85'|json -b 1
+\205$
+$ echo -ne '\x85'|json -b 2
+\205$
+$ echo -ne '\x86'|json -b 1
+\206$
+$ echo -ne '\x86'|json -b 2
+\206$
+$ echo -ne '\x87'|json -b 1
+\207$
+$ echo -ne '\x87'|json -b 2
+\207$
+$ echo -ne '\x88'|json -b 1
+\210$
+$ echo -ne '\x88'|json -b 2
+\210$
+$ echo -ne '\x89'|json -b 1
+\211$
+$ echo -ne '\x89'|json -b 2
+\211$
+$ echo -ne '\x8a'|json -b 1
+\212$
+$ echo -ne '\x8a'|json -b 2
+\212$
+$ echo -ne '\x8b'|json -b 1
+\213$
+$ echo -ne '\x8b'|json -b 2
+\213$
+$ echo -ne '\x8c'|json -b 1
+\214$
+$ echo -ne '\x8c'|json -b 2
+\214$
+$ echo -ne '\x8d'|json -b 1
+\215$
+$ echo -ne '\x8d'|json -b 2
+\215$
+$ echo -ne '\x8e'|json -b 1
+\216$
+$ echo -ne '\x8e'|json -b 2
+\216$
+$ echo -ne '\x8f'|json -b 1
+\217$
+$ echo -ne '\x8f'|json -b 2
+\217$
+$ echo -ne '\x90'|json -b 1
+\220$
+$ echo -ne '\x90'|json -b 2
+\220$
+$ echo -ne '\x91'|json -b 1
+\221$
+$ echo -ne '\x91'|json -b 2
+\221$
+$ echo -ne '\x92'|json -b 1
+\222$
+$ echo -ne '\x92'|json -b 2
+\222$
+$ echo -ne '\x93'|json -b 1
+\223$
+$ echo -ne '\x93'|json -b 2
+\223$
+$ echo -ne '\x94'|json -b 1
+\224$
+$ echo -ne '\x94'|json -b 2
+\224$
+$ echo -ne '\x95'|json -b 1
+\225$
+$ echo -ne '\x95'|json -b 2
+\225$
+$ echo -ne '\x96'|json -b 1
+\226$
+$ echo -ne '\x96'|json -b 2
+\226$
+$ echo -ne '\x97'|json -b 1
+\227$
+$ echo -ne '\x97'|json -b 2
+\227$
+$ echo -ne '\x98'|json -b 1
+\230$
+$ echo -ne '\x98'|json -b 2
+\230$
+$ echo -ne '\x99'|json -b 1
+\231$
+$ echo -ne '\x99'|json -b 2
+\231$
+$ echo -ne '\x9a'|json -b 1
+\232$
+$ echo -ne '\x9a'|json -b 2
+\232$
+$ echo -ne '\x9b'|json -b 1
+\233$
+$ echo -ne '\x9b'|json -b 2
+\233$
+$ echo -ne '\x9c'|json -b 1
+\234$
+$ echo -ne '\x9c'|json -b 2
+\234$
+$ echo -ne '\x9d'|json -b 1
+\235$
+$ echo -ne '\x9d'|json -b 2
+\235$
+$ echo -ne '\x9e'|json -b 1
+\236$
+$ echo -ne '\x9e'|json -b 2
+\236$
+$ echo -ne '\x9f'|json -b 1
+\237$
+$ echo -ne '\x9f'|json -b 2
+\237$
+$ echo -ne '\xa0'|json -b 1
+\240$
+$ echo -ne '\xa0'|json -b 2
+\240$
+$ echo -ne '\xa1'|json -b 1
+\241$
+$ echo -ne '\xa1'|json -b 2
+\241$
+$ echo -ne '\xa2'|json -b 1
+\242$
+$ echo -ne '\xa2'|json -b 2
+\242$
+$ echo -ne '\xa3'|json -b 1
+\243$
+$ echo -ne '\xa3'|json -b 2
+\243$
+$ echo -ne '\xa4'|json -b 1
+\244$
+$ echo -ne '\xa4'|json -b 2
+\244$
+$ echo -ne '\xa5'|json -b 1
+\245$
+$ echo -ne '\xa5'|json -b 2
+\245$
+$ echo -ne '\xa6'|json -b 1
+\246$
+$ echo -ne '\xa6'|json -b 2
+\246$
+$ echo -ne '\xa7'|json -b 1
+\247$
+$ echo -ne '\xa7'|json -b 2
+\247$
+$ echo -ne '\xa8'|json -b 1
+\250$
+$ echo -ne '\xa8'|json -b 2
+\250$
+$ echo -ne '\xa9'|json -b 1
+\251$
+$ echo -ne '\xa9'|json -b 2
+\251$
+$ echo -ne '\xaa'|json -b 1
+\252$
+$ echo -ne '\xaa'|json -b 2
+\252$
+$ echo -ne '\xab'|json -b 1
+\253$
+$ echo -ne '\xab'|json -b 2
+\253$
+$ echo -ne '\xac'|json -b 1
+\254$
+$ echo -ne '\xac'|json -b 2
+\254$
+$ echo -ne '\xad'|json -b 1
+\255$
+$ echo -ne '\xad'|json -b 2
+\255$
+$ echo -ne '\xae'|json -b 1
+\256$
+$ echo -ne '\xae'|json -b 2
+\256$
+$ echo -ne '\xaf'|json -b 1
+\257$
+$ echo -ne '\xaf'|json -b 2
+\257$
+$ echo -ne '\xb0'|json -b 1
+\260$
+$ echo -ne '\xb0'|json -b 2
+\260$
+$ echo -ne '\xb1'|json -b 1
+\261$
+$ echo -ne '\xb1'|json -b 2
+\261$
+$ echo -ne '\xb2'|json -b 1
+\262$
+$ echo -ne '\xb2'|json -b 2
+\262$
+$ echo -ne '\xb3'|json -b 1
+\263$
+$ echo -ne '\xb3'|json -b 2
+\263$
+$ echo -ne '\xb4'|json -b 1
+\264$
+$ echo -ne '\xb4'|json -b 2
+\264$
+$ echo -ne '\xb5'|json -b 1
+\265$
+$ echo -ne '\xb5'|json -b 2
+\265$
+$ echo -ne '\xb6'|json -b 1
+\266$
+$ echo -ne '\xb6'|json -b 2
+\266$
+$ echo -ne '\xb7'|json -b 1
+\267$
+$ echo -ne '\xb7'|json -b 2
+\267$
+$ echo -ne '\xb8'|json -b 1
+\270$
+$ echo -ne '\xb8'|json -b 2
+\270$
+$ echo -ne '\xb9'|json -b 1
+\271$
+$ echo -ne '\xb9'|json -b 2
+\271$
+$ echo -ne '\xba'|json -b 1
+\272$
+$ echo -ne '\xba'|json -b 2
+\272$
+$ echo -ne '\xbb'|json -b 1
+\273$
+$ echo -ne '\xbb'|json -b 2
+\273$
+$ echo -ne '\xbc'|json -b 1
+\274$
+$ echo -ne '\xbc'|json -b 2
+\274$
+$ echo -ne '\xbd'|json -b 1
+\275$
+$ echo -ne '\xbd'|json -b 2
+\275$
+$ echo -ne '\xbe'|json -b 1
+\276$
+$ echo -ne '\xbe'|json -b 2
+\276$
+$ echo -ne '\xbf'|json -b 1
+\277$
+$ echo -ne '\xbf'|json -b 2
+\277$
+$ echo -ne '\xc0'|json -b 1
+\300$
+$ echo -ne '\xc0'|json -b 2
+\300$
+$ echo -ne '\xc1'|json -b 1
+\301$
+$ echo -ne '\xc1'|json -b 2
+\301$
+$ echo -ne '\xc2'|json -b 1
+\302$
+$ echo -ne '\xc2'|json -b 2
+\302$
+$ echo -ne '\xc3'|json -b 1
+\303$
+$ echo -ne '\xc3'|json -b 2
+\303$
+$ echo -ne '\xc4'|json -b 1
+\304$
+$ echo -ne '\xc4'|json -b 2
+\304$
+$ echo -ne '\xc5'|json -b 1
+\305$
+$ echo -ne '\xc5'|json -b 2
+\305$
+$ echo -ne '\xc6'|json -b 1
+\306$
+$ echo -ne '\xc6'|json -b 2
+\306$
+$ echo -ne '\xc7'|json -b 1
+\307$
+$ echo -ne '\xc7'|json -b 2
+\307$
+$ echo -ne '\xc8'|json -b 1
+\310$
+$ echo -ne '\xc8'|json -b 2
+\310$
+$ echo -ne '\xc9'|json -b 1
+\311$
+$ echo -ne '\xc9'|json -b 2
+\311$
+$ echo -ne '\xca'|json -b 1
+\312$
+$ echo -ne '\xca'|json -b 2
+\312$
+$ echo -ne '\xcb'|json -b 1
+\313$
+$ echo -ne '\xcb'|json -b 2
+\313$
+$ echo -ne '\xcc'|json -b 1
+\314$
+$ echo -ne '\xcc'|json -b 2
+\314$
+$ echo -ne '\xcd'|json -b 1
+\315$
+$ echo -ne '\xcd'|json -b 2
+\315$
+$ echo -ne '\xce'|json -b 1
+\316$
+$ echo -ne '\xce'|json -b 2
+\316$
+$ echo -ne '\xcf'|json -b 1
+\317$
+$ echo -ne '\xcf'|json -b 2
+\317$
+$ echo -ne '\xd0'|json -b 1
+\320$
+$ echo -ne '\xd0'|json -b 2
+\320$
+$ echo -ne '\xd1'|json -b 1
+\321$
+$ echo -ne '\xd1'|json -b 2
+\321$
+$ echo -ne '\xd2'|json -b 1
+\322$
+$ echo -ne '\xd2'|json -b 2
+\322$
+$ echo -ne '\xd3'|json -b 1
+\323$
+$ echo -ne '\xd3'|json -b 2
+\323$
+$ echo -ne '\xd4'|json -b 1
+\324$
+$ echo -ne '\xd4'|json -b 2
+\324$
+$ echo -ne '\xd5'|json -b 1
+\325$
+$ echo -ne '\xd5'|json -b 2
+\325$
+$ echo -ne '\xd6'|json -b 1
+\326$
+$ echo -ne '\xd6'|json -b 2
+\326$
+$ echo -ne '\xd7'|json -b 1
+\327$
+$ echo -ne '\xd7'|json -b 2
+\327$
+$ echo -ne '\xd8'|json -b 1
+\330$
+$ echo -ne '\xd8'|json -b 2
+\330$
+$ echo -ne '\xd9'|json -b 1
+\331$
+$ echo -ne '\xd9'|json -b 2
+\331$
+$ echo -ne '\xda'|json -b 1
+\332$
+$ echo -ne '\xda'|json -b 2
+\332$
+$ echo -ne '\xdb'|json -b 1
+\333$
+$ echo -ne '\xdb'|json -b 2
+\333$
+$ echo -ne '\xdc'|json -b 1
+\334$
+$ echo -ne '\xdc'|json -b 2
+\334$
+$ echo -ne '\xdd'|json -b 1
+\335$
+$ echo -ne '\xdd'|json -b 2
+\335$
+$ echo -ne '\xde'|json -b 1
+\336$
+$ echo -ne '\xde'|json -b 2
+\336$
+$ echo -ne '\xdf'|json -b 1
+\337$
+$ echo -ne '\xdf'|json -b 2
+\337$
+$ echo -ne '\xe0'|json -b 1
+\340$
+$ echo -ne '\xe0'|json -b 2
+\340$
+$ echo -ne '\xe1'|json -b 1
+\341$
+$ echo -ne '\xe1'|json -b 2
+\341$
+$ echo -ne '\xe2'|json -b 1
+\342$
+$ echo -ne '\xe2'|json -b 2
+\342$
+$ echo -ne '\xe3'|json -b 1
+\343$
+$ echo -ne '\xe3'|json -b 2
+\343$
+$ echo -ne '\xe4'|json -b 1
+\344$
+$ echo -ne '\xe4'|json -b 2
+\344$
+$ echo -ne '\xe5'|json -b 1
+\345$
+$ echo -ne '\xe5'|json -b 2
+\345$
+$ echo -ne '\xe6'|json -b 1
+\346$
+$ echo -ne '\xe6'|json -b 2
+\346$
+$ echo -ne '\xe7'|json -b 1
+\347$
+$ echo -ne '\xe7'|json -b 2
+\347$
+$ echo -ne '\xe8'|json -b 1
+\350$
+$ echo -ne '\xe8'|json -b 2
+\350$
+$ echo -ne '\xe9'|json -b 1
+\351$
+$ echo -ne '\xe9'|json -b 2
+\351$
+$ echo -ne '\xea'|json -b 1
+\352$
+$ echo -ne '\xea'|json -b 2
+\352$
+$ echo -ne '\xeb'|json -b 1
+\353$
+$ echo -ne '\xeb'|json -b 2
+\353$
+$ echo -ne '\xec'|json -b 1
+\354$
+$ echo -ne '\xec'|json -b 2
+\354$
+$ echo -ne '\xed'|json -b 1
+\355$
+$ echo -ne '\xed'|json -b 2
+\355$
+$ echo -ne '\xee'|json -b 1
+\356$
+$ echo -ne '\xee'|json -b 2
+\356$
+$ echo -ne '\xef'|json -b 1
+\357$
+$ echo -ne '\xef'|json -b 2
+\357$
+$ echo -ne '\xf0'|json -b 1
+\360$
+$ echo -ne '\xf0'|json -b 2
+\360$
+$ echo -ne '\xf1'|json -b 1
+\361$
+$ echo -ne '\xf1'|json -b 2
+\361$
+$ echo -ne '\xf2'|json -b 1
+\362$
+$ echo -ne '\xf2'|json -b 2
+\362$
+$ echo -ne '\xf3'|json -b 1
+\363$
+$ echo -ne '\xf3'|json -b 2
+\363$
+$ echo -ne '\xf4'|json -b 1
+\364$
+$ echo -ne '\xf4'|json -b 2
+\364$
+$ echo -ne '\xf5'|json -b 1
+\365$
+$ echo -ne '\xf5'|json -b 2
+\365$
+$ echo -ne '\xf6'|json -b 1
+\366$
+$ echo -ne '\xf6'|json -b 2
+\366$
+$ echo -ne '\xf7'|json -b 1
+\367$
+$ echo -ne '\xf7'|json -b 2
+\367$
+$ echo -ne '\xf8'|json -b 1
+\370$
+$ echo -ne '\xf8'|json -b 2
+\370$
+$ echo -ne '\xf9'|json -b 1
+\371$
+$ echo -ne '\xf9'|json -b 2
+\371$
+$ echo -ne '\xfa'|json -b 1
+\372$
+$ echo -ne '\xfa'|json -b 2
+\372$
+$ echo -ne '\xfb'|json -b 1
+\373$
+$ echo -ne '\xfb'|json -b 2
+\373$
+$ echo -ne '\xfc'|json -b 1
+\374$
+$ echo -ne '\xfc'|json -b 2
+\374$
+$ echo -ne '\xfd'|json -b 1
+\375$
+$ echo -ne '\xfd'|json -b 2
+\375$
+$ echo -ne '\xfe'|json -b 1
+\376$
+$ echo -ne '\xfe'|json -b 2
+\376$
+$ echo -ne '\xff'|json -b 1
+\377$
+$ echo -ne '\xff'|json -b 2
+\377$
+$
+
+--[ non-ascii4 ]----------------------------------------------------------------
+
+$ json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --no-validate-utf8 --escape-json --verbose "$@"|sed -n l; }
+#
+# # meta command:
+# $ for((k=0xc2;k<0xf5;k++)); do l=1; printf -v v '\\x%x' "$k"; [ "$k" -ge $((0xe0)) ] && { (( l++ )); v+='\xbf'; }; [ "$k" -ge $((0xf0)) ] && { (( l++ )); v+='\xbf'; }; for e in b f n r t; do c0="echo -ne '$v\\$e'|json"; for b in 1 $((l + 1)); do c="$c0 -b $b"; echo "$ $c"; eval "$c"; done; done; done
+#
+$ echo -ne '\xc2\b'|json -b 1
+\302\\b$
+$ echo -ne '\xc2\b'|json -b 2
+\302\\b$
+$ echo -ne '\xc2\f'|json -b 1
+\302\\f$
+$ echo -ne '\xc2\f'|json -b 2
+\302\\f$
+$ echo -ne '\xc2\n'|json -b 1
+\302\\n$
+$ echo -ne '\xc2\n'|json -b 2
+\302\\n$
+$ echo -ne '\xc2\r'|json -b 1
+\302\\r$
+$ echo -ne '\xc2\r'|json -b 2
+\302\\r$
+$ echo -ne '\xc2\t'|json -b 1
+\302\\t$
+$ echo -ne '\xc2\t'|json -b 2
+\302\\t$
+$ echo -ne '\xc3\b'|json -b 1
+\303\\b$
+$ echo -ne '\xc3\b'|json -b 2
+\303\\b$
+$ echo -ne '\xc3\f'|json -b 1
+\303\\f$
+$ echo -ne '\xc3\f'|json -b 2
+\303\\f$
+$ echo -ne '\xc3\n'|json -b 1
+\303\\n$
+$ echo -ne '\xc3\n'|json -b 2
+\303\\n$
+$ echo -ne '\xc3\r'|json -b 1
+\303\\r$
+$ echo -ne '\xc3\r'|json -b 2
+\303\\r$
+$ echo -ne '\xc3\t'|json -b 1
+\303\\t$
+$ echo -ne '\xc3\t'|json -b 2
+\303\\t$
+$ echo -ne '\xc4\b'|json -b 1
+\304\\b$
+$ echo -ne '\xc4\b'|json -b 2
+\304\\b$
+$ echo -ne '\xc4\f'|json -b 1
+\304\\f$
+$ echo -ne '\xc4\f'|json -b 2
+\304\\f$
+$ echo -ne '\xc4\n'|json -b 1
+\304\\n$
+$ echo -ne '\xc4\n'|json -b 2
+\304\\n$
+$ echo -ne '\xc4\r'|json -b 1
+\304\\r$
+$ echo -ne '\xc4\r'|json -b 2
+\304\\r$
+$ echo -ne '\xc4\t'|json -b 1
+\304\\t$
+$ echo -ne '\xc4\t'|json -b 2
+\304\\t$
+$ echo -ne '\xc5\b'|json -b 1
+\305\\b$
+$ echo -ne '\xc5\b'|json -b 2
+\305\\b$
+$ echo -ne '\xc5\f'|json -b 1
+\305\\f$
+$ echo -ne '\xc5\f'|json -b 2
+\305\\f$
+$ echo -ne '\xc5\n'|json -b 1
+\305\\n$
+$ echo -ne '\xc5\n'|json -b 2
+\305\\n$
+$ echo -ne '\xc5\r'|json -b 1
+\305\\r$
+$ echo -ne '\xc5\r'|json -b 2
+\305\\r$
+$ echo -ne '\xc5\t'|json -b 1
+\305\\t$
+$ echo -ne '\xc5\t'|json -b 2
+\305\\t$
+$ echo -ne '\xc6\b'|json -b 1
+\306\\b$
+$ echo -ne '\xc6\b'|json -b 2
+\306\\b$
+$ echo -ne '\xc6\f'|json -b 1
+\306\\f$
+$ echo -ne '\xc6\f'|json -b 2
+\306\\f$
+$ echo -ne '\xc6\n'|json -b 1
+\306\\n$
+$ echo -ne '\xc6\n'|json -b 2
+\306\\n$
+$ echo -ne '\xc6\r'|json -b 1
+\306\\r$
+$ echo -ne '\xc6\r'|json -b 2
+\306\\r$
+$ echo -ne '\xc6\t'|json -b 1
+\306\\t$
+$ echo -ne '\xc6\t'|json -b 2
+\306\\t$
+$ echo -ne '\xc7\b'|json -b 1
+\307\\b$
+$ echo -ne '\xc7\b'|json -b 2
+\307\\b$
+$ echo -ne '\xc7\f'|json -b 1
+\307\\f$
+$ echo -ne '\xc7\f'|json -b 2
+\307\\f$
+$ echo -ne '\xc7\n'|json -b 1
+\307\\n$
+$ echo -ne '\xc7\n'|json -b 2
+\307\\n$
+$ echo -ne '\xc7\r'|json -b 1
+\307\\r$
+$ echo -ne '\xc7\r'|json -b 2
+\307\\r$
+$ echo -ne '\xc7\t'|json -b 1
+\307\\t$
+$ echo -ne '\xc7\t'|json -b 2
+\307\\t$
+$ echo -ne '\xc8\b'|json -b 1
+\310\\b$
+$ echo -ne '\xc8\b'|json -b 2
+\310\\b$
+$ echo -ne '\xc8\f'|json -b 1
+\310\\f$
+$ echo -ne '\xc8\f'|json -b 2
+\310\\f$
+$ echo -ne '\xc8\n'|json -b 1
+\310\\n$
+$ echo -ne '\xc8\n'|json -b 2
+\310\\n$
+$ echo -ne '\xc8\r'|json -b 1
+\310\\r$
+$ echo -ne '\xc8\r'|json -b 2
+\310\\r$
+$ echo -ne '\xc8\t'|json -b 1
+\310\\t$
+$ echo -ne '\xc8\t'|json -b 2
+\310\\t$
+$ echo -ne '\xc9\b'|json -b 1
+\311\\b$
+$ echo -ne '\xc9\b'|json -b 2
+\311\\b$
+$ echo -ne '\xc9\f'|json -b 1
+\311\\f$
+$ echo -ne '\xc9\f'|json -b 2
+\311\\f$
+$ echo -ne '\xc9\n'|json -b 1
+\311\\n$
+$ echo -ne '\xc9\n'|json -b 2
+\311\\n$
+$ echo -ne '\xc9\r'|json -b 1
+\311\\r$
+$ echo -ne '\xc9\r'|json -b 2
+\311\\r$
+$ echo -ne '\xc9\t'|json -b 1
+\311\\t$
+$ echo -ne '\xc9\t'|json -b 2
+\311\\t$
+$ echo -ne '\xca\b'|json -b 1
+\312\\b$
+$ echo -ne '\xca\b'|json -b 2
+\312\\b$
+$ echo -ne '\xca\f'|json -b 1
+\312\\f$
+$ echo -ne '\xca\f'|json -b 2
+\312\\f$
+$ echo -ne '\xca\n'|json -b 1
+\312\\n$
+$ echo -ne '\xca\n'|json -b 2
+\312\\n$
+$ echo -ne '\xca\r'|json -b 1
+\312\\r$
+$ echo -ne '\xca\r'|json -b 2
+\312\\r$
+$ echo -ne '\xca\t'|json -b 1
+\312\\t$
+$ echo -ne '\xca\t'|json -b 2
+\312\\t$
+$ echo -ne '\xcb\b'|json -b 1
+\313\\b$
+$ echo -ne '\xcb\b'|json -b 2
+\313\\b$
+$ echo -ne '\xcb\f'|json -b 1
+\313\\f$
+$ echo -ne '\xcb\f'|json -b 2
+\313\\f$
+$ echo -ne '\xcb\n'|json -b 1
+\313\\n$
+$ echo -ne '\xcb\n'|json -b 2
+\313\\n$
+$ echo -ne '\xcb\r'|json -b 1
+\313\\r$
+$ echo -ne '\xcb\r'|json -b 2
+\313\\r$
+$ echo -ne '\xcb\t'|json -b 1
+\313\\t$
+$ echo -ne '\xcb\t'|json -b 2
+\313\\t$
+$ echo -ne '\xcc\b'|json -b 1
+\314\\b$
+$ echo -ne '\xcc\b'|json -b 2
+\314\\b$
+$ echo -ne '\xcc\f'|json -b 1
+\314\\f$
+$ echo -ne '\xcc\f'|json -b 2
+\314\\f$
+$ echo -ne '\xcc\n'|json -b 1
+\314\\n$
+$ echo -ne '\xcc\n'|json -b 2
+\314\\n$
+$ echo -ne '\xcc\r'|json -b 1
+\314\\r$
+$ echo -ne '\xcc\r'|json -b 2
+\314\\r$
+$ echo -ne '\xcc\t'|json -b 1
+\314\\t$
+$ echo -ne '\xcc\t'|json -b 2
+\314\\t$
+$ echo -ne '\xcd\b'|json -b 1
+\315\\b$
+$ echo -ne '\xcd\b'|json -b 2
+\315\\b$
+$ echo -ne '\xcd\f'|json -b 1
+\315\\f$
+$ echo -ne '\xcd\f'|json -b 2
+\315\\f$
+$ echo -ne '\xcd\n'|json -b 1
+\315\\n$
+$ echo -ne '\xcd\n'|json -b 2
+\315\\n$
+$ echo -ne '\xcd\r'|json -b 1
+\315\\r$
+$ echo -ne '\xcd\r'|json -b 2
+\315\\r$
+$ echo -ne '\xcd\t'|json -b 1
+\315\\t$
+$ echo -ne '\xcd\t'|json -b 2
+\315\\t$
+$ echo -ne '\xce\b'|json -b 1
+\316\\b$
+$ echo -ne '\xce\b'|json -b 2
+\316\\b$
+$ echo -ne '\xce\f'|json -b 1
+\316\\f$
+$ echo -ne '\xce\f'|json -b 2
+\316\\f$
+$ echo -ne '\xce\n'|json -b 1
+\316\\n$
+$ echo -ne '\xce\n'|json -b 2
+\316\\n$
+$ echo -ne '\xce\r'|json -b 1
+\316\\r$
+$ echo -ne '\xce\r'|json -b 2
+\316\\r$
+$ echo -ne '\xce\t'|json -b 1
+\316\\t$
+$ echo -ne '\xce\t'|json -b 2
+\316\\t$
+$ echo -ne '\xcf\b'|json -b 1
+\317\\b$
+$ echo -ne '\xcf\b'|json -b 2
+\317\\b$
+$ echo -ne '\xcf\f'|json -b 1
+\317\\f$
+$ echo -ne '\xcf\f'|json -b 2
+\317\\f$
+$ echo -ne '\xcf\n'|json -b 1
+\317\\n$
+$ echo -ne '\xcf\n'|json -b 2
+\317\\n$
+$ echo -ne '\xcf\r'|json -b 1
+\317\\r$
+$ echo -ne '\xcf\r'|json -b 2
+\317\\r$
+$ echo -ne '\xcf\t'|json -b 1
+\317\\t$
+$ echo -ne '\xcf\t'|json -b 2
+\317\\t$
+$ echo -ne '\xd0\b'|json -b 1
+\320\\b$
+$ echo -ne '\xd0\b'|json -b 2
+\320\\b$
+$ echo -ne '\xd0\f'|json -b 1
+\320\\f$
+$ echo -ne '\xd0\f'|json -b 2
+\320\\f$
+$ echo -ne '\xd0\n'|json -b 1
+\320\\n$
+$ echo -ne '\xd0\n'|json -b 2
+\320\\n$
+$ echo -ne '\xd0\r'|json -b 1
+\320\\r$
+$ echo -ne '\xd0\r'|json -b 2
+\320\\r$
+$ echo -ne '\xd0\t'|json -b 1
+\320\\t$
+$ echo -ne '\xd0\t'|json -b 2
+\320\\t$
+$ echo -ne '\xd1\b'|json -b 1
+\321\\b$
+$ echo -ne '\xd1\b'|json -b 2
+\321\\b$
+$ echo -ne '\xd1\f'|json -b 1
+\321\\f$
+$ echo -ne '\xd1\f'|json -b 2
+\321\\f$
+$ echo -ne '\xd1\n'|json -b 1
+\321\\n$
+$ echo -ne '\xd1\n'|json -b 2
+\321\\n$
+$ echo -ne '\xd1\r'|json -b 1
+\321\\r$
+$ echo -ne '\xd1\r'|json -b 2
+\321\\r$
+$ echo -ne '\xd1\t'|json -b 1
+\321\\t$
+$ echo -ne '\xd1\t'|json -b 2
+\321\\t$
+$ echo -ne '\xd2\b'|json -b 1
+\322\\b$
+$ echo -ne '\xd2\b'|json -b 2
+\322\\b$
+$ echo -ne '\xd2\f'|json -b 1
+\322\\f$
+$ echo -ne '\xd2\f'|json -b 2
+\322\\f$
+$ echo -ne '\xd2\n'|json -b 1
+\322\\n$
+$ echo -ne '\xd2\n'|json -b 2
+\322\\n$
+$ echo -ne '\xd2\r'|json -b 1
+\322\\r$
+$ echo -ne '\xd2\r'|json -b 2
+\322\\r$
+$ echo -ne '\xd2\t'|json -b 1
+\322\\t$
+$ echo -ne '\xd2\t'|json -b 2
+\322\\t$
+$ echo -ne '\xd3\b'|json -b 1
+\323\\b$
+$ echo -ne '\xd3\b'|json -b 2
+\323\\b$
+$ echo -ne '\xd3\f'|json -b 1
+\323\\f$
+$ echo -ne '\xd3\f'|json -b 2
+\323\\f$
+$ echo -ne '\xd3\n'|json -b 1
+\323\\n$
+$ echo -ne '\xd3\n'|json -b 2
+\323\\n$
+$ echo -ne '\xd3\r'|json -b 1
+\323\\r$
+$ echo -ne '\xd3\r'|json -b 2
+\323\\r$
+$ echo -ne '\xd3\t'|json -b 1
+\323\\t$
+$ echo -ne '\xd3\t'|json -b 2
+\323\\t$
+$ echo -ne '\xd4\b'|json -b 1
+\324\\b$
+$ echo -ne '\xd4\b'|json -b 2
+\324\\b$
+$ echo -ne '\xd4\f'|json -b 1
+\324\\f$
+$ echo -ne '\xd4\f'|json -b 2
+\324\\f$
+$ echo -ne '\xd4\n'|json -b 1
+\324\\n$
+$ echo -ne '\xd4\n'|json -b 2
+\324\\n$
+$ echo -ne '\xd4\r'|json -b 1
+\324\\r$
+$ echo -ne '\xd4\r'|json -b 2
+\324\\r$
+$ echo -ne '\xd4\t'|json -b 1
+\324\\t$
+$ echo -ne '\xd4\t'|json -b 2
+\324\\t$
+$ echo -ne '\xd5\b'|json -b 1
+\325\\b$
+$ echo -ne '\xd5\b'|json -b 2
+\325\\b$
+$ echo -ne '\xd5\f'|json -b 1
+\325\\f$
+$ echo -ne '\xd5\f'|json -b 2
+\325\\f$
+$ echo -ne '\xd5\n'|json -b 1
+\325\\n$
+$ echo -ne '\xd5\n'|json -b 2
+\325\\n$
+$ echo -ne '\xd5\r'|json -b 1
+\325\\r$
+$ echo -ne '\xd5\r'|json -b 2
+\325\\r$
+$ echo -ne '\xd5\t'|json -b 1
+\325\\t$
+$ echo -ne '\xd5\t'|json -b 2
+\325\\t$
+$ echo -ne '\xd6\b'|json -b 1
+\326\\b$
+$ echo -ne '\xd6\b'|json -b 2
+\326\\b$
+$ echo -ne '\xd6\f'|json -b 1
+\326\\f$
+$ echo -ne '\xd6\f'|json -b 2
+\326\\f$
+$ echo -ne '\xd6\n'|json -b 1
+\326\\n$
+$ echo -ne '\xd6\n'|json -b 2
+\326\\n$
+$ echo -ne '\xd6\r'|json -b 1
+\326\\r$
+$ echo -ne '\xd6\r'|json -b 2
+\326\\r$
+$ echo -ne '\xd6\t'|json -b 1
+\326\\t$
+$ echo -ne '\xd6\t'|json -b 2
+\326\\t$
+$ echo -ne '\xd7\b'|json -b 1
+\327\\b$
+$ echo -ne '\xd7\b'|json -b 2
+\327\\b$
+$ echo -ne '\xd7\f'|json -b 1
+\327\\f$
+$ echo -ne '\xd7\f'|json -b 2
+\327\\f$
+$ echo -ne '\xd7\n'|json -b 1
+\327\\n$
+$ echo -ne '\xd7\n'|json -b 2
+\327\\n$
+$ echo -ne '\xd7\r'|json -b 1
+\327\\r$
+$ echo -ne '\xd7\r'|json -b 2
+\327\\r$
+$ echo -ne '\xd7\t'|json -b 1
+\327\\t$
+$ echo -ne '\xd7\t'|json -b 2
+\327\\t$
+$ echo -ne '\xd8\b'|json -b 1
+\330\\b$
+$ echo -ne '\xd8\b'|json -b 2
+\330\\b$
+$ echo -ne '\xd8\f'|json -b 1
+\330\\f$
+$ echo -ne '\xd8\f'|json -b 2
+\330\\f$
+$ echo -ne '\xd8\n'|json -b 1
+\330\\n$
+$ echo -ne '\xd8\n'|json -b 2
+\330\\n$
+$ echo -ne '\xd8\r'|json -b 1
+\330\\r$
+$ echo -ne '\xd8\r'|json -b 2
+\330\\r$
+$ echo -ne '\xd8\t'|json -b 1
+\330\\t$
+$ echo -ne '\xd8\t'|json -b 2
+\330\\t$
+$ echo -ne '\xd9\b'|json -b 1
+\331\\b$
+$ echo -ne '\xd9\b'|json -b 2
+\331\\b$
+$ echo -ne '\xd9\f'|json -b 1
+\331\\f$
+$ echo -ne '\xd9\f'|json -b 2
+\331\\f$
+$ echo -ne '\xd9\n'|json -b 1
+\331\\n$
+$ echo -ne '\xd9\n'|json -b 2
+\331\\n$
+$ echo -ne '\xd9\r'|json -b 1
+\331\\r$
+$ echo -ne '\xd9\r'|json -b 2
+\331\\r$
+$ echo -ne '\xd9\t'|json -b 1
+\331\\t$
+$ echo -ne '\xd9\t'|json -b 2
+\331\\t$
+$ echo -ne '\xda\b'|json -b 1
+\332\\b$
+$ echo -ne '\xda\b'|json -b 2
+\332\\b$
+$ echo -ne '\xda\f'|json -b 1
+\332\\f$
+$ echo -ne '\xda\f'|json -b 2
+\332\\f$
+$ echo -ne '\xda\n'|json -b 1
+\332\\n$
+$ echo -ne '\xda\n'|json -b 2
+\332\\n$
+$ echo -ne '\xda\r'|json -b 1
+\332\\r$
+$ echo -ne '\xda\r'|json -b 2
+\332\\r$
+$ echo -ne '\xda\t'|json -b 1
+\332\\t$
+$ echo -ne '\xda\t'|json -b 2
+\332\\t$
+$ echo -ne '\xdb\b'|json -b 1
+\333\\b$
+$ echo -ne '\xdb\b'|json -b 2
+\333\\b$
+$ echo -ne '\xdb\f'|json -b 1
+\333\\f$
+$ echo -ne '\xdb\f'|json -b 2
+\333\\f$
+$ echo -ne '\xdb\n'|json -b 1
+\333\\n$
+$ echo -ne '\xdb\n'|json -b 2
+\333\\n$
+$ echo -ne '\xdb\r'|json -b 1
+\333\\r$
+$ echo -ne '\xdb\r'|json -b 2
+\333\\r$
+$ echo -ne '\xdb\t'|json -b 1
+\333\\t$
+$ echo -ne '\xdb\t'|json -b 2
+\333\\t$
+$ echo -ne '\xdc\b'|json -b 1
+\334\\b$
+$ echo -ne '\xdc\b'|json -b 2
+\334\\b$
+$ echo -ne '\xdc\f'|json -b 1
+\334\\f$
+$ echo -ne '\xdc\f'|json -b 2
+\334\\f$
+$ echo -ne '\xdc\n'|json -b 1
+\334\\n$
+$ echo -ne '\xdc\n'|json -b 2
+\334\\n$
+$ echo -ne '\xdc\r'|json -b 1
+\334\\r$
+$ echo -ne '\xdc\r'|json -b 2
+\334\\r$
+$ echo -ne '\xdc\t'|json -b 1
+\334\\t$
+$ echo -ne '\xdc\t'|json -b 2
+\334\\t$
+$ echo -ne '\xdd\b'|json -b 1
+\335\\b$
+$ echo -ne '\xdd\b'|json -b 2
+\335\\b$
+$ echo -ne '\xdd\f'|json -b 1
+\335\\f$
+$ echo -ne '\xdd\f'|json -b 2
+\335\\f$
+$ echo -ne '\xdd\n'|json -b 1
+\335\\n$
+$ echo -ne '\xdd\n'|json -b 2
+\335\\n$
+$ echo -ne '\xdd\r'|json -b 1
+\335\\r$
+$ echo -ne '\xdd\r'|json -b 2
+\335\\r$
+$ echo -ne '\xdd\t'|json -b 1
+\335\\t$
+$ echo -ne '\xdd\t'|json -b 2
+\335\\t$
+$ echo -ne '\xde\b'|json -b 1
+\336\\b$
+$ echo -ne '\xde\b'|json -b 2
+\336\\b$
+$ echo -ne '\xde\f'|json -b 1
+\336\\f$
+$ echo -ne '\xde\f'|json -b 2
+\336\\f$
+$ echo -ne '\xde\n'|json -b 1
+\336\\n$
+$ echo -ne '\xde\n'|json -b 2
+\336\\n$
+$ echo -ne '\xde\r'|json -b 1
+\336\\r$
+$ echo -ne '\xde\r'|json -b 2
+\336\\r$
+$ echo -ne '\xde\t'|json -b 1
+\336\\t$
+$ echo -ne '\xde\t'|json -b 2
+\336\\t$
+$ echo -ne '\xdf\b'|json -b 1
+\337\\b$
+$ echo -ne '\xdf\b'|json -b 2
+\337\\b$
+$ echo -ne '\xdf\f'|json -b 1
+\337\\f$
+$ echo -ne '\xdf\f'|json -b 2
+\337\\f$
+$ echo -ne '\xdf\n'|json -b 1
+\337\\n$
+$ echo -ne '\xdf\n'|json -b 2
+\337\\n$
+$ echo -ne '\xdf\r'|json -b 1
+\337\\r$
+$ echo -ne '\xdf\r'|json -b 2
+\337\\r$
+$ echo -ne '\xdf\t'|json -b 1
+\337\\t$
+$ echo -ne '\xdf\t'|json -b 2
+\337\\t$
+$ echo -ne '\xe0\xbf\b'|json -b 1
+\340\277\\b$
+$ echo -ne '\xe0\xbf\b'|json -b 3
+\340\277\\b$
+$ echo -ne '\xe0\xbf\f'|json -b 1
+\340\277\\f$
+$ echo -ne '\xe0\xbf\f'|json -b 3
+\340\277\\f$
+$ echo -ne '\xe0\xbf\n'|json -b 1
+\340\277\\n$
+$ echo -ne '\xe0\xbf\n'|json -b 3
+\340\277\\n$
+$ echo -ne '\xe0\xbf\r'|json -b 1
+\340\277\\r$
+$ echo -ne '\xe0\xbf\r'|json -b 3
+\340\277\\r$
+$ echo -ne '\xe0\xbf\t'|json -b 1
+\340\277\\t$
+$ echo -ne '\xe0\xbf\t'|json -b 3
+\340\277\\t$
+$ echo -ne '\xe1\xbf\b'|json -b 1
+\341\277\\b$
+$ echo -ne '\xe1\xbf\b'|json -b 3
+\341\277\\b$
+$ echo -ne '\xe1\xbf\f'|json -b 1
+\341\277\\f$
+$ echo -ne '\xe1\xbf\f'|json -b 3
+\341\277\\f$
+$ echo -ne '\xe1\xbf\n'|json -b 1
+\341\277\\n$
+$ echo -ne '\xe1\xbf\n'|json -b 3
+\341\277\\n$
+$ echo -ne '\xe1\xbf\r'|json -b 1
+\341\277\\r$
+$ echo -ne '\xe1\xbf\r'|json -b 3
+\341\277\\r$
+$ echo -ne '\xe1\xbf\t'|json -b 1
+\341\277\\t$
+$ echo -ne '\xe1\xbf\t'|json -b 3
+\341\277\\t$
+$ echo -ne '\xe2\xbf\b'|json -b 1
+\342\277\\b$
+$ echo -ne '\xe2\xbf\b'|json -b 3
+\342\277\\b$
+$ echo -ne '\xe2\xbf\f'|json -b 1
+\342\277\\f$
+$ echo -ne '\xe2\xbf\f'|json -b 3
+\342\277\\f$
+$ echo -ne '\xe2\xbf\n'|json -b 1
+\342\277\\n$
+$ echo -ne '\xe2\xbf\n'|json -b 3
+\342\277\\n$
+$ echo -ne '\xe2\xbf\r'|json -b 1
+\342\277\\r$
+$ echo -ne '\xe2\xbf\r'|json -b 3
+\342\277\\r$
+$ echo -ne '\xe2\xbf\t'|json -b 1
+\342\277\\t$
+$ echo -ne '\xe2\xbf\t'|json -b 3
+\342\277\\t$
+$ echo -ne '\xe3\xbf\b'|json -b 1
+\343\277\\b$
+$ echo -ne '\xe3\xbf\b'|json -b 3
+\343\277\\b$
+$ echo -ne '\xe3\xbf\f'|json -b 1
+\343\277\\f$
+$ echo -ne '\xe3\xbf\f'|json -b 3
+\343\277\\f$
+$ echo -ne '\xe3\xbf\n'|json -b 1
+\343\277\\n$
+$ echo -ne '\xe3\xbf\n'|json -b 3
+\343\277\\n$
+$ echo -ne '\xe3\xbf\r'|json -b 1
+\343\277\\r$
+$ echo -ne '\xe3\xbf\r'|json -b 3
+\343\277\\r$
+$ echo -ne '\xe3\xbf\t'|json -b 1
+\343\277\\t$
+$ echo -ne '\xe3\xbf\t'|json -b 3
+\343\277\\t$
+$ echo -ne '\xe4\xbf\b'|json -b 1
+\344\277\\b$
+$ echo -ne '\xe4\xbf\b'|json -b 3
+\344\277\\b$
+$ echo -ne '\xe4\xbf\f'|json -b 1
+\344\277\\f$
+$ echo -ne '\xe4\xbf\f'|json -b 3
+\344\277\\f$
+$ echo -ne '\xe4\xbf\n'|json -b 1
+\344\277\\n$
+$ echo -ne '\xe4\xbf\n'|json -b 3
+\344\277\\n$
+$ echo -ne '\xe4\xbf\r'|json -b 1
+\344\277\\r$
+$ echo -ne '\xe4\xbf\r'|json -b 3
+\344\277\\r$
+$ echo -ne '\xe4\xbf\t'|json -b 1
+\344\277\\t$
+$ echo -ne '\xe4\xbf\t'|json -b 3
+\344\277\\t$
+$ echo -ne '\xe5\xbf\b'|json -b 1
+\345\277\\b$
+$ echo -ne '\xe5\xbf\b'|json -b 3
+\345\277\\b$
+$ echo -ne '\xe5\xbf\f'|json -b 1
+\345\277\\f$
+$ echo -ne '\xe5\xbf\f'|json -b 3
+\345\277\\f$
+$ echo -ne '\xe5\xbf\n'|json -b 1
+\345\277\\n$
+$ echo -ne '\xe5\xbf\n'|json -b 3
+\345\277\\n$
+$ echo -ne '\xe5\xbf\r'|json -b 1
+\345\277\\r$
+$ echo -ne '\xe5\xbf\r'|json -b 3
+\345\277\\r$
+$ echo -ne '\xe5\xbf\t'|json -b 1
+\345\277\\t$
+$ echo -ne '\xe5\xbf\t'|json -b 3
+\345\277\\t$
+$ echo -ne '\xe6\xbf\b'|json -b 1
+\346\277\\b$
+$ echo -ne '\xe6\xbf\b'|json -b 3
+\346\277\\b$
+$ echo -ne '\xe6\xbf\f'|json -b 1
+\346\277\\f$
+$ echo -ne '\xe6\xbf\f'|json -b 3
+\346\277\\f$
+$ echo -ne '\xe6\xbf\n'|json -b 1
+\346\277\\n$
+$ echo -ne '\xe6\xbf\n'|json -b 3
+\346\277\\n$
+$ echo -ne '\xe6\xbf\r'|json -b 1
+\346\277\\r$
+$ echo -ne '\xe6\xbf\r'|json -b 3
+\346\277\\r$
+$ echo -ne '\xe6\xbf\t'|json -b 1
+\346\277\\t$
+$ echo -ne '\xe6\xbf\t'|json -b 3
+\346\277\\t$
+$ echo -ne '\xe7\xbf\b'|json -b 1
+\347\277\\b$
+$ echo -ne '\xe7\xbf\b'|json -b 3
+\347\277\\b$
+$ echo -ne '\xe7\xbf\f'|json -b 1
+\347\277\\f$
+$ echo -ne '\xe7\xbf\f'|json -b 3
+\347\277\\f$
+$ echo -ne '\xe7\xbf\n'|json -b 1
+\347\277\\n$
+$ echo -ne '\xe7\xbf\n'|json -b 3
+\347\277\\n$
+$ echo -ne '\xe7\xbf\r'|json -b 1
+\347\277\\r$
+$ echo -ne '\xe7\xbf\r'|json -b 3
+\347\277\\r$
+$ echo -ne '\xe7\xbf\t'|json -b 1
+\347\277\\t$
+$ echo -ne '\xe7\xbf\t'|json -b 3
+\347\277\\t$
+$ echo -ne '\xe8\xbf\b'|json -b 1
+\350\277\\b$
+$ echo -ne '\xe8\xbf\b'|json -b 3
+\350\277\\b$
+$ echo -ne '\xe8\xbf\f'|json -b 1
+\350\277\\f$
+$ echo -ne '\xe8\xbf\f'|json -b 3
+\350\277\\f$
+$ echo -ne '\xe8\xbf\n'|json -b 1
+\350\277\\n$
+$ echo -ne '\xe8\xbf\n'|json -b 3
+\350\277\\n$
+$ echo -ne '\xe8\xbf\r'|json -b 1
+\350\277\\r$
+$ echo -ne '\xe8\xbf\r'|json -b 3
+\350\277\\r$
+$ echo -ne '\xe8\xbf\t'|json -b 1
+\350\277\\t$
+$ echo -ne '\xe8\xbf\t'|json -b 3
+\350\277\\t$
+$ echo -ne '\xe9\xbf\b'|json -b 1
+\351\277\\b$
+$ echo -ne '\xe9\xbf\b'|json -b 3
+\351\277\\b$
+$ echo -ne '\xe9\xbf\f'|json -b 1
+\351\277\\f$
+$ echo -ne '\xe9\xbf\f'|json -b 3
+\351\277\\f$
+$ echo -ne '\xe9\xbf\n'|json -b 1
+\351\277\\n$
+$ echo -ne '\xe9\xbf\n'|json -b 3
+\351\277\\n$
+$ echo -ne '\xe9\xbf\r'|json -b 1
+\351\277\\r$
+$ echo -ne '\xe9\xbf\r'|json -b 3
+\351\277\\r$
+$ echo -ne '\xe9\xbf\t'|json -b 1
+\351\277\\t$
+$ echo -ne '\xe9\xbf\t'|json -b 3
+\351\277\\t$
+$ echo -ne '\xea\xbf\b'|json -b 1
+\352\277\\b$
+$ echo -ne '\xea\xbf\b'|json -b 3
+\352\277\\b$
+$ echo -ne '\xea\xbf\f'|json -b 1
+\352\277\\f$
+$ echo -ne '\xea\xbf\f'|json -b 3
+\352\277\\f$
+$ echo -ne '\xea\xbf\n'|json -b 1
+\352\277\\n$
+$ echo -ne '\xea\xbf\n'|json -b 3
+\352\277\\n$
+$ echo -ne '\xea\xbf\r'|json -b 1
+\352\277\\r$
+$ echo -ne '\xea\xbf\r'|json -b 3
+\352\277\\r$
+$ echo -ne '\xea\xbf\t'|json -b 1
+\352\277\\t$
+$ echo -ne '\xea\xbf\t'|json -b 3
+\352\277\\t$
+$ echo -ne '\xeb\xbf\b'|json -b 1
+\353\277\\b$
+$ echo -ne '\xeb\xbf\b'|json -b 3
+\353\277\\b$
+$ echo -ne '\xeb\xbf\f'|json -b 1
+\353\277\\f$
+$ echo -ne '\xeb\xbf\f'|json -b 3
+\353\277\\f$
+$ echo -ne '\xeb\xbf\n'|json -b 1
+\353\277\\n$
+$ echo -ne '\xeb\xbf\n'|json -b 3
+\353\277\\n$
+$ echo -ne '\xeb\xbf\r'|json -b 1
+\353\277\\r$
+$ echo -ne '\xeb\xbf\r'|json -b 3
+\353\277\\r$
+$ echo -ne '\xeb\xbf\t'|json -b 1
+\353\277\\t$
+$ echo -ne '\xeb\xbf\t'|json -b 3
+\353\277\\t$
+$ echo -ne '\xec\xbf\b'|json -b 1
+\354\277\\b$
+$ echo -ne '\xec\xbf\b'|json -b 3
+\354\277\\b$
+$ echo -ne '\xec\xbf\f'|json -b 1
+\354\277\\f$
+$ echo -ne '\xec\xbf\f'|json -b 3
+\354\277\\f$
+$ echo -ne '\xec\xbf\n'|json -b 1
+\354\277\\n$
+$ echo -ne '\xec\xbf\n'|json -b 3
+\354\277\\n$
+$ echo -ne '\xec\xbf\r'|json -b 1
+\354\277\\r$
+$ echo -ne '\xec\xbf\r'|json -b 3
+\354\277\\r$
+$ echo -ne '\xec\xbf\t'|json -b 1
+\354\277\\t$
+$ echo -ne '\xec\xbf\t'|json -b 3
+\354\277\\t$
+$ echo -ne '\xed\xbf\b'|json -b 1
+\355\277\\b$
+$ echo -ne '\xed\xbf\b'|json -b 3
+\355\277\\b$
+$ echo -ne '\xed\xbf\f'|json -b 1
+\355\277\\f$
+$ echo -ne '\xed\xbf\f'|json -b 3
+\355\277\\f$
+$ echo -ne '\xed\xbf\n'|json -b 1
+\355\277\\n$
+$ echo -ne '\xed\xbf\n'|json -b 3
+\355\277\\n$
+$ echo -ne '\xed\xbf\r'|json -b 1
+\355\277\\r$
+$ echo -ne '\xed\xbf\r'|json -b 3
+\355\277\\r$
+$ echo -ne '\xed\xbf\t'|json -b 1
+\355\277\\t$
+$ echo -ne '\xed\xbf\t'|json -b 3
+\355\277\\t$
+$ echo -ne '\xee\xbf\b'|json -b 1
+\356\277\\b$
+$ echo -ne '\xee\xbf\b'|json -b 3
+\356\277\\b$
+$ echo -ne '\xee\xbf\f'|json -b 1
+\356\277\\f$
+$ echo -ne '\xee\xbf\f'|json -b 3
+\356\277\\f$
+$ echo -ne '\xee\xbf\n'|json -b 1
+\356\277\\n$
+$ echo -ne '\xee\xbf\n'|json -b 3
+\356\277\\n$
+$ echo -ne '\xee\xbf\r'|json -b 1
+\356\277\\r$
+$ echo -ne '\xee\xbf\r'|json -b 3
+\356\277\\r$
+$ echo -ne '\xee\xbf\t'|json -b 1
+\356\277\\t$
+$ echo -ne '\xee\xbf\t'|json -b 3
+\356\277\\t$
+$ echo -ne '\xef\xbf\b'|json -b 1
+\357\277\\b$
+$ echo -ne '\xef\xbf\b'|json -b 3
+\357\277\\b$
+$ echo -ne '\xef\xbf\f'|json -b 1
+\357\277\\f$
+$ echo -ne '\xef\xbf\f'|json -b 3
+\357\277\\f$
+$ echo -ne '\xef\xbf\n'|json -b 1
+\357\277\\n$
+$ echo -ne '\xef\xbf\n'|json -b 3
+\357\277\\n$
+$ echo -ne '\xef\xbf\r'|json -b 1
+\357\277\\r$
+$ echo -ne '\xef\xbf\r'|json -b 3
+\357\277\\r$
+$ echo -ne '\xef\xbf\t'|json -b 1
+\357\277\\t$
+$ echo -ne '\xef\xbf\t'|json -b 3
+\357\277\\t$
+$ echo -ne '\xf0\xbf\xbf\b'|json -b 1
+\360\277\277\\b$
+$ echo -ne '\xf0\xbf\xbf\b'|json -b 4
+\360\277\277\\b$
+$ echo -ne '\xf0\xbf\xbf\f'|json -b 1
+\360\277\277\\f$
+$ echo -ne '\xf0\xbf\xbf\f'|json -b 4
+\360\277\277\\f$
+$ echo -ne '\xf0\xbf\xbf\n'|json -b 1
+\360\277\277\\n$
+$ echo -ne '\xf0\xbf\xbf\n'|json -b 4
+\360\277\277\\n$
+$ echo -ne '\xf0\xbf\xbf\r'|json -b 1
+\360\277\277\\r$
+$ echo -ne '\xf0\xbf\xbf\r'|json -b 4
+\360\277\277\\r$
+$ echo -ne '\xf0\xbf\xbf\t'|json -b 1
+\360\277\277\\t$
+$ echo -ne '\xf0\xbf\xbf\t'|json -b 4
+\360\277\277\\t$
+$ echo -ne '\xf1\xbf\xbf\b'|json -b 1
+\361\277\277\\b$
+$ echo -ne '\xf1\xbf\xbf\b'|json -b 4
+\361\277\277\\b$
+$ echo -ne '\xf1\xbf\xbf\f'|json -b 1
+\361\277\277\\f$
+$ echo -ne '\xf1\xbf\xbf\f'|json -b 4
+\361\277\277\\f$
+$ echo -ne '\xf1\xbf\xbf\n'|json -b 1
+\361\277\277\\n$
+$ echo -ne '\xf1\xbf\xbf\n'|json -b 4
+\361\277\277\\n$
+$ echo -ne '\xf1\xbf\xbf\r'|json -b 1
+\361\277\277\\r$
+$ echo -ne '\xf1\xbf\xbf\r'|json -b 4
+\361\277\277\\r$
+$ echo -ne '\xf1\xbf\xbf\t'|json -b 1
+\361\277\277\\t$
+$ echo -ne '\xf1\xbf\xbf\t'|json -b 4
+\361\277\277\\t$
+$ echo -ne '\xf2\xbf\xbf\b'|json -b 1
+\362\277\277\\b$
+$ echo -ne '\xf2\xbf\xbf\b'|json -b 4
+\362\277\277\\b$
+$ echo -ne '\xf2\xbf\xbf\f'|json -b 1
+\362\277\277\\f$
+$ echo -ne '\xf2\xbf\xbf\f'|json -b 4
+\362\277\277\\f$
+$ echo -ne '\xf2\xbf\xbf\n'|json -b 1
+\362\277\277\\n$
+$ echo -ne '\xf2\xbf\xbf\n'|json -b 4
+\362\277\277\\n$
+$ echo -ne '\xf2\xbf\xbf\r'|json -b 1
+\362\277\277\\r$
+$ echo -ne '\xf2\xbf\xbf\r'|json -b 4
+\362\277\277\\r$
+$ echo -ne '\xf2\xbf\xbf\t'|json -b 1
+\362\277\277\\t$
+$ echo -ne '\xf2\xbf\xbf\t'|json -b 4
+\362\277\277\\t$
+$ echo -ne '\xf3\xbf\xbf\b'|json -b 1
+\363\277\277\\b$
+$ echo -ne '\xf3\xbf\xbf\b'|json -b 4
+\363\277\277\\b$
+$ echo -ne '\xf3\xbf\xbf\f'|json -b 1
+\363\277\277\\f$
+$ echo -ne '\xf3\xbf\xbf\f'|json -b 4
+\363\277\277\\f$
+$ echo -ne '\xf3\xbf\xbf\n'|json -b 1
+\363\277\277\\n$
+$ echo -ne '\xf3\xbf\xbf\n'|json -b 4
+\363\277\277\\n$
+$ echo -ne '\xf3\xbf\xbf\r'|json -b 1
+\363\277\277\\r$
+$ echo -ne '\xf3\xbf\xbf\r'|json -b 4
+\363\277\277\\r$
+$ echo -ne '\xf3\xbf\xbf\t'|json -b 1
+\363\277\277\\t$
+$ echo -ne '\xf3\xbf\xbf\t'|json -b 4
+\363\277\277\\t$
+$ echo -ne '\xf4\xbf\xbf\b'|json -b 1
+\364\277\277\\b$
+$ echo -ne '\xf4\xbf\xbf\b'|json -b 4
+\364\277\277\\b$
+$ echo -ne '\xf4\xbf\xbf\f'|json -b 1
+\364\277\277\\f$
+$ echo -ne '\xf4\xbf\xbf\f'|json -b 4
+\364\277\277\\f$
+$ echo -ne '\xf4\xbf\xbf\n'|json -b 1
+\364\277\277\\n$
+$ echo -ne '\xf4\xbf\xbf\n'|json -b 4
+\364\277\277\\n$
+$ echo -ne '\xf4\xbf\xbf\r'|json -b 1
+\364\277\277\\r$
+$ echo -ne '\xf4\xbf\xbf\r'|json -b 4
+\364\277\277\\r$
+$ echo -ne '\xf4\xbf\xbf\t'|json -b 1
+\364\277\277\\t$
+$ echo -ne '\xf4\xbf\xbf\t'|json -b 4
+\364\277\277\\t$
+$
+
 --[ utf8 ]----------------------------------------------------------------------
 
 $ json() { LD_LIBRARY_PATH=../lib ../src/json --validate-utf8 --escape-json --verbose "$@"; }

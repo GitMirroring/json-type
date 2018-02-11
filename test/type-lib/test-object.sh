@@ -27,7 +27,7 @@ u="${1:2}" ||
 u=""
 
 diff -u$u -L object.old <(echo \
-'$ json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --from-ast-print --verbose --no-error; }
+'$ json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --literal-value --from-ast-print --verbose --no-error; }
 $ json <<< '\''{"type":"object","args":[{"name":"baz","type":null}]}'\''
 json: error: <stdin>:1:47: meta error: invalid "name" object: its "type" argument must be a type
 json: error: <stdin>:1:47: t","args":[{"name":"baz","type":null}]}
@@ -154,9 +154,9 @@ json: error: <stdin>:1:48: ","args":[{"name":"baz","type":["foo","bar"]}]}
 json: error: <stdin>:1:48:                                 ^
 command failed: json <<< '\''{"type":"object","args":[{"name":"baz","type":["foo","bar"]}]}'\'''
 ) -L object.new <(
-echo '$ json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --from-ast-print --verbose --no-error; }'
-json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --from-ast-print --verbose --no-error; } 2>&1 ||
-echo 'command failed: json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --from-ast-print --verbose --no-error; }'
+echo '$ json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --literal-value --from-ast-print --verbose --no-error; }'
+json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --literal-value --from-ast-print --verbose --no-error; } 2>&1 ||
+echo 'command failed: json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --literal-value --from-ast-print --verbose --no-error; }'
 
 echo '$ json <<< '\''{"type":"object","args":[{"name":"baz","type":null}]}'\'''
 json <<< '{"type":"object","args":[{"name":"baz","type":null}]}' 2>&1 ||

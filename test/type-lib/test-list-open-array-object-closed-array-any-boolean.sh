@@ -27,7 +27,7 @@ u="${1:2}" ||
 u=""
 
 diff -u$u -L list-open-array-object-closed-array-any-boolean.old <(echo \
-'$ json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --from-ast-print --verbose --no-error; }
+'$ json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --literal-value --from-ast-print --verbose --no-error; }
 $ json <<< '\''{"type":"list","args":[{"type":"array","args":{"type":"object","args":[]}},{"type":"array","args":["boolean","type"]}]}'\''
 {
     "type": "list",
@@ -838,9 +838,9 @@ $ json <<< '\''{"type":"list","args":[{"type":"array","args":{"type":"object","a
     }
 }'
 ) -L list-open-array-object-closed-array-any-boolean.new <(
-echo '$ json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --from-ast-print --verbose --no-error; }'
-json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --from-ast-print --verbose --no-error; } 2>&1 ||
-echo 'command failed: json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --from-ast-print --verbose --no-error; }'
+echo '$ json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --literal-value --from-ast-print --verbose --no-error; }'
+json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --literal-value --from-ast-print --verbose --no-error; } 2>&1 ||
+echo 'command failed: json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --literal-value --from-ast-print --verbose --no-error; }'
 
 echo '$ json <<< '\''{"type":"list","args":[{"type":"array","args":{"type":"object","args":[]}},{"type":"array","args":["boolean","type"]}]}'\'''
 json <<< '{"type":"list","args":[{"type":"array","args":{"type":"object","args":[]}},{"type":"array","args":["boolean","type"]}]}' 2>&1 ||

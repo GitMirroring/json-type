@@ -363,7 +363,14 @@ for t in \
     list-list \
     list-dict \
     list-dup \
-    json-type
+    obj-type-first-key \
+    obj-type-name \
+    obj-type-basic \
+    obj-type-basic2 \
+    obj-type-basic3 \
+    json-type \
+    text-type-lib \
+    sobj-type-lib
 do
     test -z "$q" &&
     printf >&2 "%-$((w + 6))s " "test: type-lib:$t"

@@ -29,7 +29,6 @@ u=""
 diff -u$u -L 28.old <(echo \
 '$ json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --terse --verbose --literal-value "$@" 2>&1|sed -r '\''/error:/s|(/dev/fd/)[0-9]+|\1??|'\''; }
 $ set -o pipefail
-$ clr() { sed -r '\''/fatal error/s/:[0-9]+:/:???:/'\''; }
 $ gen-type() { local n; [[ "$1" =~ ^[0-9]+$ ]] && n="$1" || n=0; printf '\''{"type":"list","args":['\''; local k; for((k=0; k<n; k++)); do printf '\''{"type":"array","args":{"plain":%d}}'\'' $k; test "$k" -lt $((n - 1)) && printf '\'','\''; done; printf '\'']}\n'\''; }
 $ gen-type
 {"type":"list","args":[]}
@@ -38,8 +37,8 @@ $ gen-type 1
 $ gen-type 2
 {"type":"list","args":[{"type":"array","args":{"plain":0}},{"type":"array","args":{"plain":1}}]}
 $ gen-type 32|json -Tc
-$ gen-type 33|json -Tc 2>&1|clr
-$ gen-type 512|json -Tc 2>&1|clr'
+$ gen-type 33|json -Tc
+$ gen-type 512|json -Tc'
 ) -L 28.new <(
 echo '$ json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --terse --verbose --literal-value "$@" 2>&1|sed -r '\''/error:/s|(/dev/fd/)[0-9]+|\1??|'\''; }'
 json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --terse --verbose --literal-value "$@" 2>&1|sed -r '/error:/s|(/dev/fd/)[0-9]+|\1??|'; } 2>&1 ||
@@ -48,10 +47,6 @@ echo 'command failed: json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/
 echo '$ set -o pipefail'
 set -o pipefail 2>&1 ||
 echo 'command failed: set -o pipefail'
-
-echo '$ clr() { sed -r '\''/fatal error/s/:[0-9]+:/:???:/'\''; }'
-clr() { sed -r '/fatal error/s/:[0-9]+:/:???:/'; } 2>&1 ||
-echo 'command failed: clr() { sed -r '\''/fatal error/s/:[0-9]+:/:???:/'\''; }'
 
 echo '$ gen-type() { local n; [[ "$1" =~ ^[0-9]+$ ]] && n="$1" || n=0; printf '\''{"type":"list","args":['\''; local k; for((k=0; k<n; k++)); do printf '\''{"type":"array","args":{"plain":%d}}'\'' $k; test "$k" -lt $((n - 1)) && printf '\'','\''; done; printf '\'']}\n'\''; }'
 gen-type() { local n; [[ "$1" =~ ^[0-9]+$ ]] && n="$1" || n=0; printf '{"type":"list","args":['; local k; for((k=0; k<n; k++)); do printf '{"type":"array","args":{"plain":%d}}' $k; test "$k" -lt $((n - 1)) && printf ','; done; printf ']}\n'; } 2>&1 ||
@@ -73,12 +68,12 @@ echo '$ gen-type 32|json -Tc'
 gen-type 32|json -Tc 2>&1 ||
 echo 'command failed: gen-type 32|json -Tc'
 
-echo '$ gen-type 33|json -Tc 2>&1|clr'
-gen-type 33|json -Tc 2>&1|clr 2>&1 ||
-echo 'command failed: gen-type 33|json -Tc 2>&1|clr'
+echo '$ gen-type 33|json -Tc'
+gen-type 33|json -Tc 2>&1 ||
+echo 'command failed: gen-type 33|json -Tc'
 
-echo '$ gen-type 512|json -Tc 2>&1|clr'
-gen-type 512|json -Tc 2>&1|clr 2>&1 ||
-echo 'command failed: gen-type 512|json -Tc 2>&1|clr'
+echo '$ gen-type 512|json -Tc'
+gen-type 512|json -Tc 2>&1 ||
+echo 'command failed: gen-type 512|json -Tc'
 )
 

@@ -1,0 +1,165 @@
+{
+    "type": "list",
+    "args": [
+        { "plain": "type" },
+        { "plain": "null" },
+        { "plain": "boolean" },
+        { "plain": "number" },
+        { "plain": "string" },
+        { "plain": "object" },
+        { "plain": "array" },
+        {
+            "type": "object",
+            "args": [
+                {
+                    "name": "plain",
+                    "type": {
+                        "type": "list",
+                        "args": [
+                            "null",
+                            "boolean",
+                            "number",
+                            "string"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "type": "object",
+            "args": [
+                {
+                    "name": "type",
+                    "type": {
+                        "plain": "object"
+                    }
+                },
+                {
+                    "name": "args",
+                    "type": {
+                        "type": "array",
+                        "args": {
+                            "type": "object",
+                            "args": [
+                                {
+                                    "name": "name",
+                                    "type": "string"
+                                },
+                                {
+                                    "name": "type",
+                                    "type": "type"
+                                }
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "type": "object",
+            "args": [
+                {
+                    "name": "type",
+                    "type": {
+                        "plain": "array"
+                    }
+                },
+                {
+                    "name": "args",
+                    "type": {
+                        "type": "list",
+                        "args": [
+                            "type",
+                            {
+                                "type": "array",
+                                "args": "type"
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "type": "object",
+            "args": [
+                {
+                    "name": "type",
+                    "type": {
+                        "plain": "list"
+                    }
+                },
+                {
+                    "name": "args",
+                    "type": {
+                        "type": "array",
+                        "args": "type"
+                    }
+                }
+            ]
+        },
+        {
+            "type": "object",
+            "args": [
+                {
+                    "name": "type",
+                    "type": {
+                        "plain": "dict"
+                    }
+                },
+                {
+                    "name": "args",
+                    "type": {
+                        "type": "array",
+                        "args": {
+                            "type": "object",
+                            "args": [
+                                {
+                                    "name": "name",
+                                    "type": "string"
+                                },
+                                {
+                                    "name": "type",
+                                    "type": "type"
+                                }
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "type": "object",
+            "args": [
+                {
+                    "name": "type",
+                    "type": {
+                        "plain": "dict"
+                    }
+                },
+                {
+                    "name": "args",
+                    "type": {
+                        "type": "array",
+                        "args": {
+                            "type": "object",
+                            "args": [
+                                {
+                                    "name": "name",
+                                    "type": "string"
+                                },
+                                {
+                                    "name": "type",
+                                    "type": "type"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "expr",
+                    "type": "string"
+                }
+            ]
+        }
+    ]
+}

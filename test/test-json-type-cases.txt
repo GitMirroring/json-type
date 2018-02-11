@@ -818,7 +818,6 @@ $
 --[ 28 ]------------------------------------------------------------------------
 
 $ set -o pipefail
-$ clr() { sed -r '/fatal error/s/:[0-9]+:/:???:/'; }
 $ gen-type() { local n; [[ "$1" =~ ^[0-9]+$ ]] && n="$1" || n=0; printf '{"type":"list","args":['; local k; for((k=0; k<n; k++)); do printf '{"type":"array","args":{"plain":%d}}' $k; test "$k" -lt $((n - 1)) && printf ','; done; printf ']}\n'; }
 $ gen-type
 {"type":"list","args":[]}
@@ -827,14 +826,13 @@ $ gen-type 1
 $ gen-type 2
 {"type":"list","args":[{"type":"array","args":{"plain":0}},{"type":"array","args":{"plain":1}}]}
 $ gen-type 32|json -Tc
-$ gen-type 33|json -Tc 2>&1|clr
-$ gen-type 512|json -Tc 2>&1|clr
+$ gen-type 33|json -Tc
+$ gen-type 512|json -Tc
 $ 
 
 --[ 29 ]------------------------------------------------------------------------
 
 $ set -o pipefail
-$ clr() { sed -r '/fatal error/s/:[0-9]+:/:???:/'; }
 $ gen-type() { local n; [[ "$1" =~ ^[0-9]+$ ]] && n="$1" || n=0; printf '{"type":"list","args":['; local k; for((k=0; k<n; k++)); do printf '{"type":"object","args":[{"name":"foo","type":{"plain":%d}}]}' $k; test "$k" -lt $((n - 1)) && printf ','; done; printf ']}\n'; }
 $ gen-type
 {"type":"list","args":[]}
@@ -843,8 +841,8 @@ $ gen-type 1
 $ gen-type 2
 {"type":"list","args":[{"type":"object","args":[{"name":"foo","type":{"plain":0}}]},{"type":"object","args":[{"name":"foo","type":{"plain":1}}]}]}
 $ gen-type 32|json -Tc
-$ gen-type 33|json -Tc 2>&1|clr
-$ gen-type 512|json -Tc 2>&1|clr
+$ gen-type 33|json -Tc
+$ gen-type 512|json -Tc
 $
 
 --[ 30 ]------------------------------------------------------------------------
@@ -2419,7 +2417,7 @@ $
 --[ 86 ]------------------------------------------------------------------------
 
 # test-dict [--debug] [-[dkn]NUM|-p]
-$ test-dict() { local x='eval'; [ "$1" == '--debug' ] && { x='echo'; shift; }; local d=2; local k=4; local n=4; local p=''; local o; while [ "$#" -gt 0 ]; do o="$1"; [[ "$o" =~ ^-[dkn][1-9][0-9]*$ || "$o" =~ ^-p$ ]] || { error "invalid option '$o'"; return 1; }; local v="${o:2}"; [ -z "$v" ] && v="${o:1:1}"; eval "${o:1:1}=$v"; shift; done; $x "../lib/test-gen -d$d -k$k -n$n -Vr|json -t <(../lib/test-gen --dict -d$d -k$k -n$n -T$p) --sizes-type-lib-{,own-}pool-size=2M --sizes-type-lib-text-max-size=1M -VO"; }
+$ test-dict() { local x='eval'; [ "$1" == '--debug' ] && { x='echo'; shift; }; local r='r';  [ "$JSON_TEST_NO_RANDOMIZE" == 'yes' ] && r=''; local d=2; local k=4; local n=4; local p=''; local o; while [ "$#" -gt 0 ]; do o="$1"; [[ "$o" =~ ^-[dkn][1-9][0-9]*$ || "$o" =~ ^-p$ ]] || { error "invalid option '$o'"; return 1; }; local v="${o:2}"; [ -z "$v" ] && v="${o:1:1}"; eval "${o:1:1}=$v"; shift; done; $x "../lib/test-gen -d$d -k$k -n$n -V$r|json -t <(../lib/test-gen --dict -d$d -k$k -n$n -T$p) --sizes-type-lib-{,own-}pool-size=2M --sizes-type-lib-text-max-size=1M -VO"; }
 #
 # # meta command:
 # $ for d in 1 2 3 4; do for k in 4 8 16 32 64 128; do for n in 1 2 4; do for p in '' p; do c="test-dict -d$d -k$k -n$n${p:+ -p}"; echo "$ $c"; eval "$c 2>&1" || echo "command failed: $c"; done; done; done; done
@@ -2773,6 +2771,23 @@ json: error: <stdin>:1:15: {"a":0,"bf":31}
 json: error: <stdin>:1:15:               ^
 {"a":0,"bf":31}
 command failed: json '~a~bf' 'a,bf'
+$
+
+--[ 88 ]------------------------------------------------------------------------
+
+$ json() { LD_LIBRARY_PATH=../lib ../src/json --verbose "$@" <<< ''; }
+$ json -d '"boolean"' -Nfoo
+json: error: <text>: type lib error: library error: type name 'foo' not available
+command failed: json -d '"boolean"' -Nfoo
+$ json -d '[{"name":"foo","type":"boolean"}]' -Nbar
+json: error: <text>: type lib error: library error: type def 'bar' not found
+command failed: json -d '[{"name":"foo","type":"boolean"}]' -Nbar
+$ json -d '[{"name":"foo","type":"boolean"}]' -N
+json: error: <text>: type lib error: library error: type name not specified
+command failed: json -d '[{"name":"foo","type":"boolean"}]' -N
+$ json -d '[{"name":"foo","type":"boolean"}]'
+json: error: <text>: type lib error: library error: type name not specified
+command failed: json -d '[{"name":"foo","type":"boolean"}]'
 $ 
 
 

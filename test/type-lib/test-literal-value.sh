@@ -27,7 +27,7 @@ u="${1:2}" ||
 u=""
 
 diff -u$u -L literal-value.old <(echo \
-'$ json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --from-ast-print --verbose --no-error; }
+'$ json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --literal-value --from-ast-print --verbose --no-error; }
 $ json <<< '\''null'\''
 json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
 json: error: <stdin>:1:1: null
@@ -54,19 +54,19 @@ json: error: <stdin>:1:1: "foo"
 json: error: <stdin>:1:1: ^
 command failed: json <<< '\''"foo"'\''
 $ json <<< '\''"type"'\''
-command failed: json <<< '\''"type"'\''
+"type"
 $ json <<< '\''"null"'\''
-command failed: json <<< '\''"null"'\''
+"null"
 $ json <<< '\''"boolean"'\''
-command failed: json <<< '\''"boolean"'\''
+"boolean"
 $ json <<< '\''"number"'\''
-command failed: json <<< '\''"number"'\''
+"number"
 $ json <<< '\''"string"'\''
-command failed: json <<< '\''"string"'\''
+"string"
 $ json <<< '\''"object"'\''
-command failed: json <<< '\''"object"'\''
+"object"
 $ json <<< '\''"array"'\''
-command failed: json <<< '\''"array"'\''
+"array"
 $ json <<< '\''"list"'\''
 json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
 json: error: <stdin>:1:1: "list"
@@ -78,9 +78,9 @@ json: error: <stdin>:1:1: "dict"
 json: error: <stdin>:1:1: ^
 command failed: json <<< '\''"dict"'\'''
 ) -L literal-value.new <(
-echo '$ json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --from-ast-print --verbose --no-error; }'
-json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --from-ast-print --verbose --no-error; } 2>&1 ||
-echo 'command failed: json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --from-ast-print --verbose --no-error; }'
+echo '$ json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --literal-value --from-ast-print --verbose --no-error; }'
+json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --literal-value --from-ast-print --verbose --no-error; } 2>&1 ||
+echo 'command failed: json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --literal-value --from-ast-print --verbose --no-error; }'
 
 echo '$ json <<< '\''null'\'''
 json <<< 'null' 2>&1 ||

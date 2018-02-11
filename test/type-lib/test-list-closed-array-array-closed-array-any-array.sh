@@ -27,7 +27,7 @@ u="${1:2}" ||
 u=""
 
 diff -u$u -L list-closed-array-array-closed-array-any-array.old <(echo \
-'$ json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --from-ast-print --verbose --no-error; }
+'$ json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --literal-value --from-ast-print --verbose --no-error; }
 $ json <<< '\''{"type":"list","args":[{"type":"array","args":[{"type":"array","args":"type"}]},{"type":"array","args":["array","type"]}]}'\''
 json: error: <stdin>:1:48: attribute error: invalid "list" type object: array argument ambiguity (the other is at 1:105)
 json: error: <stdin>:1:48: "args":[{"type":"array","args":[{"type":"array","args":"type"}]},
@@ -926,9 +926,9 @@ json: error: <stdin>:1:48:                                 ^
 }
 command failed: json <<< '\''{"type":"list","args":[{"type":"array","args":[{"type":"array","args":"type"}]},{"type":"array","args":["array",{"type":"array","args":["number","object"]}]}]}'\'''
 ) -L list-closed-array-array-closed-array-any-array.new <(
-echo '$ json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --from-ast-print --verbose --no-error; }'
-json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --from-ast-print --verbose --no-error; } 2>&1 ||
-echo 'command failed: json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --from-ast-print --verbose --no-error; }'
+echo '$ json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --literal-value --from-ast-print --verbose --no-error; }'
+json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --literal-value --from-ast-print --verbose --no-error; } 2>&1 ||
+echo 'command failed: json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --literal-value --from-ast-print --verbose --no-error; }'
 
 echo '$ json <<< '\''{"type":"list","args":[{"type":"array","args":[{"type":"array","args":"type"}]},{"type":"array","args":["array","type"]}]}'\'''
 json <<< '{"type":"list","args":[{"type":"array","args":[{"type":"array","args":"type"}]},{"type":"array","args":["array","type"]}]}' 2>&1 ||

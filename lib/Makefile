@@ -32,6 +32,7 @@ LIBS := -ldl
 
 EXCP := json-type-module.c \
         test-common.c \
+        test-type.c \
         test-trie.c \
         test-gen.c
 SRCS := $(filter-out ${EXCP}, $(wildcard *.c))

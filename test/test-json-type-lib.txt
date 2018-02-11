@@ -32,7 +32,7 @@ $ json-type-lib-regtest -A
 
 --[ prereq ]--------------------------------------------------------------------
 
-$ json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --from-ast-print --verbose --no-error; }
+$ json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --literal-value --from-ast-print --verbose --no-error; }
 $
 
 --[ literal-value ]-------------------------------------------------------------
@@ -67,19 +67,19 @@ json: error: <stdin>:1:1: "foo"
 json: error: <stdin>:1:1: ^
 command failed: json <<< '"foo"'
 $ json <<< '"type"'
-command failed: json <<< '"type"'
+"type"
 $ json <<< '"null"'
-command failed: json <<< '"null"'
+"null"
 $ json <<< '"boolean"'
-command failed: json <<< '"boolean"'
+"boolean"
 $ json <<< '"number"'
-command failed: json <<< '"number"'
+"number"
 $ json <<< '"string"'
-command failed: json <<< '"string"'
+"string"
 $ json <<< '"object"'
-command failed: json <<< '"object"'
+"object"
 $ json <<< '"array"'
-command failed: json <<< '"array"'
+"array"
 $ json <<< '"list"'
 json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
 json: error: <stdin>:1:1: "list"
@@ -3769,6 +3769,7 @@ $
 #
 # # meta command:
 # $ for v in '{"plain":null}' '{"plain":false}' '{"plain":true}' '{"plain":123}' '{"plain":"foo"}' '"type"' '"null"' '"boolean"' '"number"' '"string"' '"object"' '"array"'; do T='{"type":"dict","args":[{"name":"foo","type":'"$v"'},{"name":"foo","type":"type"}]}'; c="json <<< '$T'"; echo "$ $c"; eval "$c"; test "$?" -ne 0 && echo "command failed: $c"; done
+#
 $ json <<< '{"type":"dict","args":[{"name":"foo","type":{"plain":null}},{"name":"foo","type":"type"}]}'
 json: error: <stdin>:1:69: attribute error: invalid "dict" type object: duplicate key name (previous defined at 1:32)
 json: error: <stdin>:1:69: ,"type":{"plain":null}},{"name":"foo","type":"type"}]}
@@ -270994,14 +270995,1506 @@ json: error: <stdin>:1:57:                                 ^
 command failed: json <<< '{"type":"list","args":[{"type":"array","args":["type"]},{"type":"array","args":["type"]}]}'
 $
 
+--[ obj-type-first-key ]--------------------------------------------------------
+
+#
+# # meta command:
+# $ for n in name plain type; do for((k=1;k<=${#n};k++)); do c0="json <<< '{\"${n:0:$k}%s\":0}'"; for s in '' '?'; do printf -v c "$c0" "$s"; echo "$ $c"; eval "$c"; done; done; done
+#
+$ json <<< '{"n":0}'
+json: error: <stdin>:1:2: meta error: invalid first key of object: it must be "type", "name" or "plain"
+json: error: <stdin>:1:2: {"n":0}
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '{"n":0}'
+$ json <<< '{"n?":0}'
+json: error: <stdin>:1:2: meta error: invalid first key of object: it must be "type", "name" or "plain"
+json: error: <stdin>:1:2: {"n?":0}
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '{"n?":0}'
+$ json <<< '{"na":0}'
+json: error: <stdin>:1:2: meta error: invalid first key of object: it must be "type", "name" or "plain"
+json: error: <stdin>:1:2: {"na":0}
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '{"na":0}'
+$ json <<< '{"na?":0}'
+json: error: <stdin>:1:2: meta error: invalid first key of object: it must be "type", "name" or "plain"
+json: error: <stdin>:1:2: {"na?":0}
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '{"na?":0}'
+$ json <<< '{"nam":0}'
+json: error: <stdin>:1:2: meta error: invalid first key of object: it must be "type", "name" or "plain"
+json: error: <stdin>:1:2: {"nam":0}
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '{"nam":0}'
+$ json <<< '{"nam?":0}'
+json: error: <stdin>:1:2: meta error: invalid first key of object: it must be "type", "name" or "plain"
+json: error: <stdin>:1:2: {"nam?":0}
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '{"nam?":0}'
+$ json <<< '{"name":0}'
+json: error: <stdin>:1:1: meta error: invalid "name" object: arguments not of size two
+json: error: <stdin>:1:1: {"name":0}
+json: error: <stdin>:1:1: ^
+command failed: json <<< '{"name":0}'
+$ json <<< '{"name?":0}'
+json: error: <stdin>:1:2: meta error: invalid first key of object: it must be "type", "name" or "plain"
+json: error: <stdin>:1:2: {"name?":0}
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '{"name?":0}'
+$ json <<< '{"p":0}'
+json: error: <stdin>:1:2: meta error: invalid first key of object: it must be "type", "name" or "plain"
+json: error: <stdin>:1:2: {"p":0}
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '{"p":0}'
+$ json <<< '{"p?":0}'
+json: error: <stdin>:1:2: meta error: invalid first key of object: it must be "type", "name" or "plain"
+json: error: <stdin>:1:2: {"p?":0}
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '{"p?":0}'
+$ json <<< '{"pl":0}'
+json: error: <stdin>:1:2: meta error: invalid first key of object: it must be "type", "name" or "plain"
+json: error: <stdin>:1:2: {"pl":0}
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '{"pl":0}'
+$ json <<< '{"pl?":0}'
+json: error: <stdin>:1:2: meta error: invalid first key of object: it must be "type", "name" or "plain"
+json: error: <stdin>:1:2: {"pl?":0}
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '{"pl?":0}'
+$ json <<< '{"pla":0}'
+json: error: <stdin>:1:2: meta error: invalid first key of object: it must be "type", "name" or "plain"
+json: error: <stdin>:1:2: {"pla":0}
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '{"pla":0}'
+$ json <<< '{"pla?":0}'
+json: error: <stdin>:1:2: meta error: invalid first key of object: it must be "type", "name" or "plain"
+json: error: <stdin>:1:2: {"pla?":0}
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '{"pla?":0}'
+$ json <<< '{"plai":0}'
+json: error: <stdin>:1:2: meta error: invalid first key of object: it must be "type", "name" or "plain"
+json: error: <stdin>:1:2: {"plai":0}
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '{"plai":0}'
+$ json <<< '{"plai?":0}'
+json: error: <stdin>:1:2: meta error: invalid first key of object: it must be "type", "name" or "plain"
+json: error: <stdin>:1:2: {"plai?":0}
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '{"plai?":0}'
+$ json <<< '{"plain":0}'
+{
+    "plain": 0
+}
+$ json <<< '{"plain?":0}'
+json: error: <stdin>:1:2: meta error: invalid first key of object: it must be "type", "name" or "plain"
+json: error: <stdin>:1:2: {"plain?":0}
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '{"plain?":0}'
+$ json <<< '{"t":0}'
+json: error: <stdin>:1:2: meta error: invalid first key of object: it must be "type", "name" or "plain"
+json: error: <stdin>:1:2: {"t":0}
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '{"t":0}'
+$ json <<< '{"t?":0}'
+json: error: <stdin>:1:2: meta error: invalid first key of object: it must be "type", "name" or "plain"
+json: error: <stdin>:1:2: {"t?":0}
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '{"t?":0}'
+$ json <<< '{"ty":0}'
+json: error: <stdin>:1:2: meta error: invalid first key of object: it must be "type", "name" or "plain"
+json: error: <stdin>:1:2: {"ty":0}
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '{"ty":0}'
+$ json <<< '{"ty?":0}'
+json: error: <stdin>:1:2: meta error: invalid first key of object: it must be "type", "name" or "plain"
+json: error: <stdin>:1:2: {"ty?":0}
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '{"ty?":0}'
+$ json <<< '{"typ":0}'
+json: error: <stdin>:1:2: meta error: invalid first key of object: it must be "type", "name" or "plain"
+json: error: <stdin>:1:2: {"typ":0}
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '{"typ":0}'
+$ json <<< '{"typ?":0}'
+json: error: <stdin>:1:2: meta error: invalid first key of object: it must be "type", "name" or "plain"
+json: error: <stdin>:1:2: {"typ?":0}
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '{"typ?":0}'
+$ json <<< '{"type":0}'
+json: error: <stdin>:1:9: meta error: invalid "type" object: type not "object", "array", "list" or "dict"
+json: error: <stdin>:1:9: {"type":0}
+json: error: <stdin>:1:9:         ^
+command failed: json <<< '{"type":0}'
+$ json <<< '{"type?":0}'
+json: error: <stdin>:1:2: meta error: invalid first key of object: it must be "type", "name" or "plain"
+json: error: <stdin>:1:2: {"type?":0}
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '{"type?":0}'
+$
+
+--[ obj-type-name ]-------------------------------------------------------------
+
+#
+# # meta command:
+# $ for n in array dict list object; do for((k=1;k<=${#n};k++)); do c0="json <<< '{\"type\":\"${n:0:$k}%s\"}'"; for s in '' '?'; do printf -v c "$c0" "$s"; echo "$ $c"; eval "$c"; done; done; done
+#
+$ json <<< '{"type":"a"}'
+json: error: <stdin>:1:9: meta error: invalid "type" object: type not "object", "array", "list" or "dict"
+json: error: <stdin>:1:9: {"type":"a"}
+json: error: <stdin>:1:9:         ^
+command failed: json <<< '{"type":"a"}'
+$ json <<< '{"type":"a?"}'
+json: error: <stdin>:1:9: meta error: invalid "type" object: type not "object", "array", "list" or "dict"
+json: error: <stdin>:1:9: {"type":"a?"}
+json: error: <stdin>:1:9:         ^
+command failed: json <<< '{"type":"a?"}'
+$ json <<< '{"type":"ar"}'
+json: error: <stdin>:1:9: meta error: invalid "type" object: type not "object", "array", "list" or "dict"
+json: error: <stdin>:1:9: {"type":"ar"}
+json: error: <stdin>:1:9:         ^
+command failed: json <<< '{"type":"ar"}'
+$ json <<< '{"type":"ar?"}'
+json: error: <stdin>:1:9: meta error: invalid "type" object: type not "object", "array", "list" or "dict"
+json: error: <stdin>:1:9: {"type":"ar?"}
+json: error: <stdin>:1:9:         ^
+command failed: json <<< '{"type":"ar?"}'
+$ json <<< '{"type":"arr"}'
+json: error: <stdin>:1:9: meta error: invalid "type" object: type not "object", "array", "list" or "dict"
+json: error: <stdin>:1:9: {"type":"arr"}
+json: error: <stdin>:1:9:         ^
+command failed: json <<< '{"type":"arr"}'
+$ json <<< '{"type":"arr?"}'
+json: error: <stdin>:1:9: meta error: invalid "type" object: type not "object", "array", "list" or "dict"
+json: error: <stdin>:1:9: {"type":"arr?"}
+json: error: <stdin>:1:9:         ^
+command failed: json <<< '{"type":"arr?"}'
+$ json <<< '{"type":"arra"}'
+json: error: <stdin>:1:9: meta error: invalid "type" object: type not "object", "array", "list" or "dict"
+json: error: <stdin>:1:9: {"type":"arra"}
+json: error: <stdin>:1:9:         ^
+command failed: json <<< '{"type":"arra"}'
+$ json <<< '{"type":"arra?"}'
+json: error: <stdin>:1:9: meta error: invalid "type" object: type not "object", "array", "list" or "dict"
+json: error: <stdin>:1:9: {"type":"arra?"}
+json: error: <stdin>:1:9:         ^
+command failed: json <<< '{"type":"arra?"}'
+$ json <<< '{"type":"array"}'
+json: error: <stdin>:1:1: meta error: invalid "type" object: arguments not of size two
+json: error: <stdin>:1:1: {"type":"array"}
+json: error: <stdin>:1:1: ^
+command failed: json <<< '{"type":"array"}'
+$ json <<< '{"type":"array?"}'
+json: error: <stdin>:1:9: meta error: invalid "type" object: type not "object", "array", "list" or "dict"
+json: error: <stdin>:1:9: {"type":"array?"}
+json: error: <stdin>:1:9:         ^
+command failed: json <<< '{"type":"array?"}'
+$ json <<< '{"type":"d"}'
+json: error: <stdin>:1:9: meta error: invalid "type" object: type not "object", "array", "list" or "dict"
+json: error: <stdin>:1:9: {"type":"d"}
+json: error: <stdin>:1:9:         ^
+command failed: json <<< '{"type":"d"}'
+$ json <<< '{"type":"d?"}'
+json: error: <stdin>:1:9: meta error: invalid "type" object: type not "object", "array", "list" or "dict"
+json: error: <stdin>:1:9: {"type":"d?"}
+json: error: <stdin>:1:9:         ^
+command failed: json <<< '{"type":"d?"}'
+$ json <<< '{"type":"di"}'
+json: error: <stdin>:1:9: meta error: invalid "type" object: type not "object", "array", "list" or "dict"
+json: error: <stdin>:1:9: {"type":"di"}
+json: error: <stdin>:1:9:         ^
+command failed: json <<< '{"type":"di"}'
+$ json <<< '{"type":"di?"}'
+json: error: <stdin>:1:9: meta error: invalid "type" object: type not "object", "array", "list" or "dict"
+json: error: <stdin>:1:9: {"type":"di?"}
+json: error: <stdin>:1:9:         ^
+command failed: json <<< '{"type":"di?"}'
+$ json <<< '{"type":"dic"}'
+json: error: <stdin>:1:9: meta error: invalid "type" object: type not "object", "array", "list" or "dict"
+json: error: <stdin>:1:9: {"type":"dic"}
+json: error: <stdin>:1:9:         ^
+command failed: json <<< '{"type":"dic"}'
+$ json <<< '{"type":"dic?"}'
+json: error: <stdin>:1:9: meta error: invalid "type" object: type not "object", "array", "list" or "dict"
+json: error: <stdin>:1:9: {"type":"dic?"}
+json: error: <stdin>:1:9:         ^
+command failed: json <<< '{"type":"dic?"}'
+$ json <<< '{"type":"dict"}'
+json: error: <stdin>:1:1: meta error: invalid "type" object: arguments not of size two or three
+json: error: <stdin>:1:1: {"type":"dict"}
+json: error: <stdin>:1:1: ^
+command failed: json <<< '{"type":"dict"}'
+$ json <<< '{"type":"dict?"}'
+json: error: <stdin>:1:9: meta error: invalid "type" object: type not "object", "array", "list" or "dict"
+json: error: <stdin>:1:9: {"type":"dict?"}
+json: error: <stdin>:1:9:         ^
+command failed: json <<< '{"type":"dict?"}'
+$ json <<< '{"type":"l"}'
+json: error: <stdin>:1:9: meta error: invalid "type" object: type not "object", "array", "list" or "dict"
+json: error: <stdin>:1:9: {"type":"l"}
+json: error: <stdin>:1:9:         ^
+command failed: json <<< '{"type":"l"}'
+$ json <<< '{"type":"l?"}'
+json: error: <stdin>:1:9: meta error: invalid "type" object: type not "object", "array", "list" or "dict"
+json: error: <stdin>:1:9: {"type":"l?"}
+json: error: <stdin>:1:9:         ^
+command failed: json <<< '{"type":"l?"}'
+$ json <<< '{"type":"li"}'
+json: error: <stdin>:1:9: meta error: invalid "type" object: type not "object", "array", "list" or "dict"
+json: error: <stdin>:1:9: {"type":"li"}
+json: error: <stdin>:1:9:         ^
+command failed: json <<< '{"type":"li"}'
+$ json <<< '{"type":"li?"}'
+json: error: <stdin>:1:9: meta error: invalid "type" object: type not "object", "array", "list" or "dict"
+json: error: <stdin>:1:9: {"type":"li?"}
+json: error: <stdin>:1:9:         ^
+command failed: json <<< '{"type":"li?"}'
+$ json <<< '{"type":"lis"}'
+json: error: <stdin>:1:9: meta error: invalid "type" object: type not "object", "array", "list" or "dict"
+json: error: <stdin>:1:9: {"type":"lis"}
+json: error: <stdin>:1:9:         ^
+command failed: json <<< '{"type":"lis"}'
+$ json <<< '{"type":"lis?"}'
+json: error: <stdin>:1:9: meta error: invalid "type" object: type not "object", "array", "list" or "dict"
+json: error: <stdin>:1:9: {"type":"lis?"}
+json: error: <stdin>:1:9:         ^
+command failed: json <<< '{"type":"lis?"}'
+$ json <<< '{"type":"list"}'
+json: error: <stdin>:1:1: meta error: invalid "type" object: arguments not of size two
+json: error: <stdin>:1:1: {"type":"list"}
+json: error: <stdin>:1:1: ^
+command failed: json <<< '{"type":"list"}'
+$ json <<< '{"type":"list?"}'
+json: error: <stdin>:1:9: meta error: invalid "type" object: type not "object", "array", "list" or "dict"
+json: error: <stdin>:1:9: {"type":"list?"}
+json: error: <stdin>:1:9:         ^
+command failed: json <<< '{"type":"list?"}'
+$ json <<< '{"type":"o"}'
+json: error: <stdin>:1:9: meta error: invalid "type" object: type not "object", "array", "list" or "dict"
+json: error: <stdin>:1:9: {"type":"o"}
+json: error: <stdin>:1:9:         ^
+command failed: json <<< '{"type":"o"}'
+$ json <<< '{"type":"o?"}'
+json: error: <stdin>:1:9: meta error: invalid "type" object: type not "object", "array", "list" or "dict"
+json: error: <stdin>:1:9: {"type":"o?"}
+json: error: <stdin>:1:9:         ^
+command failed: json <<< '{"type":"o?"}'
+$ json <<< '{"type":"ob"}'
+json: error: <stdin>:1:9: meta error: invalid "type" object: type not "object", "array", "list" or "dict"
+json: error: <stdin>:1:9: {"type":"ob"}
+json: error: <stdin>:1:9:         ^
+command failed: json <<< '{"type":"ob"}'
+$ json <<< '{"type":"ob?"}'
+json: error: <stdin>:1:9: meta error: invalid "type" object: type not "object", "array", "list" or "dict"
+json: error: <stdin>:1:9: {"type":"ob?"}
+json: error: <stdin>:1:9:         ^
+command failed: json <<< '{"type":"ob?"}'
+$ json <<< '{"type":"obj"}'
+json: error: <stdin>:1:9: meta error: invalid "type" object: type not "object", "array", "list" or "dict"
+json: error: <stdin>:1:9: {"type":"obj"}
+json: error: <stdin>:1:9:         ^
+command failed: json <<< '{"type":"obj"}'
+$ json <<< '{"type":"obj?"}'
+json: error: <stdin>:1:9: meta error: invalid "type" object: type not "object", "array", "list" or "dict"
+json: error: <stdin>:1:9: {"type":"obj?"}
+json: error: <stdin>:1:9:         ^
+command failed: json <<< '{"type":"obj?"}'
+$ json <<< '{"type":"obje"}'
+json: error: <stdin>:1:9: meta error: invalid "type" object: type not "object", "array", "list" or "dict"
+json: error: <stdin>:1:9: {"type":"obje"}
+json: error: <stdin>:1:9:         ^
+command failed: json <<< '{"type":"obje"}'
+$ json <<< '{"type":"obje?"}'
+json: error: <stdin>:1:9: meta error: invalid "type" object: type not "object", "array", "list" or "dict"
+json: error: <stdin>:1:9: {"type":"obje?"}
+json: error: <stdin>:1:9:         ^
+command failed: json <<< '{"type":"obje?"}'
+$ json <<< '{"type":"objec"}'
+json: error: <stdin>:1:9: meta error: invalid "type" object: type not "object", "array", "list" or "dict"
+json: error: <stdin>:1:9: {"type":"objec"}
+json: error: <stdin>:1:9:         ^
+command failed: json <<< '{"type":"objec"}'
+$ json <<< '{"type":"objec?"}'
+json: error: <stdin>:1:9: meta error: invalid "type" object: type not "object", "array", "list" or "dict"
+json: error: <stdin>:1:9: {"type":"objec?"}
+json: error: <stdin>:1:9:         ^
+command failed: json <<< '{"type":"objec?"}'
+$ json <<< '{"type":"object"}'
+json: error: <stdin>:1:1: meta error: invalid "type" object: arguments not of size two
+json: error: <stdin>:1:1: {"type":"object"}
+json: error: <stdin>:1:1: ^
+command failed: json <<< '{"type":"object"}'
+$ json <<< '{"type":"object?"}'
+json: error: <stdin>:1:9: meta error: invalid "type" object: type not "object", "array", "list" or "dict"
+json: error: <stdin>:1:9: {"type":"object?"}
+json: error: <stdin>:1:9:         ^
+command failed: json <<< '{"type":"object?"}'
+$
+
+--[ obj-type-basic ]------------------------------------------------------------
+
+#
+# # meta command:
+# $ for n in null type boolean number string object array; do for((k=1;k<=${#n};k++)); do c0="json <<< '\"${n:0:$k}%s\"'"; for s in '' '?'; do printf -v c "$c0" "$s"; echo "$ $c"; eval "$c"; done; done; done
+#
+$ json <<< '"n"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "n"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"n"'
+$ json <<< '"n?"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "n?"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"n?"'
+$ json <<< '"nu"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "nu"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"nu"'
+$ json <<< '"nu?"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "nu?"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"nu?"'
+$ json <<< '"nul"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "nul"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"nul"'
+$ json <<< '"nul?"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "nul?"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"nul?"'
+$ json <<< '"null"'
+"null"
+$ json <<< '"null?"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "null?"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"null?"'
+$ json <<< '"t"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "t"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"t"'
+$ json <<< '"t?"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "t?"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"t?"'
+$ json <<< '"ty"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "ty"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"ty"'
+$ json <<< '"ty?"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "ty?"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"ty?"'
+$ json <<< '"typ"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "typ"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"typ"'
+$ json <<< '"typ?"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "typ?"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"typ?"'
+$ json <<< '"type"'
+"type"
+$ json <<< '"type?"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "type?"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"type?"'
+$ json <<< '"b"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "b"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"b"'
+$ json <<< '"b?"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "b?"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"b?"'
+$ json <<< '"bo"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "bo"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"bo"'
+$ json <<< '"bo?"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "bo?"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"bo?"'
+$ json <<< '"boo"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "boo"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"boo"'
+$ json <<< '"boo?"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "boo?"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"boo?"'
+$ json <<< '"bool"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "bool"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"bool"'
+$ json <<< '"bool?"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "bool?"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"bool?"'
+$ json <<< '"boole"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "boole"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"boole"'
+$ json <<< '"boole?"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "boole?"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"boole?"'
+$ json <<< '"boolea"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "boolea"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"boolea"'
+$ json <<< '"boolea?"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "boolea?"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"boolea?"'
+$ json <<< '"boolean"'
+"boolean"
+$ json <<< '"boolean?"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "boolean?"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"boolean?"'
+$ json <<< '"n"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "n"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"n"'
+$ json <<< '"n?"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "n?"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"n?"'
+$ json <<< '"nu"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "nu"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"nu"'
+$ json <<< '"nu?"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "nu?"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"nu?"'
+$ json <<< '"num"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "num"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"num"'
+$ json <<< '"num?"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "num?"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"num?"'
+$ json <<< '"numb"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "numb"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"numb"'
+$ json <<< '"numb?"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "numb?"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"numb?"'
+$ json <<< '"numbe"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "numbe"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"numbe"'
+$ json <<< '"numbe?"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "numbe?"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"numbe?"'
+$ json <<< '"number"'
+"number"
+$ json <<< '"number?"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "number?"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"number?"'
+$ json <<< '"s"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "s"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"s"'
+$ json <<< '"s?"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "s?"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"s?"'
+$ json <<< '"st"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "st"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"st"'
+$ json <<< '"st?"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "st?"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"st?"'
+$ json <<< '"str"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "str"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"str"'
+$ json <<< '"str?"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "str?"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"str?"'
+$ json <<< '"stri"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "stri"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"stri"'
+$ json <<< '"stri?"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "stri?"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"stri?"'
+$ json <<< '"strin"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "strin"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"strin"'
+$ json <<< '"strin?"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "strin?"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"strin?"'
+$ json <<< '"string"'
+"string"
+$ json <<< '"string?"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "string?"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"string?"'
+$ json <<< '"o"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "o"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"o"'
+$ json <<< '"o?"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "o?"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"o?"'
+$ json <<< '"ob"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "ob"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"ob"'
+$ json <<< '"ob?"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "ob?"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"ob?"'
+$ json <<< '"obj"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "obj"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"obj"'
+$ json <<< '"obj?"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "obj?"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"obj?"'
+$ json <<< '"obje"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "obje"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"obje"'
+$ json <<< '"obje?"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "obje?"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"obje?"'
+$ json <<< '"objec"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "objec"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"objec"'
+$ json <<< '"objec?"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "objec?"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"objec?"'
+$ json <<< '"object"'
+"object"
+$ json <<< '"object?"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "object?"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"object?"'
+$ json <<< '"a"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "a"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"a"'
+$ json <<< '"a?"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "a?"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"a?"'
+$ json <<< '"ar"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "ar"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"ar"'
+$ json <<< '"ar?"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "ar?"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"ar?"'
+$ json <<< '"arr"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "arr"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"arr"'
+$ json <<< '"arr?"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "arr?"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"arr?"'
+$ json <<< '"arra"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "arra"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"arra"'
+$ json <<< '"arra?"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "arra?"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"arra?"'
+$ json <<< '"array"'
+"array"
+$ json <<< '"array?"'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: "array?"
+json: error: <stdin>:1:1: ^
+command failed: json <<< '"array?"'
+$
+
+--[ obj-type-basic2 ]-----------------------------------------------------------
+
+#
+# # meta command:
+# $ for n in null type boolean number string object array; do for((k=1;k<=${#n};k++)); do c0="json <<< '[\"${n:0:$k}%s\"]'"; for s in '' '?'; do printf -v c "$c0" "$s"; echo "$ $c"; eval "$c"; done; done; done
+#
+$ json <<< '["n"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["n"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["n"]'
+$ json <<< '["n?"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["n?"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["n?"]'
+$ json <<< '["nu"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["nu"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["nu"]'
+$ json <<< '["nu?"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["nu?"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["nu?"]'
+$ json <<< '["nul"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["nul"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["nul"]'
+$ json <<< '["nul?"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["nul?"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["nul?"]'
+$ json <<< '["null"]'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: ["null"]
+json: error: <stdin>:1:1: ^
+command failed: json <<< '["null"]'
+$ json <<< '["null?"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["null?"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["null?"]'
+$ json <<< '["t"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["t"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["t"]'
+$ json <<< '["t?"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["t?"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["t?"]'
+$ json <<< '["ty"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["ty"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["ty"]'
+$ json <<< '["ty?"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["ty?"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["ty?"]'
+$ json <<< '["typ"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["typ"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["typ"]'
+$ json <<< '["typ?"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["typ?"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["typ?"]'
+$ json <<< '["type"]'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: ["type"]
+json: error: <stdin>:1:1: ^
+command failed: json <<< '["type"]'
+$ json <<< '["type?"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["type?"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["type?"]'
+$ json <<< '["b"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["b"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["b"]'
+$ json <<< '["b?"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["b?"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["b?"]'
+$ json <<< '["bo"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["bo"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["bo"]'
+$ json <<< '["bo?"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["bo?"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["bo?"]'
+$ json <<< '["boo"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["boo"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["boo"]'
+$ json <<< '["boo?"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["boo?"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["boo?"]'
+$ json <<< '["bool"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["bool"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["bool"]'
+$ json <<< '["bool?"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["bool?"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["bool?"]'
+$ json <<< '["boole"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["boole"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["boole"]'
+$ json <<< '["boole?"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["boole?"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["boole?"]'
+$ json <<< '["boolea"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["boolea"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["boolea"]'
+$ json <<< '["boolea?"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["boolea?"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["boolea?"]'
+$ json <<< '["boolean"]'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: ["boolean"]
+json: error: <stdin>:1:1: ^
+command failed: json <<< '["boolean"]'
+$ json <<< '["boolean?"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["boolean?"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["boolean?"]'
+$ json <<< '["n"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["n"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["n"]'
+$ json <<< '["n?"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["n?"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["n?"]'
+$ json <<< '["nu"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["nu"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["nu"]'
+$ json <<< '["nu?"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["nu?"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["nu?"]'
+$ json <<< '["num"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["num"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["num"]'
+$ json <<< '["num?"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["num?"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["num?"]'
+$ json <<< '["numb"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["numb"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["numb"]'
+$ json <<< '["numb?"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["numb?"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["numb?"]'
+$ json <<< '["numbe"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["numbe"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["numbe"]'
+$ json <<< '["numbe?"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["numbe?"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["numbe?"]'
+$ json <<< '["number"]'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: ["number"]
+json: error: <stdin>:1:1: ^
+command failed: json <<< '["number"]'
+$ json <<< '["number?"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["number?"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["number?"]'
+$ json <<< '["s"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["s"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["s"]'
+$ json <<< '["s?"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["s?"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["s?"]'
+$ json <<< '["st"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["st"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["st"]'
+$ json <<< '["st?"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["st?"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["st?"]'
+$ json <<< '["str"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["str"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["str"]'
+$ json <<< '["str?"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["str?"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["str?"]'
+$ json <<< '["stri"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["stri"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["stri"]'
+$ json <<< '["stri?"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["stri?"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["stri?"]'
+$ json <<< '["strin"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["strin"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["strin"]'
+$ json <<< '["strin?"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["strin?"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["strin?"]'
+$ json <<< '["string"]'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: ["string"]
+json: error: <stdin>:1:1: ^
+command failed: json <<< '["string"]'
+$ json <<< '["string?"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["string?"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["string?"]'
+$ json <<< '["o"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["o"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["o"]'
+$ json <<< '["o?"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["o?"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["o?"]'
+$ json <<< '["ob"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["ob"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["ob"]'
+$ json <<< '["ob?"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["ob?"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["ob?"]'
+$ json <<< '["obj"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["obj"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["obj"]'
+$ json <<< '["obj?"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["obj?"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["obj?"]'
+$ json <<< '["obje"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["obje"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["obje"]'
+$ json <<< '["obje?"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["obje?"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["obje?"]'
+$ json <<< '["objec"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["objec"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["objec"]'
+$ json <<< '["objec?"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["objec?"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["objec?"]'
+$ json <<< '["object"]'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: ["object"]
+json: error: <stdin>:1:1: ^
+command failed: json <<< '["object"]'
+$ json <<< '["object?"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["object?"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["object?"]'
+$ json <<< '["a"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["a"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["a"]'
+$ json <<< '["a?"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["a?"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["a?"]'
+$ json <<< '["ar"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["ar"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["ar"]'
+$ json <<< '["ar?"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["ar?"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["ar?"]'
+$ json <<< '["arr"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["arr"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["arr"]'
+$ json <<< '["arr?"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["arr?"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["arr?"]'
+$ json <<< '["arra"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["arra"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["arra"]'
+$ json <<< '["arra?"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["arra?"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["arra?"]'
+$ json <<< '["array"]'
+json: error: <stdin>:1:1: meta error: invalid top value: it must be a type or an array of "name" objects
+json: error: <stdin>:1:1: ["array"]
+json: error: <stdin>:1:1: ^
+command failed: json <<< '["array"]'
+$ json <<< '["array?"]'
+json: error: <stdin>:1:2: meta error: invalid array: element is neither a type nor a "name" object
+json: error: <stdin>:1:2: ["array?"]
+json: error: <stdin>:1:2:  ^
+command failed: json <<< '["array?"]'
+$
+
+--[ obj-type-basic3 ]-----------------------------------------------------------
+
+#
+# # meta command:
+# $ for n in null type boolean number string object array; do for((k=1;k<=${#n};k++)); do c0="json <<< '[{\"name\":\"foo\",\"type\":\"${n:0:$k}%s\"}]'"; for s in '' '?'; do printf -v c "$c0" "$s"; echo "$ $c"; eval "$c"; done; done; done
+#
+$ json <<< '[{"name":"foo","type":"n"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"n"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"n"}]'
+$ json <<< '[{"name":"foo","type":"n?"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"n?"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"n?"}]'
+$ json <<< '[{"name":"foo","type":"nu"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"nu"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"nu"}]'
+$ json <<< '[{"name":"foo","type":"nu?"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"nu?"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"nu?"}]'
+$ json <<< '[{"name":"foo","type":"nul"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"nul"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"nul"}]'
+$ json <<< '[{"name":"foo","type":"nul?"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"nul?"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"nul?"}]'
+$ json <<< '[{"name":"foo","type":"null"}]'
+[
+    {
+        "name": "foo",
+        "type": "null"
+    }
+]
+$ json <<< '[{"name":"foo","type":"null?"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"null?"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"null?"}]'
+$ json <<< '[{"name":"foo","type":"t"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"t"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"t"}]'
+$ json <<< '[{"name":"foo","type":"t?"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"t?"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"t?"}]'
+$ json <<< '[{"name":"foo","type":"ty"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"ty"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"ty"}]'
+$ json <<< '[{"name":"foo","type":"ty?"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"ty?"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"ty?"}]'
+$ json <<< '[{"name":"foo","type":"typ"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"typ"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"typ"}]'
+$ json <<< '[{"name":"foo","type":"typ?"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"typ?"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"typ?"}]'
+$ json <<< '[{"name":"foo","type":"type"}]'
+[
+    {
+        "name": "foo",
+        "type": "type"
+    }
+]
+$ json <<< '[{"name":"foo","type":"type?"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"type?"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"type?"}]'
+$ json <<< '[{"name":"foo","type":"b"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"b"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"b"}]'
+$ json <<< '[{"name":"foo","type":"b?"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"b?"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"b?"}]'
+$ json <<< '[{"name":"foo","type":"bo"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"bo"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"bo"}]'
+$ json <<< '[{"name":"foo","type":"bo?"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"bo?"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"bo?"}]'
+$ json <<< '[{"name":"foo","type":"boo"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"boo"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"boo"}]'
+$ json <<< '[{"name":"foo","type":"boo?"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"boo?"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"boo?"}]'
+$ json <<< '[{"name":"foo","type":"bool"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"bool"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"bool"}]'
+$ json <<< '[{"name":"foo","type":"bool?"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"bool?"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"bool?"}]'
+$ json <<< '[{"name":"foo","type":"boole"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"boole"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"boole"}]'
+$ json <<< '[{"name":"foo","type":"boole?"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"boole?"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"boole?"}]'
+$ json <<< '[{"name":"foo","type":"boolea"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"boolea"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"boolea"}]'
+$ json <<< '[{"name":"foo","type":"boolea?"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"boolea?"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"boolea?"}]'
+$ json <<< '[{"name":"foo","type":"boolean"}]'
+[
+    {
+        "name": "foo",
+        "type": "boolean"
+    }
+]
+$ json <<< '[{"name":"foo","type":"boolean?"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"boolean?"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"boolean?"}]'
+$ json <<< '[{"name":"foo","type":"n"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"n"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"n"}]'
+$ json <<< '[{"name":"foo","type":"n?"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"n?"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"n?"}]'
+$ json <<< '[{"name":"foo","type":"nu"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"nu"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"nu"}]'
+$ json <<< '[{"name":"foo","type":"nu?"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"nu?"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"nu?"}]'
+$ json <<< '[{"name":"foo","type":"num"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"num"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"num"}]'
+$ json <<< '[{"name":"foo","type":"num?"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"num?"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"num?"}]'
+$ json <<< '[{"name":"foo","type":"numb"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"numb"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"numb"}]'
+$ json <<< '[{"name":"foo","type":"numb?"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"numb?"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"numb?"}]'
+$ json <<< '[{"name":"foo","type":"numbe"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"numbe"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"numbe"}]'
+$ json <<< '[{"name":"foo","type":"numbe?"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"numbe?"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"numbe?"}]'
+$ json <<< '[{"name":"foo","type":"number"}]'
+[
+    {
+        "name": "foo",
+        "type": "number"
+    }
+]
+$ json <<< '[{"name":"foo","type":"number?"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"number?"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"number?"}]'
+$ json <<< '[{"name":"foo","type":"s"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"s"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"s"}]'
+$ json <<< '[{"name":"foo","type":"s?"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"s?"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"s?"}]'
+$ json <<< '[{"name":"foo","type":"st"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"st"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"st"}]'
+$ json <<< '[{"name":"foo","type":"st?"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"st?"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"st?"}]'
+$ json <<< '[{"name":"foo","type":"str"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"str"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"str"}]'
+$ json <<< '[{"name":"foo","type":"str?"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"str?"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"str?"}]'
+$ json <<< '[{"name":"foo","type":"stri"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"stri"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"stri"}]'
+$ json <<< '[{"name":"foo","type":"stri?"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"stri?"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"stri?"}]'
+$ json <<< '[{"name":"foo","type":"strin"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"strin"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"strin"}]'
+$ json <<< '[{"name":"foo","type":"strin?"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"strin?"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"strin?"}]'
+$ json <<< '[{"name":"foo","type":"string"}]'
+[
+    {
+        "name": "foo",
+        "type": "string"
+    }
+]
+$ json <<< '[{"name":"foo","type":"string?"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"string?"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"string?"}]'
+$ json <<< '[{"name":"foo","type":"o"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"o"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"o"}]'
+$ json <<< '[{"name":"foo","type":"o?"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"o?"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"o?"}]'
+$ json <<< '[{"name":"foo","type":"ob"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"ob"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"ob"}]'
+$ json <<< '[{"name":"foo","type":"ob?"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"ob?"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"ob?"}]'
+$ json <<< '[{"name":"foo","type":"obj"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"obj"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"obj"}]'
+$ json <<< '[{"name":"foo","type":"obj?"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"obj?"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"obj?"}]'
+$ json <<< '[{"name":"foo","type":"obje"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"obje"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"obje"}]'
+$ json <<< '[{"name":"foo","type":"obje?"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"obje?"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"obje?"}]'
+$ json <<< '[{"name":"foo","type":"objec"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"objec"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"objec"}]'
+$ json <<< '[{"name":"foo","type":"objec?"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"objec?"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"objec?"}]'
+$ json <<< '[{"name":"foo","type":"object"}]'
+[
+    {
+        "name": "foo",
+        "type": "object"
+    }
+]
+$ json <<< '[{"name":"foo","type":"object?"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"object?"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"object?"}]'
+$ json <<< '[{"name":"foo","type":"a"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"a"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"a"}]'
+$ json <<< '[{"name":"foo","type":"a?"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"a?"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"a?"}]'
+$ json <<< '[{"name":"foo","type":"ar"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"ar"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"ar"}]'
+$ json <<< '[{"name":"foo","type":"ar?"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"ar?"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"ar?"}]'
+$ json <<< '[{"name":"foo","type":"arr"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"arr"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"arr"}]'
+$ json <<< '[{"name":"foo","type":"arr?"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"arr?"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"arr?"}]'
+$ json <<< '[{"name":"foo","type":"arra"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"arra"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"arra"}]'
+$ json <<< '[{"name":"foo","type":"arra?"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"arra?"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"arra?"}]'
+$ json <<< '[{"name":"foo","type":"array"}]'
+[
+    {
+        "name": "foo",
+        "type": "array"
+    }
+]
+$ json <<< '[{"name":"foo","type":"array?"}]'
+json: error: <stdin>:1:23: meta error: invalid "name" object: its "type" argument must be a type
+json: error: <stdin>:1:23: [{"name":"foo","type":"array?"}]
+json: error: <stdin>:1:23:                       ^
+command failed: json <<< '[{"name":"foo","type":"array?"}]'
+$
+
 --[ json-type ]-----------------------------------------------------------------
 
-# $ jpp -c ../lib/json-type.json|json --terse
-# ...
-$ json <<< '{"type":"list","args":[{"plain":"type"},{"plain":"null"},{"plain":"boolean"},{"plain":"number"},{"plain":"string"},{"plain":"object"},{"plain":"array"},{"type":"object","args":[{"name":"plain","type":{"type":"list","args":["null","boolean","number","string"]}}]},{"type":"object","args":[{"name":"type","type":{"plain":"object"}},{"name":"args","type":{"type":"array","args":{"type":"object","args":[{"name":"name","type":"string"},{"name":"type","type":"type"}]}}}]},{"type":"object","args":[{"name":"type","type":{"plain":"array"}},{"name":"args","type":{"type":"list","args":["type",{"type":"array","args":"type"}]}}]},{"type":"object","args":[{"name":"type","type":{"plain":"list"}},{"name":"args","type":{"type":"array","args":"type"}}]}]}'
-json: error: <stdin>:1:153: attribute error: invalid "list" type object: sort of object of list type not yet supported (the inner list is at 1:201)
-json: error: <stdin>:1:153: in":"object"},{"plain":"array"},{"type":"object","args":[{"name":
-json: error: <stdin>:1:153:                                 ^
+# $ ht() { sed -r ':0;s/^( *)\t/\1    /;t0' ${1:+"$1"}; }
+# $ jpp -c ../lib/json-type.json|ht >json-type.json
+$ json json-type.json
+json: error: json-type.json:11:9: attribute error: invalid "list" type object: sort of object of list type not yet supported (the inner list is at 16:29)
+json: error: json-type.json:11:9:   { "plain": "array" },\n        {\n            "type": "object",\n 
+json: error: json-type.json:11:9:                                  ^
 {
     "type": "list",
     "args": [
@@ -271187,6 +272680,70 @@ json: error: <stdin>:1:153:                                 ^
                         "type": "array",
                         "args": "type"
                     }
+                }
+            ]
+        },
+        {
+            "type": "object",
+            "args": [
+                {
+                    "name": "type",
+                    "type": {
+                        "plain": "dict"
+                    }
+                },
+                {
+                    "name": "args",
+                    "type": {
+                        "type": "array",
+                        "args": {
+                            "type": "object",
+                            "args": [
+                                {
+                                    "name": "name",
+                                    "type": "string"
+                                },
+                                {
+                                    "name": "type",
+                                    "type": "type"
+                                }
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "type": "object",
+            "args": [
+                {
+                    "name": "type",
+                    "type": {
+                        "plain": "dict"
+                    }
+                },
+                {
+                    "name": "args",
+                    "type": {
+                        "type": "array",
+                        "args": {
+                            "type": "object",
+                            "args": [
+                                {
+                                    "name": "name",
+                                    "type": "string"
+                                },
+                                {
+                                    "name": "type",
+                                    "type": "type"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "expr",
+                    "type": "string"
                 }
             ]
         }
@@ -271401,7 +272958,129 @@ json: error: <stdin>:1:153:                                 ^
                                     "plain": "list"
                                 }
                             },
-                            "lo": null,
+                            "lo": {
+                                "sym": {
+                                    "node": {
+                                        "plain": "dict"
+                                    }
+                                },
+                                "lo": null,
+                                "eq": {
+                                    "sym": {
+                                        "name": "args"
+                                    },
+                                    "lo": null,
+                                    "eq": {
+                                        "sym": {
+                                            "node": {
+                                                "type": "array",
+                                                "args": {
+                                                    "type": "object",
+                                                    "args": [
+                                                        {
+                                                            "name": "name",
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "name": "type",
+                                                            "type": "type"
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        },
+                                        "lo": null,
+                                        "eq": {
+                                            "val": {
+                                                "type": "object",
+                                                "args": [
+                                                    {
+                                                        "name": "type",
+                                                        "type": {
+                                                            "plain": "dict"
+                                                        }
+                                                    },
+                                                    {
+                                                        "name": "args",
+                                                        "type": {
+                                                            "type": "array",
+                                                            "args": {
+                                                                "type": "object",
+                                                                "args": [
+                                                                    {
+                                                                        "name": "name",
+                                                                        "type": "string"
+                                                                    },
+                                                                    {
+                                                                        "name": "type",
+                                                                        "type": "type"
+                                                                    }
+                                                                ]
+                                                            }
+                                                        }
+                                                    }
+                                                ]
+                                            },
+                                            "lo": null,
+                                            "hi": {
+                                                "sym": {
+                                                    "name": "expr"
+                                                },
+                                                "lo": null,
+                                                "eq": {
+                                                    "sym": {
+                                                        "node": "string"
+                                                    },
+                                                    "lo": null,
+                                                    "eq": {
+                                                        "val": {
+                                                            "type": "object",
+                                                            "args": [
+                                                                {
+                                                                    "name": "type",
+                                                                    "type": {
+                                                                        "plain": "dict"
+                                                                    }
+                                                                },
+                                                                {
+                                                                    "name": "args",
+                                                                    "type": {
+                                                                        "type": "array",
+                                                                        "args": {
+                                                                            "type": "object",
+                                                                            "args": [
+                                                                                {
+                                                                                    "name": "name",
+                                                                                    "type": "string"
+                                                                                },
+                                                                                {
+                                                                                    "name": "type",
+                                                                                    "type": "type"
+                                                                                }
+                                                                            ]
+                                                                        }
+                                                                    }
+                                                                },
+                                                                {
+                                                                    "name": "expr",
+                                                                    "type": "string"
+                                                                }
+                                                            ]
+                                                        },
+                                                        "lo": null,
+                                                        "hi": null
+                                                    },
+                                                    "hi": null
+                                                },
+                                                "hi": null
+                                            }
+                                        },
+                                        "hi": null
+                                    },
+                                    "hi": null
+                                },
+                                "hi": null
+                            },
                             "eq": {
                                 "sym": {
                                     "name": "args"
@@ -271518,7 +273197,53 @@ json: error: <stdin>:1:153:                                 ^
         }
     }
 }
-command failed: json <<< '{"type":"list","args":[{"plain":"type"},{"plain":"null"},{"plain":"boolean"},{"plain":"number"},{"plain":"string"},{"plain":"object"},{"plain":"array"},{"type":"object","args":[{"name":"plain","type":{"type":"list","args":["null","boolean","number","string"]}}]},{"type":"object","args":[{"name":"type","type":{"plain":"object"}},{"name":"args","type":{"type":"array","args":{"type":"object","args":[{"name":"name","type":"string"},{"name":"type","type":"type"}]}}}]},{"type":"object","args":[{"name":"type","type":{"plain":"array"}},{"name":"args","type":{"type":"list","args":["type",{"type":"array","args":"type"}]}}]},{"type":"object","args":[{"name":"type","type":{"plain":"list"}},{"name":"args","type":{"type":"array","args":"type"}}]}]}'
+command failed: json json-type.json
+$ json() { LD_LIBRARY_PATH=../lib ../src/json -V "$@"; }
+$ json -Tv json-type.json
+$ json -Tc json-type.json
+json: error: json-type.json:11:9: attribute error: invalid "list" type object: sort of object of list type not yet supported (the inner list is at 16:29)
+json: error: json-type.json:11:9:   { "plain": "array" },\n        {\n            "type": "object",\n 
+json: error: json-type.json:11:9:                                  ^
+command failed: json -Tc json-type.json
+$ json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json -V "$@"|LD_LIBRARY_PATH=../lib ../src/json --parse-only --verbose; }
+$ json -Tp json-type.json
+$ json -Ta json-type.json
+$
+
+--[ text-type-lib ]-------------------------------------------------------------
+
+$ json -TA ../lib/test-type.json
+[
+    {
+        "name": "foo",
+        "type": "type"
+    }
+]
+$ json() { LD_LIBRARY_PATH=../lib ../src/json "$@"; }
+$ json -Tv ../lib/test-type.json
+$ json -Tc ../lib/test-type.json
+$ json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json -V "$@"|LD_LIBRARY_PATH=../lib ../src/json --parse-only --verbose; }
+$ json -Tp ../lib/test-type.json 
+$ json -Ta ../lib/test-type.json 
+$
+
+--[ sobj-type-lib ]-------------------------------------------------------------
+
+$ ../lib/test-type.so|sed -r '1s/[0-9]+\.[0-9]+\.[0-9]+/x.y.z/'
+test-type.so: library version: x.y.z
+$ json -TA ../lib/test-type.so
+[
+    {
+        "name": "foo",
+        "type": "type"
+    }
+]
+$ json() { LD_LIBRARY_PATH=../lib ../src/json "$@"; }
+$ json -Tv ../lib/test-type.so
+$ json -Tc ../lib/test-type.so
+$ json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json -V "$@"|LD_LIBRARY_PATH=../lib ../src/json --parse-only --verbose; }
+$ json -Tp ../lib/test-type.so 
+$ json -Ta ../lib/test-type.so 
 $
 
 

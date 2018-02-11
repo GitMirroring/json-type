@@ -22,6 +22,7 @@ TARGETS = default test clean allclean all
 $(filter-out test, ${TARGETS}):
 	cd lib && $(MAKE) $@
 	cd src && $(MAKE) $@
+	cd lib && ${MAKE} -f test-type.mk $@
 
 test:
 	cd test && ./test.sh
