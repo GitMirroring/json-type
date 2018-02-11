@@ -23,6 +23,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdarg.h>
+#include <signal.h>
+#include <unistd.h>
 #include <errno.h>
 #include <getopt.h>
 #include <limits.h>
@@ -276,6 +278,32 @@ bool mem_find_nth(
     return false;
 }
 
+static void sigpipe_no_error(
+    int signal UNUSED)
+{
+    _exit(0);
+}
+
+static void init_sigpipe_action(
+    enum options_sigpipe_act_t act)
+{
+    static void (* const acts[])(int) = {
+        [options_sigpipe_act_error]    = SIG_DFL,
+        [options_sigpipe_act_no_error] = sigpipe_no_error,
+        [options_sigpipe_act_ignore]   = SIG_IGN,
+    };
+    void (* const* f)(int);
+    struct sigaction a;
+
+    f = ARRAY_NULL_ELEM_REF(acts, act);
+    VERIFY(f != NULL);
+
+    memset(&a, 0, sizeof a);
+    a.sa_handler = *f;
+
+    sigaction(SIGPIPE, &a, NULL);
+}
+
 struct lib_version_t
 {
     unsigned short major;
@@ -512,6 +540,12 @@ static void usage(void)
         "                                 otherwise do not (default not)\n"
         "  -o|--[no-]print-dots         put indenting dots in structure print outs\n"
         "                                 or otherwise do not (default not)\n"
+        "  -p|--sigpipe-action NAME     specify program's behavior when receiving SIGPIPE;\n"
+        "                                 NAME can be any of: 'error' or 'no-error' for\n"
+        "                                 terminating the execution with or without error,\n"
+        "                                 or 'ignore' for ignoring the signal altogether\n"
+        "                                 (the default is 'error'); option `-p' cuts short\n"
+        "                                 the long option `--sigpipe-action=no-error'\n"
         "  -Q|--[no-]quote-text         print out double quote chars surrounding the\n"
         "                                 text produced by action `-S|--escape-json'\n"
         "                                 or otherwise do not (default not)\n"
@@ -775,6 +809,15 @@ static void dump_options(const struct options_t* opts)
         CASE(def),
         CASE(lib)
     };
+#undef  CASE
+#undef  CASE2
+#define CASE2(n, s) [options_sigpipe_act_ ## n] = s
+#define CASE(n)     CASE2(n, #n)
+    static const char* const sigpipe_acts[] = {
+        CASE(error),
+        CASE2(no_error, "no-error"),
+        CASE(ignore)
+    };
     static const char* const noyes[] = {
         [0] = "no",
         [1] = "yes"
@@ -796,6 +839,7 @@ static void dump_options(const struct options_t* opts)
         "type-def:                      %s\n"
         "type-lib:                      %s\n"
         "type-name:                     %s\n"
+        "sigpipe-act:                   %s\n"
         "empty-input:                   %s\n"
         "liter-value:                   %s\n"
         "surrogate-pairs:               %s\n"
@@ -841,6 +885,7 @@ static void dump_options(const struct options_t* opts)
         NNUL(type_def),
         NNUL(type_lib),
         NNUL(type_name),
+        NAME(sigpipe_act),
         NOYES(empty_input),
         NOYES(liter_value),
         NOYES(surrogate_pairs),
@@ -1082,6 +1127,65 @@ static enum options_typelib_func_t parse_typelib_func_optarg(
     return r;
 }
 
+// $ print 'error =options_sigpipe_act_error' 'no-error =options_sigpipe_act_no_error' 'ignore =options_sigpipe_act_ignore'|gen-func -f lookup_sigpipe_act_name|ssed -R '1s/^/static /;1s/\s*result_t\&/\n\tenum options_sigpipe_act_t*/;s/(?=t =)/*/;s/result_t:://'
+
+static bool lookup_sigpipe_act_name(const char* n,
+    enum options_sigpipe_act_t* t)
+{
+    // pattern: error|ignore|no-error
+    switch (*n ++) {
+    case 'e':
+        if (*n ++ == 'r' &&
+            *n ++ == 'r' &&
+            *n ++ == 'o' &&
+            *n ++ == 'r' &&
+            *n == 0) {
+            *t = options_sigpipe_act_error;
+            return true;
+        }
+        return false;
+    case 'i':
+        if (*n ++ == 'g' &&
+            *n ++ == 'n' &&
+            *n ++ == 'o' &&
+            *n ++ == 'r' &&
+            *n ++ == 'e' &&
+            *n == 0) {
+            *t = options_sigpipe_act_ignore;
+            return true;
+        }
+        return false;
+    case 'n':
+        if (*n ++ == 'o' &&
+            *n ++ == '-' &&
+            *n ++ == 'e' &&
+            *n ++ == 'r' &&
+            *n ++ == 'r' &&
+            *n ++ == 'o' &&
+            *n ++ == 'r' &&
+            *n == 0) {
+            *t = options_sigpipe_act_no_error;
+            return true;
+        }
+    }
+    return false;
+}
+
+static enum options_sigpipe_act_t parse_sigpipe_act_optarg(
+    const char* opt_name, const char* opt_arg)
+{
+    enum options_sigpipe_act_t r;
+
+    // stev: short option `-p' means 'no-error'
+    if (opt_arg == NULL)
+        return options_sigpipe_act_no_error;
+
+    if (!lookup_sigpipe_act_name(opt_arg, &r))
+        invalid_opt_arg(opt_name, opt_arg);
+
+    return r;
+}
+
 static size_t parse_num(
     const char* p, const char** q, int b)
 {
@@ -1206,6 +1310,7 @@ const struct options_t* options(int argc, char* argv[])
         .type_def         = NULL,
         .type_lib         = NULL,
         .type_name        = NULL,
+        .sigpipe_act      = options_sigpipe_act_error,
         .empty_input      = false,
         .liter_value      = false,
         .surrogate_pairs  = false,
@@ -1256,6 +1361,7 @@ const struct options_t* options(int argc, char* argv[])
         type_lib_opt         = 't',
         type_name_opt        = 'N',
         input_file_opt       = 'i',
+        sigpipe_act_opt      = 'p',
         empty_input_opt      = 'y',
         liter_value_opt      = 'l',
         surrogate_pairs_opt  = 's',
@@ -1332,6 +1438,7 @@ const struct options_t* options(int argc, char* argv[])
         { "type-name",              2,       0, type_name_opt },
         { "no-type-check",          0,       0, no_type_check_opt },
         { "input-file",             1,       0, input_file_opt },
+        { "sigpipe-action",         1,       0, sigpipe_act_opt },
         { "empty-input",            0,       0, empty_input_opt },
         { "no-empty-input",         0,       0, no_empty_input_opt },
         { "liter-value",            0,       0, liter_value_opt },
@@ -1393,7 +1500,7 @@ const struct options_t* options(int argc, char* argv[])
 #define CASE(type, id, name, pad, letter, desc, help, min, max, def) \
         ARG_LETTER(letter)
 #include "opt-sizes.def"
-        "acd:i:lmN::orQst:uvVy";
+        "acd:i:lmN::oprQst:uvVy";
 
     struct bits_opts_t {
         bits_t dump: 1;
@@ -1454,6 +1561,10 @@ const struct options_t* options(int argc, char* argv[])
             break;
         case type_name_opt:
             opts.type_name = optarg;
+            break;
+        case sigpipe_act_opt:
+            opts.sigpipe_act = parse_sigpipe_act_optarg(
+                "sigpipe-action", optarg);
             break;
         case empty_input_opt:
             opts.empty_input = true;
@@ -1703,6 +1814,8 @@ const struct options_t* options(int argc, char* argv[])
         opts.multi_obj)
         warning("`-m|--multi-object' is ignored when "
             "given along with `-T|--typelib-func'");
+
+    init_sigpipe_action(opts.sigpipe_act);
 
     return &opts;
 }

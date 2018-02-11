@@ -171,6 +171,13 @@ enum options_type_check_type_t
     options_type_check_lib_type,
 };
 
+enum options_sigpipe_act_t
+{
+    options_sigpipe_act_error,
+    options_sigpipe_act_no_error,
+    options_sigpipe_act_ignore
+};
+
 struct options_t
 {
     const char       *input;
@@ -186,6 +193,9 @@ struct options_t
     const char       *type_def;
     const char       *type_lib;
     const char       *type_name;
+
+    enum options_sigpipe_act_t
+                      sigpipe_act;
 
     bits_t            empty_input: 1;
     bits_t            liter_value: 1;
