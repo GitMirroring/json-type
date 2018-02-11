@@ -2600,15 +2600,32 @@ enum json_type_print_opts_t
     json_type_print_opts_expr = SZ(1) << 0,
     json_type_print_opts_attr = SZ(1) << 1,
 
-    json_type_print_opts_not_attr =
-    json_type_print_opts_expr,
-
-    json_type_print_opts_none = 0,
-
     json_type_print_opts_all =
-    json_type_print_opts_expr |
-    json_type_print_opts_attr,
+        json_type_print_opts_expr |
+        json_type_print_opts_attr,
+    json_type_print_opts_none = 0,
 };
+
+#define JSON_TYPE_PRINT_OPTS_(n) \
+    json_type_print_opts_ ## n
+#define JSON_TYPE_PRINT_OPTS(...) \
+    (VA_ARGS_REPEAT(|, JSON_TYPE_PRINT_OPTS_, __VA_ARGS__))
+#define JSON_TYPE_PRINT_OPTS_NOT(...)     \
+    (                                     \
+        JSON_TYPE_PRINT_OPTS(all) & ~     \
+        JSON_TYPE_PRINT_OPTS(__VA_ARGS__) \
+    )
+
+#define JSON_TYPE_PRINT_OPTS_IS__(n) \
+    (opts & JSON_TYPE_PRINT_OPTS_(n))
+#define JSON_TYPE_PRINT_OPTS_IS_(o, ...) \
+    (VA_ARGS_REPEAT(o, JSON_TYPE_PRINT_OPTS_IS__, __VA_ARGS__))
+#define JSON_TYPE_PRINT_OPTS_IS_OR(...) \
+    JSON_TYPE_PRINT_OPTS_IS_(||, __VA_ARGS__)
+#define JSON_TYPE_PRINT_OPTS_IS_AND(...) \
+    JSON_TYPE_PRINT_OPTS_IS_(&&, __VA_ARGS__)
+#define JSON_TYPE_PRINT_OPTS_IS \
+    JSON_TYPE_PRINT_OPTS_IS_AND
 
 static void json_type_print(const struct json_type_node_t* node,
     FILE* file, enum json_type_print_opts_t opts)
@@ -2712,7 +2729,7 @@ static void json_type_print(const struct json_type_node_t* node,
                 fputc(',', file);
         }
         fputc(']', file);
-        if (opts & json_type_print_opts_attr) {
+        if (JSON_TYPE_PRINT_OPTS_IS(attr)) {
             fputs(",\"attr\":", file);
             json_type_list_attr_print(node->attr.list, file);
         }
@@ -2737,19 +2754,19 @@ static void json_type_print(const struct json_type_node_t* node,
         }
         fputc(']', file);
 
-        if (opts & json_type_print_opts_expr) {
-            if ((opts & json_type_print_opts_attr) ||
+        if (JSON_TYPE_PRINT_OPTS_IS(expr)) {
+            if (JSON_TYPE_PRINT_OPTS_IS(attr) ||
                 n.dict->expr != NULL)
                 fputs(",\"expr\":", file);
 
-            if (opts & json_type_print_opts_attr)
+            if (JSON_TYPE_PRINT_OPTS_IS(attr))
                 json_type_dict_expr_print(n.dict->expr, file);
             else
             if (n.dict->expr != NULL)
                 json_type_print_repr(n.dict->expr->text, true, file);
         }
 
-        if (opts & json_type_print_opts_attr) {
+        if (JSON_TYPE_PRINT_OPTS_IS(attr)) {
             fputs(",\"attr\":", file);
             json_type_dict_attr_print(node->attr.dict, file);
         }
@@ -2765,7 +2782,7 @@ static void json_type_node_print(
     FILE* file)
 {
     json_type_print(node, file,
-        json_type_print_opts_not_attr);
+        JSON_TYPE_PRINT_OPTS_NOT(attr));
 }
 
 static void json_type_node_print_complete(
@@ -2832,7 +2849,7 @@ static void json_type_node_null_print(
 {
     if (node != NULL)
         json_type_print(node, file,
-            json_type_print_opts_not_attr);
+            JSON_TYPE_PRINT_OPTS_NOT(attr));
     else
         fputs("(nil)", file);
 }
@@ -9351,8 +9368,8 @@ static bool json_type_lib_print_base(
         return false;
 
     json_type_def_print(d, stdout, attr
-        ? json_type_print_opts_all
-        : json_type_print_opts_not_attr);
+        ? JSON_TYPE_PRINT_OPTS(all)
+        : JSON_TYPE_PRINT_OPTS_NOT(attr));
     fputc('\n', stdout);
 
     return true;
