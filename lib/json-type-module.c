@@ -15,6 +15,15 @@
 // You should have received a copy of the GNU General Public License
 // along with Json-Type.  If not, see <http://www.gnu.org/licenses/>.
 
+#include "config.h"
+
+#ifdef CONFIG_DYNAMIC_LINKER
+#include <stdio.h>
+#include <unistd.h>
+
+#include "common.h"
+#endif
+
 #include "json.h"
 #include "json-type.h"
 
@@ -24,6 +33,8 @@
 #define MODULE_TYPE_DEF        MODULE_MAKE_NAME(MODULE, type_def)
 #define MODULE_GET_TYPE_DEF    MODULE_MAKE_NAME(MODULE, get_type_def)
 #define MODULE_GET_LIB_VERSION MODULE_MAKE_NAME(MODULE, get_lib_version)
+#define MODULE_INTERP          MODULE_MAKE_NAME(MODULE, interp)
+#define MODULE_MAIN            MODULE_MAKE_NAME(MODULE, main)
 
 #include MODULE_DEF
 
@@ -36,5 +47,31 @@ JSON_API const struct json_type_def_t* MODULE_GET_TYPE_DEF(void)
 {
     return &MODULE_TYPE_DEF;
 }
+
+#ifdef CONFIG_DYNAMIC_LINKER
+
+const char MODULE_INTERP[]
+    __attribute__((section(".interp"))) =
+    CONFIG_DYNAMIC_LINKER;
+
+void MODULE_MAIN(void)
+    NORETURN;
+
+void MODULE_MAIN(void)
+{
+    struct json_lib_version_t v;
+
+    v = json_lib_version(
+        JSON_VERSION);
+    fprintf(stdout,
+        STRINGIFY(PROGRAM)
+        ": library version: %d.%d.%d\n",
+        v.major, v.minor, v.patch);
+    fflush(stdout);
+
+    _exit(0);
+}
+
+#endif
 
 

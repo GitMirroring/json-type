@@ -23,20 +23,21 @@ ifndef JSON_TYPE_HOME
 $(error JSON_TYPE_HOME not defined)
 endif
 
-MODULE := $(basename $(word $(words ${MAKEFILE_LIST}),${MAKEFILE_LIST}))
+MODULE := $(basename $(firstword ${MAKEFILE_LIST}))
 
 GCC := gcc
 GCC_STD := gnu99
-CFLAGS := -Wall \
-          -Wextra \
-          -std=${GCC_STD} \
-          -I${JSON_TYPE_HOME}/lib \
-          -fPIC -fvisibility=hidden -g \
+CFLAGS := -Wall -Wextra -std=${GCC_STD} \
+          -I${JSON_TYPE_HOME} -I${JSON_TYPE_HOME}/lib \
+          -fPIC -fvisibility=hidden -g -shared \
+          -Wl,--entry=${subst -,_,${MODULE}}_main \
           -DMODULE=${subst -,_,${MODULE}} \
-          -DMODULE_DEF=\"${MODULE}.def\"
+          -DMODULE_DEF=\"${MODULE}.def\" \
+          -DPROGRAM=${MODULE}.so \
+          -DJSON_NO_LIB_MAIN
 
 DEF  := ${MODULE}.def
-SRCS := ${MODULE}.c
+SRCS := ${MODULE}.c ${JSON_HOME}/lib/common.c
 BIN  := ${MODULE}.so
 DEP  := .depend-${MODULE}
 
@@ -52,17 +53,17 @@ ${BIN}: ${SRCS}
 # building rules
 
 ${BIN}:
-	${GCC} ${CFLAGS} -shared $^ -o $@
+	${GCC} ${CFLAGS} ${SRCS} -o $@
 
 # main targets
 
 depend:
-	${GCC} ${CFLAGS} -c ${SRCS} -MM > ${DEP}
+	${GCC} ${CFLAGS} -c ${SRCS} -MM| \
+	sed -r 's/^[^ \t]+\.o:/${BIN}:/' > ${DEP}
 
 all: ${BIN}
 
 clean:
-	rm -f *.o
 
 allclean: clean
 	rm -f *~ ${BIN}
