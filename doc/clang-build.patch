@@ -17,15 +17,15 @@
 # 
 --- lib/Makefile
 +++ lib/Makefile
-@@ -22,6 +22,8 @@
- GCC := gcc
+@@ -19,6 +19,8 @@
+ 
  GCC_STD := gnu99
  CFLAGS := -Wall -Wextra \
 +          -Wno-gnu-designator \
 +          -Wno-tautological-constant-out-of-range-compare \
            -std=${GCC_STD} -g -I. -I.. \
            -fPIC -fvisibility=hidden \
-           -DPROGRAM=json.so
+           -DPROGRAM=${PROGRAM}
 --- lib/bit-set.h
 +++ lib/bit-set.h
 @@ -399,13 +399,15 @@
@@ -48,21 +48,24 @@
  #define BIT_SET_INIT_AUTO(v)                \
 --- lib/bit-set.mk
 +++ lib/bit-set.mk
-@@ -22,6 +22,8 @@
- GCC := gcc
+@@ -19,6 +19,8 @@
+ 
  GCC_STD := gnu99
  CFLAGS := -Wall -Wextra \
 +          -Wno-gnu-designator \
 +          -Wno-tautological-constant-out-of-range-compare \
            -std=${GCC_STD} -g -I. -I.. \
            -fPIC -fvisibility=hidden \
-           -DPROGRAM=bit-set \
+           -DPROGRAM=${PROGRAM} \
 --- lib/common.h
 +++ lib/common.h
-@@ -111,12 +111,15 @@
+@@ -111,17 +111,16 @@
      do {} while (0)
  #endif
  
+-#if !CONFIG_ERROR_FUNCTION_ATTRIBUTE
+-#error we need GCC to support the 'error' function attribute
+-#else
 -#define STATIC(E)                                   \
 -    ({                                              \
 -        extern int __attribute__                    \
@@ -79,11 +82,13 @@
 +            [(E) ? 1 : -1];          \
 +        (void) 0;                    \
      })
+-#endif
  
  void fatal_error(const char* fmt, ...)
+     PRINTF(1)
 --- lib/json-type.c
 +++ lib/json-type.c
-@@ -6711,7 +6711,10 @@
+@@ -6805,7 +6805,10 @@
          json_type_any_array_type + 0 ==
          json_type_ruler_basic_array_type);
  
@@ -96,8 +101,8 @@
  }
 --- lib/test-common.mk
 +++ lib/test-common.mk
-@@ -30,6 +30,8 @@
- GCC := gcc
+@@ -25,6 +25,8 @@
+ 
  GCC_STD := gnu99
  CFLAGS := -Wall -Wextra \
 +          -Wno-gnu-designator \
@@ -107,8 +112,8 @@
            -DPROGRAM=${PROGRAM} \
 --- src/Makefile
 +++ src/Makefile
-@@ -27,6 +27,8 @@
- GCC := gcc
+@@ -22,6 +22,8 @@
+ 
  GCC_STD := gnu99
  CFLAGS := -Wall -Wextra \
 +          -Wno-gnu-designator \
@@ -118,7 +123,7 @@
            -DLIBRARY=${LIBRARY}
 --- src/common.c
 +++ src/common.c
-@@ -180,11 +180,14 @@
+@@ -189,11 +189,14 @@
  void pos_error_header(
      const char* file, size_t line, size_t col)
  {
@@ -135,10 +140,13 @@
  void pos_error(
 --- src/common.h
 +++ src/common.h
-@@ -80,12 +80,15 @@
+@@ -80,17 +80,16 @@
      do {} while (0)
  #endif
  
+-#if !CONFIG_ERROR_FUNCTION_ATTRIBUTE
+-#error we need GCC to support the 'error' function attribute
+-#else
 -#define STATIC(E)                                   \
 -    ({                                              \
 -        extern int __attribute__                    \
@@ -155,5 +163,7 @@
 +            [(E) ? 1 : -1];          \
 +        (void) 0;                    \
      })
+-#endif
  
  extern const char stdin_name[];
+ 
