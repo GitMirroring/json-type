@@ -21,7 +21,13 @@
 #include <stdlib.h>
 #include <stdarg.h>
 
+#if !defined(CONFIG_DYNAMIC_LINKER) && \
+    !defined(JSON_NO_LIB_MAIN)
+#define JSON_NO_LIB_MAIN
+#endif
+
 #ifndef JSON_NO_LIB_MAIN
+#include <unistd.h>
 #include "json.h"
 #endif
 
@@ -183,7 +189,14 @@ size_t json_timeval_to_usecs(
 
 #ifndef JSON_NO_LIB_MAIN
 
-int main(void)
+const char json_interp[]
+    __attribute__((section(".interp"))) =
+    CONFIG_DYNAMIC_LINKER;
+
+void json_main(void)
+    NORETURN;
+
+void json_main(void)
 {
     const char* b;
     struct json_lib_version_t v;
@@ -206,8 +219,9 @@ int main(void)
 #endif
         license
     );
+    fflush(stdout);
 
-    return 0;
+    _exit(0);
 }
 
 #endif // JSON_NO_LIB_MAIN

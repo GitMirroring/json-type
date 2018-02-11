@@ -24,7 +24,9 @@ CFLAGS := -Wall -Wextra \
           -DPROGRAM=${PROGRAM}
 LDFLAGS := -Wl,-L${LD_LIBRARY_PATH} \
            -Wl,--rpath-link=${LD_LIBRARY_PATH} \
-           -Wl,--export-dynamic -pie
+           -Wl,--entry=json_main \
+           -Wl,--export-dynamic \
+           -shared
 MKFLAGS := --no-print-directory SILENT=yes
 LIBS := -ldl
 
