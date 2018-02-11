@@ -17,6 +17,8 @@ Table of Contents
    b. Obtain the type definition of given JSON input
    c. Ask 'json' to do type checking of given JSON input
    d. Make a compiled (shared object) type library
+   e. Check a compiled type library is matching a
+      Json-Type library
 5. References
 
 
@@ -31,6 +33,10 @@ License, or (at your option) any later version.
 You should have received a copy of the GNU General Public License along with
 this program (look up for the file COPYING in the top directory of the source
 tree). If not, see http://gnu.org/licenses/gpl.html.
+
+Note that the following files -- which are not containing copyright and licence
+notices -- are subject to the same copyright and license provisions as the rest
+of Json-Type is: 'doc/github.json', 'lib/test-type.json', 'test/json-type.json'.
 
 
 1. The Json-Type Library and Program
@@ -155,17 +161,21 @@ are the following:
   * GNU gcc 4.3.4, and
   * GNU sed 4.1.5.
 
-As final note about building and testing Json-Type, let mention two very useful
-optional parameters the makefiles of Json-Type are accepting, namely 'SANITIZE'
-and 'OPT':
+As final note about building and testing Json-Type, let mention a couple of very
+useful optional parameters the makefiles of Json-Type are accepting:
 
-  $ make SANITIZE=$SANITIZE OPT=$OPT
+  --------------------------------  -------------------------------------
+         makefile parameter                       GCC option
+  --------------------------------  -------------------------------------
+   `SANITIZE={undefined,address}'    `-fsanitize=$SANITIZE'
+   `COVERAGE={no,yes}'               `--coverage', if $COVERAGE is 'yes'
+   `OPT={0,1,2,3}'                   `-O$OPT'
+  --------------------------------  -------------------------------------
 
-These two are passed to GCC as command line options `-fsanitize=$SANITIZE' and,
-respectively, `-O$OPT'. The '$SANITIZE' parameter allows building instrumented
-versions of Json-Type (read about instrumentation in GCC's own documentation),
-while '$OPT' tells GCC to build optimized binaries of Json-Type, enabled at the
-level '$OPT' specifies.
+The first two parameters, 'SANITIZE' and 'COVERAGE', allows building instrumented
+Json-Type binaries (read about instrumentation in GCC's own documentation), while
+the parameter 'OPT' tells GCC to build optimized binaries, enabled at the level
+specified by '$OPT'.
 
 
 4. Primary Use Cases of Json-Type
@@ -186,6 +196,19 @@ wealth of command line options of 'json'. With only a few exceptions, for
 which details are to come below, the output of 'json' is self-explanatory:
 
   $ json --help
+
+The command line option `-v|--version' can be used on any 'json' binary for
+to query from it information about the 'json.so' library it is using:
+
+  $ json --version
+  json: version ...
+  json: json.so: version: a.b.c
+  json: json.so: build: ...
+  json: json.so: path: ...
+  ...
+
+This feature is useful to indicate precisely whether a given 'json.so' library
+is actually used by the front-end program or not.
 
 4.b. Obtain the type definition of given JSON input
 ---------------------------------------------------
@@ -349,6 +372,33 @@ The procedure for obtaining 'jsonrpc.so' is very simple, as follows:
   is not defined in the current environment, then pass it in explicitly:
 
   $ make -f jsonrpc.mk JSON_TYPE_HOME=...
+
+4.e. Check a compiled type library is matching a Json-Type library
+------------------------------------------------------------------
+
+Json-Type imposes that the pair of major and minor version numbers of a 'json.so'
+library running a given compiled type library must match precisely the pair of
+major and minor version numbers of the 'json.so' library that made that compiled
+type library.
+
+Any given compiled type library may be issued by itself for to obtain on stdout
+the version numbers of the 'json.so' library that produced it. In the terms of
+the previous subsection, it means one may issue the following command:
+
+  $ ./jsonrpc.so
+  jsonrpc.so: library version: x.y.z
+  ...
+
+Any given 'json.so' library is runnable by itself too:
+
+  $ cd ...
+
+  $ ./json.so
+  json.so: version: a.b.c
+  ...
+
+Therefore, for the above 'jsonrpc.so' to match the above 'json.so', the numbers
+obtained must be such that 'a' be equal with 'x' and 'b' with 'y'.
 
 
 5. References
