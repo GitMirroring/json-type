@@ -15,16 +15,11 @@
 # You should have received a copy of the GNU General Public License
 # along with Json-Type.  If not, see <http://www.gnu.org/licenses/>.
 
-.PHONY: default clean allclean all depend
-
-default: all
-
 PROGRAM := json
 LIBRARY := json.so
 
 LIB_HOME := ../lib
 
-GCC := gcc
 GCC_STD := gnu99
 CFLAGS := -Wall -Wextra \
           -std=${GCC_STD} -g -I.. -I. \
@@ -37,57 +32,9 @@ LDFLAGS := -Wl,-L=${LIB_HOME} \
            -fPIC
 
 SRCS := $(wildcard *.c)
-OBJS := $(patsubst %.c, %.o, ${SRCS})
+OBJS := $(patsubst %.c,%.o, ${SRCS})
 BIN  := ${PROGRAM}
 
-ifdef OPT
-ifeq ($(filter ${OPT}, 0 1 2 3 4),)
-$(error invalid OPT=${OPT})
-endif
-endif
-
-ifdef OPT
-CFLAGS += -O${OPT}
-endif
-
-ifeq (${32BIT},yes)
-CFLAGS += -m32
-LDFLAGS += -m32
-endif
-
-ifdef SANITIZE
-CFLAGS += -fsanitize=${SANITIZE}
-LDFLAGS += -fsanitize=${SANITIZE}
-LIBS += -lubsan
-endif
-
-# dependency rules
-
-ifeq (.depend, $(wildcard .depend))
-include .depend
-endif
-
-${BIN}: ${OBJS}
-
-# building rules
-
-%.o: %.c
-	${GCC} ${CFLAGS} -c $< -o $@ 
-
-${BIN}:
-	${GCC} ${LDFLAGS} $^ -o $@
-
-# main targets
-
-depend:
-	${GCC} ${CFLAGS} -c ${SRCS} -MM > .depend
-
-all: ${BIN}
-
-clean:
-	rm -f *.o
-
-allclean: clean
-	rm -f *~ ${BIN}
+include common.mk
 
 

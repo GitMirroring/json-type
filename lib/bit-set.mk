@@ -15,73 +15,19 @@
 # You should have received a copy of the GNU General Public License
 # along with Json-Type.  If not, see <http://www.gnu.org/licenses/>.
 
-.PHONY: default clean allclean all depend silent
+PROGRAM := bit-set
 
-default: all
-
-GCC := gcc
 GCC_STD := gnu99
 CFLAGS := -Wall -Wextra \
           -std=${GCC_STD} -g -I. -I.. \
           -fPIC -fvisibility=hidden \
-          -DPROGRAM=bit-set \
+          -DPROGRAM=${PROGRAM} \
           -DMAIN
 
-SRCS := bit-set.c
-BIN  := bit-set
+SRCS := ${PROGRAM}.c
+DEP  := ${PROGRAM}
+BIN  := ${PROGRAM}
 
-ifdef OPT
-ifeq ($(filter ${OPT}, 0 1 2 3 4),)
-$(error invalid OPT=${OPT})
-endif
-endif
-
-ifdef OPT
-CFLAGS += -O${OPT}
-endif
-
-ifeq (${32BIT},yes)
-CFLAGS += -m32
-LDFLAGS += -m32
-endif
-
-ifdef SANITIZE
-CFLAGS += -fsanitize=${SANITIZE}
-LDFLAGS += -fsanitize=${SANITIZE}
-LIBS += -lubsan
-endif
-
-# dependency rules
-
-ifeq (.depend-bit-set, $(wildcard .depend-bit-set))
-include .depend-bit-set
-endif
-
-${BIN}: ${SRCS}
-
-# building rules
-
-ifeq (${SILENT},yes)
-${BIN}: silent
-endif
-
-${BIN}:
-	${GCC} ${CFLAGS} ${SRCS} -o $@ 
-
-# main targets
-
-silent:
-
-depend:
-	${GCC} ${CFLAGS} -c ${SRCS} -MM| \
-	sed -r 's/^[^ \t]+\.o:/bit-set:/' > .depend-bit-set
-
-all: ${BIN}
-
-clean:
-	rm -f *.o
-
-allclean: clean
-	rm -f *~ ${BIN}
+include common.mk
 
 

@@ -15,10 +15,6 @@
 # You should have received a copy of the GNU General Public License
 # along with Json-Type.  If not, see <http://www.gnu.org/licenses/>.
 
-.PHONY: default clean allclean all depend silent
-
-default: all
-
 ifndef SRCS
 $(error SRCS is not defined)
 endif
@@ -27,7 +23,6 @@ ifndef PROGRAM
 $(error PROGRAM is not defined)
 endif
 
-GCC := gcc
 GCC_STD := gnu99
 CFLAGS := -Wall -Wextra \
           -std=${GCC_STD} -g -I. -I.. \
@@ -36,60 +31,9 @@ CFLAGS := -Wall -Wextra \
           -DJSON_NO_LIB_MAIN \
           -DJSON_DEBUG
 
-BIN  := ${PROGRAM}
+DEP := ${PROGRAM}
+BIN := ${PROGRAM}
 
-ifdef OPT
-ifeq ($(filter ${OPT}, 0 1 2 3 4),)
-$(error invalid OPT=${OPT})
-endif
-endif
-
-ifdef OPT
-CFLAGS += -O${OPT}
-endif
-
-ifeq (${32BIT},yes)
-CFLAGS += -m32
-LDFLAGS += -m32
-endif
-
-ifdef SANITIZE
-CFLAGS += -fsanitize=${SANITIZE}
-LDFLAGS += -fsanitize=${SANITIZE}
-LIBS += -lubsan
-endif
-
-# dependency rules
-
-ifeq (.depend-${BIN}, $(wildcard .depend-${BIN}))
-include .depend-${BIN}
-endif
-
-${BIN}: ${SRCS}
-
-# building rules
-
-ifeq (${SILENT},yes)
-${BIN}: silent
-endif
-
-${BIN}:
-	${GCC} ${CFLAGS} ${SRCS} -o $@ 
-
-# main targets
-
-silent:
-
-depend:
-	${GCC} ${CFLAGS} -c ${SRCS} -MM| \
-	sed -r 's/^[^ \t]+\.o:/${BIN}:/' > .depend-${BIN}
-
-all: ${BIN}
-
-clean:
-	rm -f *.o
-
-allclean: clean
-	rm -f *~ ${BIN}
+include common.mk
 
 
