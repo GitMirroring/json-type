@@ -493,23 +493,25 @@ static void usage(void)
         "                                 when action is anything but `-S|--escape-json';\n"
         "                                 when action is `-S|--escape-json', produce\n"
         "                                 surrogate pairs on output (default do not)\n"
-        "                                 when given `-u|--validate-utf8' too\n"
+        "                                 when given `-u|--validate-utf8' too; given along\n"
+        "                                 with `-c|--escape-utf8', generates surrogate pairs\n"
+        "                                 in the strings produced by `-P|--pretty-print',\n"
+        "                                 `-R|--terse-print', `Y|--type-print',\n"
+        "                                 `-A|--ast-print' or `F|--from-ast-print'\n"
         "  -u|--[no-]valid[ate]-utf8    validate for UTF8 encoding the non-ascii chars\n"
         "                                 in JSON strings (when the action given is any but\n"
         "                                 `-S|--escape-json') or in whole text (when given\n"
         "                                 `-S|--escape-json'); default: do not validate\n"
+        "  -c|--[no-]escape-utf8        escape UTF8 byte sequences or do not (default not)\n"
+        "                                 in the strings produced by `-P|--pretty-print',\n"
+        "                                 `-R|--terse-print', `Y|--type-print',\n"
+        "                                 `-A|--ast-print' or `F|--from-ast-print'\n"
         "  -a|--[no-]ascii-only         enforce JSON strings to contain ASCII chars\n"
         "                                 only or otherwise do not (default not)\n"
         "  -m|--[no-]multi-object       allow multiple JSON objects on input or\n"
         "                                 otherwise do not (default not)\n"
         "  -o|--[no-]print-dots         put indenting dots in structure print outs\n"
         "                                 or otherwise do not (default not)\n"
-        "  -q|--[no-]quote-control      print out quoted or plain ASCII control chars\n"
-        "                                 in the strings produced by `-P|--pretty-print',\n"
-        "                                 `-R|--terse-print', `Y|--type-print',\n"
-        "                                 `-A|--ast-print' or `F|--from-ast-print'\n"
-        "                                 (default: plain form); the chars BS, FF, LF,\n"
-        "                                 CR and HT are always printed in quoted form\n"
         "  -Q|--[no-]quote-text         print out double quote chars surrounding the\n"
         "                                 text produced by action `-S|--escape-json'\n"
         "                                 or otherwise do not (default not)\n"
@@ -792,10 +794,10 @@ static void dump_options(const struct options_t* opts)
         "type-def:                      %s\n"
         "type-lib:                      %s\n"
         "type-name:                     %s\n"
-        "quote-cntrl:                   %s\n"
         "liter-value:                   %s\n"
         "surrogate-pairs:               %s\n"
         "valid-utf8:                    %s\n"
+        "escape-utf8:                   %s\n"
         "ascii-only:                    %s\n"
         "multi-obj:                     %s\n"
         "print-dots:                    %s\n"
@@ -836,10 +838,10 @@ static void dump_options(const struct options_t* opts)
         NNUL(type_def),
         NNUL(type_lib),
         NNUL(type_name),
-        NOYES(quote_cntrl),
         NOYES(liter_value),
         NOYES(surrogate_pairs),
         NOYES(valid_utf8),
+        NOYES(escape_utf8),
         NOYES(ascii_only),
         NOYES(multi_obj),
         NOYES(print_dots),
@@ -1200,10 +1202,10 @@ const struct options_t* options(int argc, char* argv[])
         .type_def         = NULL,
         .type_lib         = NULL,
         .type_name        = NULL,
-        .quote_cntrl      = false,
         .liter_value      = false,
         .surrogate_pairs  = false,
         .valid_utf8       = false,
+        .escape_utf8      = false,
         .ascii_only       = false,
         .multi_obj        = false,
         .print_dots       = false,
@@ -1249,10 +1251,10 @@ const struct options_t* options(int argc, char* argv[])
         type_lib_opt         = 't',
         type_name_opt        = 'N',
         input_file_opt       = 'i',
-        quote_cntrl_opt      = 'q',
         liter_value_opt      = 'l',
         surrogate_pairs_opt  = 's',
         valid_utf8_opt       = 'u',
+        escape_utf8_opt      = 'c',
         ascii_only_opt       = 'a',
         multi_obj_opt        = 'm',
         print_dots_opt       = 'o',
@@ -1277,10 +1279,10 @@ const struct options_t* options(int argc, char* argv[])
 #include "opt-sizes.def"
 
         no_type_check_opt,
-        no_quote_cntrl_opt,
         no_liter_value_opt,
         no_surrogate_pairs_opt,
         no_valid_utf8_opt,
+        no_escape_utf8_opt,
         no_ascii_only_opt,
         no_multi_obj_opt,
         no_print_dots_opt,
@@ -1323,18 +1325,18 @@ const struct options_t* options(int argc, char* argv[])
         { "type-name",              2,       0, type_name_opt },
         { "no-type-check",          0,       0, no_type_check_opt },
         { "input-file",             1,       0, input_file_opt },
-        { "quote-control-chars",    0,       0, quote_cntrl_opt },
-        { "no-quote-control-chars", 0,       0, no_quote_cntrl_opt },
         { "liter-value",            0,       0, liter_value_opt },
         { "no-liter-value",         0,       0, no_liter_value_opt },
         { "literal-value",          0,       0, liter_value_opt },
         { "no-literal-value",       0,       0, no_liter_value_opt },
         { "valid-utf8",             0,       0, valid_utf8_opt },
-        { "surrogate-pairs",        0,       0, surrogate_pairs_opt },
-        { "no-surrogate-pairs",     0,       0, no_surrogate_pairs_opt },
         { "no-valid-utf8",          0,       0, no_valid_utf8_opt },
         { "validate-utf8",          0,       0, valid_utf8_opt },
         { "no-validate-utf8",       0,       0, no_valid_utf8_opt },
+        { "escape-utf8",            0,       0, escape_utf8_opt },
+        { "no-escape-utf8",         0,       0, no_escape_utf8_opt },
+        { "surrogate-pairs",        0,       0, surrogate_pairs_opt },
+        { "no-surrogate-pairs",     0,       0, no_surrogate_pairs_opt },
         { "ascii-only",             0,       0, ascii_only_opt },
         { "no-ascii-only",          0,       0, no_ascii_only_opt },
         { "multi-object",           0,       0, multi_obj_opt },
@@ -1382,7 +1384,7 @@ const struct options_t* options(int argc, char* argv[])
 #define CASE(type, id, name, pad, letter, desc, help, min, max, def) \
         ARG_LETTER(letter)
 #include "opt-sizes.def"
-        "ad:i:lmN::orqQst:uvV";
+        "acd:i:lmN::orQst:uvV";
 
     struct bits_opts_t {
         bits_t dump: 1;
@@ -1444,12 +1446,6 @@ const struct options_t* options(int argc, char* argv[])
         case type_name_opt:
             opts.type_name = optarg;
             break;
-        case quote_cntrl_opt:
-            opts.quote_cntrl = true;
-            break;
-        case no_quote_cntrl_opt:
-            opts.quote_cntrl = false;
-            break;
         case liter_value_opt:
             opts.liter_value = true;
             break;
@@ -1467,6 +1463,12 @@ const struct options_t* options(int argc, char* argv[])
             break;
         case no_valid_utf8_opt:
             opts.valid_utf8 = false;
+            break;
+        case escape_utf8_opt:
+            opts.escape_utf8 = true;
+            break;
+        case no_escape_utf8_opt:
+            opts.escape_utf8 = false;
             break;
         case ascii_only_opt:
             opts.ascii_only = true;

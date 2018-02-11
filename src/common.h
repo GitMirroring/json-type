@@ -187,10 +187,10 @@ struct options_t
     const char       *type_lib;
     const char       *type_name;
 
-    bits_t            quote_cntrl: 1;
     bits_t            liter_value: 1;
     bits_t            surrogate_pairs: 1;
-    bits_t            valid_utf8 : 1;
+    bits_t            valid_utf8: 1;
+    bits_t            escape_utf8: 1;
     bits_t            ascii_only: 1;
     bits_t            multi_obj: 1;
     bits_t            print_dots: 1;

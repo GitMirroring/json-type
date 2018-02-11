@@ -28,7 +28,7 @@ u=""
 
 diff -u$u -L string-non-ascii.old <(echo \
 '$ json0() { LD_LIBRARY_PATH=../lib ../src/json --pretty --verbose "$@"; }
-$ json() { json0 --literal-value --quote-control --ascii-only -b2 "$@"; }
+$ json() { json0 --literal-value --ascii-only -b2 "$@"; }
 $ echo -e '\''"\x80"'\''|json
 json: error: <stdin>:1:2: lex error: invalid string literal
 json: error: <stdin>:1:2: "\x80"
@@ -674,9 +674,9 @@ echo '$ json0() { LD_LIBRARY_PATH=../lib ../src/json --pretty --verbose "$@"; }'
 json0() { LD_LIBRARY_PATH=../lib ../src/json --pretty --verbose "$@"; } 2>&1 ||
 echo 'command failed: json0() { LD_LIBRARY_PATH=../lib ../src/json --pretty --verbose "$@"; }'
 
-echo '$ json() { json0 --literal-value --quote-control --ascii-only -b2 "$@"; }'
-json() { json0 --literal-value --quote-control --ascii-only -b2 "$@"; } 2>&1 ||
-echo 'command failed: json() { json0 --literal-value --quote-control --ascii-only -b2 "$@"; }'
+echo '$ json() { json0 --literal-value --ascii-only -b2 "$@"; }'
+json() { json0 --literal-value --ascii-only -b2 "$@"; } 2>&1 ||
+echo 'command failed: json() { json0 --literal-value --ascii-only -b2 "$@"; }'
 
 echo '$ echo -e '\''"\x80"'\''|json'
 echo -e '"\x80"'|json 2>&1 ||

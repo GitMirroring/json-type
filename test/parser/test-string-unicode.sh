@@ -28,7 +28,7 @@ u=""
 
 diff -u$u -L string-unicode.old <(echo \
 '$ json0() { LD_LIBRARY_PATH=../lib ../src/json --pretty --verbose "$@"; }
-$ json() { json0 --literal-value --parse-only "$@"; }
+$ json() { json0 --literal-value --parse-only --escape-utf8 "$@"; }
 $ echo '\''"\uD7FF"'\''|json
 $ echo '\''"\uD800"'\''|json
 json: error: <stdin>:1:7: lex error: invalid string literal
@@ -56,7 +56,7 @@ json: error: <stdin>:1:7: "\\uDFFF"
 json: error: <stdin>:1:7:        ^
 command failed: echo '\''"\uDFFF"'\''|json
 $ echo '\''"\uE000"'\''|json
-$ json() { json0 --literal-value "$@"; }
+$ json() { json0 --literal-value --escape-utf8 "$@"; }
 $ echo '\''"\u0000"'\''|json -b 1
 "\u0000"
 $ echo '\''"\u0000"'\''|json -b 2
@@ -574,9 +574,9 @@ echo '$ json0() { LD_LIBRARY_PATH=../lib ../src/json --pretty --verbose "$@"; }'
 json0() { LD_LIBRARY_PATH=../lib ../src/json --pretty --verbose "$@"; } 2>&1 ||
 echo 'command failed: json0() { LD_LIBRARY_PATH=../lib ../src/json --pretty --verbose "$@"; }'
 
-echo '$ json() { json0 --literal-value --parse-only "$@"; }'
-json() { json0 --literal-value --parse-only "$@"; } 2>&1 ||
-echo 'command failed: json() { json0 --literal-value --parse-only "$@"; }'
+echo '$ json() { json0 --literal-value --parse-only --escape-utf8 "$@"; }'
+json() { json0 --literal-value --parse-only --escape-utf8 "$@"; } 2>&1 ||
+echo 'command failed: json() { json0 --literal-value --parse-only --escape-utf8 "$@"; }'
 
 echo '$ echo '\''"\uD7FF"'\''|json'
 echo '"\uD7FF"'|json 2>&1 ||
@@ -606,9 +606,9 @@ echo '$ echo '\''"\uE000"'\''|json'
 echo '"\uE000"'|json 2>&1 ||
 echo 'command failed: echo '\''"\uE000"'\''|json'
 
-echo '$ json() { json0 --literal-value "$@"; }'
-json() { json0 --literal-value "$@"; } 2>&1 ||
-echo 'command failed: json() { json0 --literal-value "$@"; }'
+echo '$ json() { json0 --literal-value --escape-utf8 "$@"; }'
+json() { json0 --literal-value --escape-utf8 "$@"; } 2>&1 ||
+echo 'command failed: json() { json0 --literal-value --escape-utf8 "$@"; }'
 
 echo '$ echo '\''"\u0000"'\''|json -b 1'
 echo '"\u0000"'|json -b 1 2>&1 ||

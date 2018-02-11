@@ -1452,7 +1452,7 @@ $
 $ json() { json0 --literal-value "$@"; }
 #
 # # meta command:
-# $ for v in null false true; do n=`echo -n $v|wc -c`; for((k=1;k<=n;k++)); do for((b=1;b<=k+1;b++));do c="echo -n ${v:0:$k}|json -b $b"; echo "$ $c"; eval "$c"; done; done; done
+# $ for v in null false true; do n="${#v}"; for((k=1;k<=n;k++)); do for((b=1;b<=k+1;b++));do c="echo -n ${v:0:$k}|json -b $b"; echo "$ $c"; eval "$c"; done; done; done
 #
 $ echo -n n|json -b 1
 json: error: <stdin>:1:2: lex error: invalid literal
@@ -7051,7 +7051,7 @@ $
 
 --[ string-unicode ]------------------------------------------------------------
 
-$ json() { json0 --literal-value --parse-only "$@"; }
+$ json() { json0 --literal-value --parse-only --escape-utf8 "$@"; }
 $ echo '"\uD7FF"'|json
 $ echo '"\uD800"'|json
 json: error: <stdin>:1:7: lex error: invalid string literal
@@ -7079,7 +7079,7 @@ json: error: <stdin>:1:7: "\\uDFFF"
 json: error: <stdin>:1:7:        ^
 command failed: echo '"\uDFFF"'|json
 $ echo '"\uE000"'|json
-$ json() { json0 --literal-value "$@"; }
+$ json() { json0 --literal-value --escape-utf8 "$@"; }
 #
 # # meta command:
 # $ for((k=0;k<0x20;k++));do for((b=1;b<9;b++)); do printf -v v '%04x' $k; c="echo '\"\\u$v\"'|json -b $b"; echo "$ $c"; eval "$c"; done; done
@@ -7600,7 +7600,7 @@ $
 
 --[ string-unicode2 ]-----------------------------------------------------------
 
-$ json() { json0 --literal-value "$@"; }
+$ json() { json0 --literal-value --escape-utf8 "$@"; }
 #
 # # meta command:
 # $ for((k=0x20;k<0x40;k++));do for((b=1;b<9;b++)); do printf -v v '%04x' $k; c="echo '\"\\u$v\"'|json -b $b"; echo "$ $c"; eval "$c"; done; done
@@ -8121,7 +8121,7 @@ $
 
 --[ string-unicode3 ]-----------------------------------------------------------
 
-$ json() { json0 --literal-value "$@"; }
+$ json() { json0 --literal-value --escape-utf8 "$@"; }
 #
 # # meta command:
 # $ for((k=0x40;k<0x60;k++));do for((b=1;b<9;b++)); do printf -v v '%04x' $k; c="echo '\"\\u$v\"'|json -b $b"; echo "$ $c"; eval "$c"; done; done
@@ -8642,7 +8642,7 @@ $
 
 --[ string-unicode4 ]-----------------------------------------------------------
 
-$ json() { json0 --literal-value --quote-control "$@"; }
+$ json() { json0 --literal-value --escape-utf8 "$@"; }
 #
 # # meta command:
 # $ for((k=0x60;k<0x80;k++));do for((b=1;b<9;b++)); do printf -v v '%04x' $k; c="echo '\"\\u$v\"'|json -b $b"; echo "$ $c"; eval "$c"; done; done
@@ -9161,9 +9161,804 @@ $ echo '"\u007f"'|json -b 8
 "\u007f"
 $
 
+--[ string-unicode5 ]-----------------------------------------------------------
+
+$ json() { json0 --literal-value --escape-utf8 "$@"; }
+#
+# # meta command:
+# $ for((k=0x80;k<0x90;k++));do for((b=1;b<9;b++)); do printf -v v '%04x' $k; c="echo '\"\\u$v\"'|json -b $b"; echo "$ $c"; eval "$c"; done; done
+#
+$ echo '"\u0080"'|json -b 1
+"\u0080"
+$ echo '"\u0080"'|json -b 2
+"\u0080"
+$ echo '"\u0080"'|json -b 3
+"\u0080"
+$ echo '"\u0080"'|json -b 4
+"\u0080"
+$ echo '"\u0080"'|json -b 5
+"\u0080"
+$ echo '"\u0080"'|json -b 6
+"\u0080"
+$ echo '"\u0080"'|json -b 7
+"\u0080"
+$ echo '"\u0080"'|json -b 8
+"\u0080"
+$ echo '"\u0081"'|json -b 1
+"\u0081"
+$ echo '"\u0081"'|json -b 2
+"\u0081"
+$ echo '"\u0081"'|json -b 3
+"\u0081"
+$ echo '"\u0081"'|json -b 4
+"\u0081"
+$ echo '"\u0081"'|json -b 5
+"\u0081"
+$ echo '"\u0081"'|json -b 6
+"\u0081"
+$ echo '"\u0081"'|json -b 7
+"\u0081"
+$ echo '"\u0081"'|json -b 8
+"\u0081"
+$ echo '"\u0082"'|json -b 1
+"\u0082"
+$ echo '"\u0082"'|json -b 2
+"\u0082"
+$ echo '"\u0082"'|json -b 3
+"\u0082"
+$ echo '"\u0082"'|json -b 4
+"\u0082"
+$ echo '"\u0082"'|json -b 5
+"\u0082"
+$ echo '"\u0082"'|json -b 6
+"\u0082"
+$ echo '"\u0082"'|json -b 7
+"\u0082"
+$ echo '"\u0082"'|json -b 8
+"\u0082"
+$ echo '"\u0083"'|json -b 1
+"\u0083"
+$ echo '"\u0083"'|json -b 2
+"\u0083"
+$ echo '"\u0083"'|json -b 3
+"\u0083"
+$ echo '"\u0083"'|json -b 4
+"\u0083"
+$ echo '"\u0083"'|json -b 5
+"\u0083"
+$ echo '"\u0083"'|json -b 6
+"\u0083"
+$ echo '"\u0083"'|json -b 7
+"\u0083"
+$ echo '"\u0083"'|json -b 8
+"\u0083"
+$ echo '"\u0084"'|json -b 1
+"\u0084"
+$ echo '"\u0084"'|json -b 2
+"\u0084"
+$ echo '"\u0084"'|json -b 3
+"\u0084"
+$ echo '"\u0084"'|json -b 4
+"\u0084"
+$ echo '"\u0084"'|json -b 5
+"\u0084"
+$ echo '"\u0084"'|json -b 6
+"\u0084"
+$ echo '"\u0084"'|json -b 7
+"\u0084"
+$ echo '"\u0084"'|json -b 8
+"\u0084"
+$ echo '"\u0085"'|json -b 1
+"\u0085"
+$ echo '"\u0085"'|json -b 2
+"\u0085"
+$ echo '"\u0085"'|json -b 3
+"\u0085"
+$ echo '"\u0085"'|json -b 4
+"\u0085"
+$ echo '"\u0085"'|json -b 5
+"\u0085"
+$ echo '"\u0085"'|json -b 6
+"\u0085"
+$ echo '"\u0085"'|json -b 7
+"\u0085"
+$ echo '"\u0085"'|json -b 8
+"\u0085"
+$ echo '"\u0086"'|json -b 1
+"\u0086"
+$ echo '"\u0086"'|json -b 2
+"\u0086"
+$ echo '"\u0086"'|json -b 3
+"\u0086"
+$ echo '"\u0086"'|json -b 4
+"\u0086"
+$ echo '"\u0086"'|json -b 5
+"\u0086"
+$ echo '"\u0086"'|json -b 6
+"\u0086"
+$ echo '"\u0086"'|json -b 7
+"\u0086"
+$ echo '"\u0086"'|json -b 8
+"\u0086"
+$ echo '"\u0087"'|json -b 1
+"\u0087"
+$ echo '"\u0087"'|json -b 2
+"\u0087"
+$ echo '"\u0087"'|json -b 3
+"\u0087"
+$ echo '"\u0087"'|json -b 4
+"\u0087"
+$ echo '"\u0087"'|json -b 5
+"\u0087"
+$ echo '"\u0087"'|json -b 6
+"\u0087"
+$ echo '"\u0087"'|json -b 7
+"\u0087"
+$ echo '"\u0087"'|json -b 8
+"\u0087"
+$ echo '"\u0088"'|json -b 1
+"\u0088"
+$ echo '"\u0088"'|json -b 2
+"\u0088"
+$ echo '"\u0088"'|json -b 3
+"\u0088"
+$ echo '"\u0088"'|json -b 4
+"\u0088"
+$ echo '"\u0088"'|json -b 5
+"\u0088"
+$ echo '"\u0088"'|json -b 6
+"\u0088"
+$ echo '"\u0088"'|json -b 7
+"\u0088"
+$ echo '"\u0088"'|json -b 8
+"\u0088"
+$ echo '"\u0089"'|json -b 1
+"\u0089"
+$ echo '"\u0089"'|json -b 2
+"\u0089"
+$ echo '"\u0089"'|json -b 3
+"\u0089"
+$ echo '"\u0089"'|json -b 4
+"\u0089"
+$ echo '"\u0089"'|json -b 5
+"\u0089"
+$ echo '"\u0089"'|json -b 6
+"\u0089"
+$ echo '"\u0089"'|json -b 7
+"\u0089"
+$ echo '"\u0089"'|json -b 8
+"\u0089"
+$ echo '"\u008a"'|json -b 1
+"\u008a"
+$ echo '"\u008a"'|json -b 2
+"\u008a"
+$ echo '"\u008a"'|json -b 3
+"\u008a"
+$ echo '"\u008a"'|json -b 4
+"\u008a"
+$ echo '"\u008a"'|json -b 5
+"\u008a"
+$ echo '"\u008a"'|json -b 6
+"\u008a"
+$ echo '"\u008a"'|json -b 7
+"\u008a"
+$ echo '"\u008a"'|json -b 8
+"\u008a"
+$ echo '"\u008b"'|json -b 1
+"\u008b"
+$ echo '"\u008b"'|json -b 2
+"\u008b"
+$ echo '"\u008b"'|json -b 3
+"\u008b"
+$ echo '"\u008b"'|json -b 4
+"\u008b"
+$ echo '"\u008b"'|json -b 5
+"\u008b"
+$ echo '"\u008b"'|json -b 6
+"\u008b"
+$ echo '"\u008b"'|json -b 7
+"\u008b"
+$ echo '"\u008b"'|json -b 8
+"\u008b"
+$ echo '"\u008c"'|json -b 1
+"\u008c"
+$ echo '"\u008c"'|json -b 2
+"\u008c"
+$ echo '"\u008c"'|json -b 3
+"\u008c"
+$ echo '"\u008c"'|json -b 4
+"\u008c"
+$ echo '"\u008c"'|json -b 5
+"\u008c"
+$ echo '"\u008c"'|json -b 6
+"\u008c"
+$ echo '"\u008c"'|json -b 7
+"\u008c"
+$ echo '"\u008c"'|json -b 8
+"\u008c"
+$ echo '"\u008d"'|json -b 1
+"\u008d"
+$ echo '"\u008d"'|json -b 2
+"\u008d"
+$ echo '"\u008d"'|json -b 3
+"\u008d"
+$ echo '"\u008d"'|json -b 4
+"\u008d"
+$ echo '"\u008d"'|json -b 5
+"\u008d"
+$ echo '"\u008d"'|json -b 6
+"\u008d"
+$ echo '"\u008d"'|json -b 7
+"\u008d"
+$ echo '"\u008d"'|json -b 8
+"\u008d"
+$ echo '"\u008e"'|json -b 1
+"\u008e"
+$ echo '"\u008e"'|json -b 2
+"\u008e"
+$ echo '"\u008e"'|json -b 3
+"\u008e"
+$ echo '"\u008e"'|json -b 4
+"\u008e"
+$ echo '"\u008e"'|json -b 5
+"\u008e"
+$ echo '"\u008e"'|json -b 6
+"\u008e"
+$ echo '"\u008e"'|json -b 7
+"\u008e"
+$ echo '"\u008e"'|json -b 8
+"\u008e"
+$ echo '"\u008f"'|json -b 1
+"\u008f"
+$ echo '"\u008f"'|json -b 2
+"\u008f"
+$ echo '"\u008f"'|json -b 3
+"\u008f"
+$ echo '"\u008f"'|json -b 4
+"\u008f"
+$ echo '"\u008f"'|json -b 5
+"\u008f"
+$ echo '"\u008f"'|json -b 6
+"\u008f"
+$ echo '"\u008f"'|json -b 7
+"\u008f"
+$ echo '"\u008f"'|json -b 8
+"\u008f"
+$
+
+--[ string-unicode6 ]-----------------------------------------------------------
+
+$ json() { json0 --literal-value --escape-utf8 "$@"; }
+#
+# # meta command:
+# $ for((k=0xf0;k<0x100;k++));do for((b=1;b<9;b++)); do printf -v v '%04x' $k; c="echo '\"\\u$v\"'|json -b $b"; echo "$ $c"; eval "$c"; done; done
+#
+$ echo '"\u00f0"'|json -b 1
+"\u00f0"
+$ echo '"\u00f0"'|json -b 2
+"\u00f0"
+$ echo '"\u00f0"'|json -b 3
+"\u00f0"
+$ echo '"\u00f0"'|json -b 4
+"\u00f0"
+$ echo '"\u00f0"'|json -b 5
+"\u00f0"
+$ echo '"\u00f0"'|json -b 6
+"\u00f0"
+$ echo '"\u00f0"'|json -b 7
+"\u00f0"
+$ echo '"\u00f0"'|json -b 8
+"\u00f0"
+$ echo '"\u00f1"'|json -b 1
+"\u00f1"
+$ echo '"\u00f1"'|json -b 2
+"\u00f1"
+$ echo '"\u00f1"'|json -b 3
+"\u00f1"
+$ echo '"\u00f1"'|json -b 4
+"\u00f1"
+$ echo '"\u00f1"'|json -b 5
+"\u00f1"
+$ echo '"\u00f1"'|json -b 6
+"\u00f1"
+$ echo '"\u00f1"'|json -b 7
+"\u00f1"
+$ echo '"\u00f1"'|json -b 8
+"\u00f1"
+$ echo '"\u00f2"'|json -b 1
+"\u00f2"
+$ echo '"\u00f2"'|json -b 2
+"\u00f2"
+$ echo '"\u00f2"'|json -b 3
+"\u00f2"
+$ echo '"\u00f2"'|json -b 4
+"\u00f2"
+$ echo '"\u00f2"'|json -b 5
+"\u00f2"
+$ echo '"\u00f2"'|json -b 6
+"\u00f2"
+$ echo '"\u00f2"'|json -b 7
+"\u00f2"
+$ echo '"\u00f2"'|json -b 8
+"\u00f2"
+$ echo '"\u00f3"'|json -b 1
+"\u00f3"
+$ echo '"\u00f3"'|json -b 2
+"\u00f3"
+$ echo '"\u00f3"'|json -b 3
+"\u00f3"
+$ echo '"\u00f3"'|json -b 4
+"\u00f3"
+$ echo '"\u00f3"'|json -b 5
+"\u00f3"
+$ echo '"\u00f3"'|json -b 6
+"\u00f3"
+$ echo '"\u00f3"'|json -b 7
+"\u00f3"
+$ echo '"\u00f3"'|json -b 8
+"\u00f3"
+$ echo '"\u00f4"'|json -b 1
+"\u00f4"
+$ echo '"\u00f4"'|json -b 2
+"\u00f4"
+$ echo '"\u00f4"'|json -b 3
+"\u00f4"
+$ echo '"\u00f4"'|json -b 4
+"\u00f4"
+$ echo '"\u00f4"'|json -b 5
+"\u00f4"
+$ echo '"\u00f4"'|json -b 6
+"\u00f4"
+$ echo '"\u00f4"'|json -b 7
+"\u00f4"
+$ echo '"\u00f4"'|json -b 8
+"\u00f4"
+$ echo '"\u00f5"'|json -b 1
+"\u00f5"
+$ echo '"\u00f5"'|json -b 2
+"\u00f5"
+$ echo '"\u00f5"'|json -b 3
+"\u00f5"
+$ echo '"\u00f5"'|json -b 4
+"\u00f5"
+$ echo '"\u00f5"'|json -b 5
+"\u00f5"
+$ echo '"\u00f5"'|json -b 6
+"\u00f5"
+$ echo '"\u00f5"'|json -b 7
+"\u00f5"
+$ echo '"\u00f5"'|json -b 8
+"\u00f5"
+$ echo '"\u00f6"'|json -b 1
+"\u00f6"
+$ echo '"\u00f6"'|json -b 2
+"\u00f6"
+$ echo '"\u00f6"'|json -b 3
+"\u00f6"
+$ echo '"\u00f6"'|json -b 4
+"\u00f6"
+$ echo '"\u00f6"'|json -b 5
+"\u00f6"
+$ echo '"\u00f6"'|json -b 6
+"\u00f6"
+$ echo '"\u00f6"'|json -b 7
+"\u00f6"
+$ echo '"\u00f6"'|json -b 8
+"\u00f6"
+$ echo '"\u00f7"'|json -b 1
+"\u00f7"
+$ echo '"\u00f7"'|json -b 2
+"\u00f7"
+$ echo '"\u00f7"'|json -b 3
+"\u00f7"
+$ echo '"\u00f7"'|json -b 4
+"\u00f7"
+$ echo '"\u00f7"'|json -b 5
+"\u00f7"
+$ echo '"\u00f7"'|json -b 6
+"\u00f7"
+$ echo '"\u00f7"'|json -b 7
+"\u00f7"
+$ echo '"\u00f7"'|json -b 8
+"\u00f7"
+$ echo '"\u00f8"'|json -b 1
+"\u00f8"
+$ echo '"\u00f8"'|json -b 2
+"\u00f8"
+$ echo '"\u00f8"'|json -b 3
+"\u00f8"
+$ echo '"\u00f8"'|json -b 4
+"\u00f8"
+$ echo '"\u00f8"'|json -b 5
+"\u00f8"
+$ echo '"\u00f8"'|json -b 6
+"\u00f8"
+$ echo '"\u00f8"'|json -b 7
+"\u00f8"
+$ echo '"\u00f8"'|json -b 8
+"\u00f8"
+$ echo '"\u00f9"'|json -b 1
+"\u00f9"
+$ echo '"\u00f9"'|json -b 2
+"\u00f9"
+$ echo '"\u00f9"'|json -b 3
+"\u00f9"
+$ echo '"\u00f9"'|json -b 4
+"\u00f9"
+$ echo '"\u00f9"'|json -b 5
+"\u00f9"
+$ echo '"\u00f9"'|json -b 6
+"\u00f9"
+$ echo '"\u00f9"'|json -b 7
+"\u00f9"
+$ echo '"\u00f9"'|json -b 8
+"\u00f9"
+$ echo '"\u00fa"'|json -b 1
+"\u00fa"
+$ echo '"\u00fa"'|json -b 2
+"\u00fa"
+$ echo '"\u00fa"'|json -b 3
+"\u00fa"
+$ echo '"\u00fa"'|json -b 4
+"\u00fa"
+$ echo '"\u00fa"'|json -b 5
+"\u00fa"
+$ echo '"\u00fa"'|json -b 6
+"\u00fa"
+$ echo '"\u00fa"'|json -b 7
+"\u00fa"
+$ echo '"\u00fa"'|json -b 8
+"\u00fa"
+$ echo '"\u00fb"'|json -b 1
+"\u00fb"
+$ echo '"\u00fb"'|json -b 2
+"\u00fb"
+$ echo '"\u00fb"'|json -b 3
+"\u00fb"
+$ echo '"\u00fb"'|json -b 4
+"\u00fb"
+$ echo '"\u00fb"'|json -b 5
+"\u00fb"
+$ echo '"\u00fb"'|json -b 6
+"\u00fb"
+$ echo '"\u00fb"'|json -b 7
+"\u00fb"
+$ echo '"\u00fb"'|json -b 8
+"\u00fb"
+$ echo '"\u00fc"'|json -b 1
+"\u00fc"
+$ echo '"\u00fc"'|json -b 2
+"\u00fc"
+$ echo '"\u00fc"'|json -b 3
+"\u00fc"
+$ echo '"\u00fc"'|json -b 4
+"\u00fc"
+$ echo '"\u00fc"'|json -b 5
+"\u00fc"
+$ echo '"\u00fc"'|json -b 6
+"\u00fc"
+$ echo '"\u00fc"'|json -b 7
+"\u00fc"
+$ echo '"\u00fc"'|json -b 8
+"\u00fc"
+$ echo '"\u00fd"'|json -b 1
+"\u00fd"
+$ echo '"\u00fd"'|json -b 2
+"\u00fd"
+$ echo '"\u00fd"'|json -b 3
+"\u00fd"
+$ echo '"\u00fd"'|json -b 4
+"\u00fd"
+$ echo '"\u00fd"'|json -b 5
+"\u00fd"
+$ echo '"\u00fd"'|json -b 6
+"\u00fd"
+$ echo '"\u00fd"'|json -b 7
+"\u00fd"
+$ echo '"\u00fd"'|json -b 8
+"\u00fd"
+$ echo '"\u00fe"'|json -b 1
+"\u00fe"
+$ echo '"\u00fe"'|json -b 2
+"\u00fe"
+$ echo '"\u00fe"'|json -b 3
+"\u00fe"
+$ echo '"\u00fe"'|json -b 4
+"\u00fe"
+$ echo '"\u00fe"'|json -b 5
+"\u00fe"
+$ echo '"\u00fe"'|json -b 6
+"\u00fe"
+$ echo '"\u00fe"'|json -b 7
+"\u00fe"
+$ echo '"\u00fe"'|json -b 8
+"\u00fe"
+$ echo '"\u00ff"'|json -b 1
+"\u00ff"
+$ echo '"\u00ff"'|json -b 2
+"\u00ff"
+$ echo '"\u00ff"'|json -b 3
+"\u00ff"
+$ echo '"\u00ff"'|json -b 4
+"\u00ff"
+$ echo '"\u00ff"'|json -b 5
+"\u00ff"
+$ echo '"\u00ff"'|json -b 6
+"\u00ff"
+$ echo '"\u00ff"'|json -b 7
+"\u00ff"
+$ echo '"\u00ff"'|json -b 8
+"\u00ff"
+$
+
+--[ string-unicode7 ]-----------------------------------------------------------
+
+$ json() { json0 --literal-value --escape-utf8 "$@"; }
+#
+# # meta command:
+# $ for((k=0xfff0;k<0x10000;k++));do for((b=1;b<9;b++)); do printf -v v '%04x' $k; c="echo '\"\\u$v\"'|json -b $b"; echo "$ $c"; eval "$c"; done; done
+#
+$ echo '"\ufff0"'|json -b 1
+"\ufff0"
+$ echo '"\ufff0"'|json -b 2
+"\ufff0"
+$ echo '"\ufff0"'|json -b 3
+"\ufff0"
+$ echo '"\ufff0"'|json -b 4
+"\ufff0"
+$ echo '"\ufff0"'|json -b 5
+"\ufff0"
+$ echo '"\ufff0"'|json -b 6
+"\ufff0"
+$ echo '"\ufff0"'|json -b 7
+"\ufff0"
+$ echo '"\ufff0"'|json -b 8
+"\ufff0"
+$ echo '"\ufff1"'|json -b 1
+"\ufff1"
+$ echo '"\ufff1"'|json -b 2
+"\ufff1"
+$ echo '"\ufff1"'|json -b 3
+"\ufff1"
+$ echo '"\ufff1"'|json -b 4
+"\ufff1"
+$ echo '"\ufff1"'|json -b 5
+"\ufff1"
+$ echo '"\ufff1"'|json -b 6
+"\ufff1"
+$ echo '"\ufff1"'|json -b 7
+"\ufff1"
+$ echo '"\ufff1"'|json -b 8
+"\ufff1"
+$ echo '"\ufff2"'|json -b 1
+"\ufff2"
+$ echo '"\ufff2"'|json -b 2
+"\ufff2"
+$ echo '"\ufff2"'|json -b 3
+"\ufff2"
+$ echo '"\ufff2"'|json -b 4
+"\ufff2"
+$ echo '"\ufff2"'|json -b 5
+"\ufff2"
+$ echo '"\ufff2"'|json -b 6
+"\ufff2"
+$ echo '"\ufff2"'|json -b 7
+"\ufff2"
+$ echo '"\ufff2"'|json -b 8
+"\ufff2"
+$ echo '"\ufff3"'|json -b 1
+"\ufff3"
+$ echo '"\ufff3"'|json -b 2
+"\ufff3"
+$ echo '"\ufff3"'|json -b 3
+"\ufff3"
+$ echo '"\ufff3"'|json -b 4
+"\ufff3"
+$ echo '"\ufff3"'|json -b 5
+"\ufff3"
+$ echo '"\ufff3"'|json -b 6
+"\ufff3"
+$ echo '"\ufff3"'|json -b 7
+"\ufff3"
+$ echo '"\ufff3"'|json -b 8
+"\ufff3"
+$ echo '"\ufff4"'|json -b 1
+"\ufff4"
+$ echo '"\ufff4"'|json -b 2
+"\ufff4"
+$ echo '"\ufff4"'|json -b 3
+"\ufff4"
+$ echo '"\ufff4"'|json -b 4
+"\ufff4"
+$ echo '"\ufff4"'|json -b 5
+"\ufff4"
+$ echo '"\ufff4"'|json -b 6
+"\ufff4"
+$ echo '"\ufff4"'|json -b 7
+"\ufff4"
+$ echo '"\ufff4"'|json -b 8
+"\ufff4"
+$ echo '"\ufff5"'|json -b 1
+"\ufff5"
+$ echo '"\ufff5"'|json -b 2
+"\ufff5"
+$ echo '"\ufff5"'|json -b 3
+"\ufff5"
+$ echo '"\ufff5"'|json -b 4
+"\ufff5"
+$ echo '"\ufff5"'|json -b 5
+"\ufff5"
+$ echo '"\ufff5"'|json -b 6
+"\ufff5"
+$ echo '"\ufff5"'|json -b 7
+"\ufff5"
+$ echo '"\ufff5"'|json -b 8
+"\ufff5"
+$ echo '"\ufff6"'|json -b 1
+"\ufff6"
+$ echo '"\ufff6"'|json -b 2
+"\ufff6"
+$ echo '"\ufff6"'|json -b 3
+"\ufff6"
+$ echo '"\ufff6"'|json -b 4
+"\ufff6"
+$ echo '"\ufff6"'|json -b 5
+"\ufff6"
+$ echo '"\ufff6"'|json -b 6
+"\ufff6"
+$ echo '"\ufff6"'|json -b 7
+"\ufff6"
+$ echo '"\ufff6"'|json -b 8
+"\ufff6"
+$ echo '"\ufff7"'|json -b 1
+"\ufff7"
+$ echo '"\ufff7"'|json -b 2
+"\ufff7"
+$ echo '"\ufff7"'|json -b 3
+"\ufff7"
+$ echo '"\ufff7"'|json -b 4
+"\ufff7"
+$ echo '"\ufff7"'|json -b 5
+"\ufff7"
+$ echo '"\ufff7"'|json -b 6
+"\ufff7"
+$ echo '"\ufff7"'|json -b 7
+"\ufff7"
+$ echo '"\ufff7"'|json -b 8
+"\ufff7"
+$ echo '"\ufff8"'|json -b 1
+"\ufff8"
+$ echo '"\ufff8"'|json -b 2
+"\ufff8"
+$ echo '"\ufff8"'|json -b 3
+"\ufff8"
+$ echo '"\ufff8"'|json -b 4
+"\ufff8"
+$ echo '"\ufff8"'|json -b 5
+"\ufff8"
+$ echo '"\ufff8"'|json -b 6
+"\ufff8"
+$ echo '"\ufff8"'|json -b 7
+"\ufff8"
+$ echo '"\ufff8"'|json -b 8
+"\ufff8"
+$ echo '"\ufff9"'|json -b 1
+"\ufff9"
+$ echo '"\ufff9"'|json -b 2
+"\ufff9"
+$ echo '"\ufff9"'|json -b 3
+"\ufff9"
+$ echo '"\ufff9"'|json -b 4
+"\ufff9"
+$ echo '"\ufff9"'|json -b 5
+"\ufff9"
+$ echo '"\ufff9"'|json -b 6
+"\ufff9"
+$ echo '"\ufff9"'|json -b 7
+"\ufff9"
+$ echo '"\ufff9"'|json -b 8
+"\ufff9"
+$ echo '"\ufffa"'|json -b 1
+"\ufffa"
+$ echo '"\ufffa"'|json -b 2
+"\ufffa"
+$ echo '"\ufffa"'|json -b 3
+"\ufffa"
+$ echo '"\ufffa"'|json -b 4
+"\ufffa"
+$ echo '"\ufffa"'|json -b 5
+"\ufffa"
+$ echo '"\ufffa"'|json -b 6
+"\ufffa"
+$ echo '"\ufffa"'|json -b 7
+"\ufffa"
+$ echo '"\ufffa"'|json -b 8
+"\ufffa"
+$ echo '"\ufffb"'|json -b 1
+"\ufffb"
+$ echo '"\ufffb"'|json -b 2
+"\ufffb"
+$ echo '"\ufffb"'|json -b 3
+"\ufffb"
+$ echo '"\ufffb"'|json -b 4
+"\ufffb"
+$ echo '"\ufffb"'|json -b 5
+"\ufffb"
+$ echo '"\ufffb"'|json -b 6
+"\ufffb"
+$ echo '"\ufffb"'|json -b 7
+"\ufffb"
+$ echo '"\ufffb"'|json -b 8
+"\ufffb"
+$ echo '"\ufffc"'|json -b 1
+"\ufffc"
+$ echo '"\ufffc"'|json -b 2
+"\ufffc"
+$ echo '"\ufffc"'|json -b 3
+"\ufffc"
+$ echo '"\ufffc"'|json -b 4
+"\ufffc"
+$ echo '"\ufffc"'|json -b 5
+"\ufffc"
+$ echo '"\ufffc"'|json -b 6
+"\ufffc"
+$ echo '"\ufffc"'|json -b 7
+"\ufffc"
+$ echo '"\ufffc"'|json -b 8
+"\ufffc"
+$ echo '"\ufffd"'|json -b 1
+"\ufffd"
+$ echo '"\ufffd"'|json -b 2
+"\ufffd"
+$ echo '"\ufffd"'|json -b 3
+"\ufffd"
+$ echo '"\ufffd"'|json -b 4
+"\ufffd"
+$ echo '"\ufffd"'|json -b 5
+"\ufffd"
+$ echo '"\ufffd"'|json -b 6
+"\ufffd"
+$ echo '"\ufffd"'|json -b 7
+"\ufffd"
+$ echo '"\ufffd"'|json -b 8
+"\ufffd"
+$ echo '"\ufffe"'|json -b 1
+"\ufffe"
+$ echo '"\ufffe"'|json -b 2
+"\ufffe"
+$ echo '"\ufffe"'|json -b 3
+"\ufffe"
+$ echo '"\ufffe"'|json -b 4
+"\ufffe"
+$ echo '"\ufffe"'|json -b 5
+"\ufffe"
+$ echo '"\ufffe"'|json -b 6
+"\ufffe"
+$ echo '"\ufffe"'|json -b 7
+"\ufffe"
+$ echo '"\ufffe"'|json -b 8
+"\ufffe"
+$ echo '"\uffff"'|json -b 1
+"\uffff"
+$ echo '"\uffff"'|json -b 2
+"\uffff"
+$ echo '"\uffff"'|json -b 3
+"\uffff"
+$ echo '"\uffff"'|json -b 4
+"\uffff"
+$ echo '"\uffff"'|json -b 5
+"\uffff"
+$ echo '"\uffff"'|json -b 6
+"\uffff"
+$ echo '"\uffff"'|json -b 7
+"\uffff"
+$ echo '"\uffff"'|json -b 8
+"\uffff"
+$
+
 --[ string-non-ascii ]----------------------------------------------------------
 
-$ json() { json0 --literal-value --quote-control --ascii-only -b2 "$@"; }
+$ json() { json0 --literal-value --ascii-only -b2 "$@"; }
 #
 # # meta command:
 # $ for((k=0x80;k<0x100;k++));do printf -v v '%x' $k; c="echo -e '\"\x$v\"'|json"; echo "$ $c"; eval "$c"; done
@@ -10359,6 +11154,31 @@ $ echo -e '"\xc0\x80"'|json
 $ echo -e '"\xc0\xae"'|json
 $ echo -e '"\xc1\x81"'|json
 $ echo -e '"\x41\xe2\x89\xa2\xce\x91\x2e"'|json
+$
+
+--[ string-utf8-escape ]--------------------------------------------------------
+
+# The Unicode Standard Version 8.0 - Core Specification, Chapter 3
+# http://www.unicode.org/versions/Unicode8.0.0/ch03.pdf
+$ json() { json0 --literal-value --pretty-print --no-validate-utf8 --escape-utf8 "$@"; }
+# page 126
+$ echo -e '"\xc2\x41\x42"'|json
+"\ufffdAB"
+# page 127
+$ echo -e '"\xf0\x80\x80"'|json
+"\ufffd\ufffd\ufffd"
+# page 127
+$ echo -e '"\xf0\x80\x80\x41"'|json
+"\ufffd\ufffd\ufffdA"
+# page 127
+$ echo -e '"\x41\xe0\x9f\x80\x41"'|json
+"A\ufffd\ufffd\ufffdA"
+# page 127
+$ echo -e '"\x41\xc0\xaf\x41\xf4\x80\x80\x41"'|json
+"A\ufffd\ufffdA\ufffdA"
+# Table 3-8, page 128
+$ echo -e '"\x61\xf1\x80\x80\xe1\x80\xc2\x62\x80\x63\x80\xbf\x64"'|json
+"a\ufffd\ufffd\ufffdb\ufffdc\ufffd\ufffdd"
 $
 
 --[ string-non-bmp-utf8 ]-------------------------------------------------------
@@ -13950,12 +14770,174 @@ $ echo -n '"\udbff\udfff"'|json -b 13
 $ echo -n '"\udbff\udfff"'|json -b 14
 $
 
+--[ string-surrogate-pairs-escape ]---------------------------------------------
+
+$ json() { json0 --literal-value --escape-utf8 --no-surrogate-pairs "$@"; }
+#
+# # meta command:
+# $ for a in f0; do for b in 90 bf; do for c in 80 bf; do for d in 80 bf; do C="echo -e '\"\\x$a\\x$b\\x$c\\x$d\"'|json"; echo "$ $C"; eval "$C 2>&1" || echo "command failed: $C"; done; done; done; done
+#
+$ echo -e '"\xf0\x90\x80\x80"'|json
+"\ufffd"
+$ echo -e '"\xf0\x90\x80\xbf"'|json
+"\ufffd"
+$ echo -e '"\xf0\x90\xbf\x80"'|json
+"\ufffd"
+$ echo -e '"\xf0\x90\xbf\xbf"'|json
+"\ufffd"
+$ echo -e '"\xf0\xbf\x80\x80"'|json
+"\ufffd"
+$ echo -e '"\xf0\xbf\x80\xbf"'|json
+"\ufffd"
+$ echo -e '"\xf0\xbf\xbf\x80"'|json
+"\ufffd"
+$ echo -e '"\xf0\xbf\xbf\xbf"'|json
+"\ufffd"
+#
+# # meta command:
+# $ for a in f1 f3; do for b in 80 bf; do for c in 80 bf; do for d in 80 bf; do C="echo -e '\"\\x$a\\x$b\\x$c\\x$d\"'|json"; echo "$ $C"; eval "$C 2>&1" || echo "command failed: $C"; done; done; done; done
+#
+$ echo -e '"\xf1\x80\x80\x80"'|json
+"\ufffd"
+$ echo -e '"\xf1\x80\x80\xbf"'|json
+"\ufffd"
+$ echo -e '"\xf1\x80\xbf\x80"'|json
+"\ufffd"
+$ echo -e '"\xf1\x80\xbf\xbf"'|json
+"\ufffd"
+$ echo -e '"\xf1\xbf\x80\x80"'|json
+"\ufffd"
+$ echo -e '"\xf1\xbf\x80\xbf"'|json
+"\ufffd"
+$ echo -e '"\xf1\xbf\xbf\x80"'|json
+"\ufffd"
+$ echo -e '"\xf1\xbf\xbf\xbf"'|json
+"\ufffd"
+$ echo -e '"\xf3\x80\x80\x80"'|json
+"\ufffd"
+$ echo -e '"\xf3\x80\x80\xbf"'|json
+"\ufffd"
+$ echo -e '"\xf3\x80\xbf\x80"'|json
+"\ufffd"
+$ echo -e '"\xf3\x80\xbf\xbf"'|json
+"\ufffd"
+$ echo -e '"\xf3\xbf\x80\x80"'|json
+"\ufffd"
+$ echo -e '"\xf3\xbf\x80\xbf"'|json
+"\ufffd"
+$ echo -e '"\xf3\xbf\xbf\x80"'|json
+"\ufffd"
+$ echo -e '"\xf3\xbf\xbf\xbf"'|json
+"\ufffd"
+#
+# # meta command:
+# $ for a in f4; do for b in 80 8f; do for c in 80 bf; do for d in 80 bf; do C="echo -e '\"\\x$a\\x$b\\x$c\\x$d\"'|json"; echo "$ $C"; eval "$C 2>&1" || echo "command failed: $C"; done; done; done; done
+#
+$ echo -e '"\xf4\x80\x80\x80"'|json
+"\ufffd"
+$ echo -e '"\xf4\x80\x80\xbf"'|json
+"\ufffd"
+$ echo -e '"\xf4\x80\xbf\x80"'|json
+"\ufffd"
+$ echo -e '"\xf4\x80\xbf\xbf"'|json
+"\ufffd"
+$ echo -e '"\xf4\x8f\x80\x80"'|json
+"\ufffd"
+$ echo -e '"\xf4\x8f\x80\xbf"'|json
+"\ufffd"
+$ echo -e '"\xf4\x8f\xbf\x80"'|json
+"\ufffd"
+$ echo -e '"\xf4\x8f\xbf\xbf"'|json
+"\ufffd"
+$
+
+--[ string-surrogate-pairs-escape2 ]--------------------------------------------
+
+$ json() { json0 --literal-value --escape-utf8 --surrogate-pairs "$@"; }
+#
+# # meta command:
+# $ for a in f0; do for b in 90 bf; do for c in 80 bf; do for d in 80 bf; do C="echo -e '\"\\x$a\\x$b\\x$c\\x$d\"'|json"; echo "$ $C"; eval "$C 2>&1" || echo "command failed: $C"; done; done; done; done
+#
+$ echo -e '"\xf0\x90\x80\x80"'|json
+"\ud800\udc00"
+$ echo -e '"\xf0\x90\x80\xbf"'|json
+"\ud800\udc3f"
+$ echo -e '"\xf0\x90\xbf\x80"'|json
+"\ud803\udfc0"
+$ echo -e '"\xf0\x90\xbf\xbf"'|json
+"\ud803\udfff"
+$ echo -e '"\xf0\xbf\x80\x80"'|json
+"\ud8bc\udc00"
+$ echo -e '"\xf0\xbf\x80\xbf"'|json
+"\ud8bc\udc3f"
+$ echo -e '"\xf0\xbf\xbf\x80"'|json
+"\ud8bf\udfc0"
+$ echo -e '"\xf0\xbf\xbf\xbf"'|json
+"\ud8bf\udfff"
+#
+# # meta command:
+# $ for a in f1 f3; do for b in 80 bf; do for c in 80 bf; do for d in 80 bf; do C="echo -e '\"\\x$a\\x$b\\x$c\\x$d\"'|json"; echo "$ $C"; eval "$C 2>&1" || echo "command failed: $C"; done; done; done; done
+#
+$ echo -e '"\xf1\x80\x80\x80"'|json
+"\ud8c0\udc00"
+$ echo -e '"\xf1\x80\x80\xbf"'|json
+"\ud8c0\udc3f"
+$ echo -e '"\xf1\x80\xbf\x80"'|json
+"\ud8c3\udfc0"
+$ echo -e '"\xf1\x80\xbf\xbf"'|json
+"\ud8c3\udfff"
+$ echo -e '"\xf1\xbf\x80\x80"'|json
+"\ud9bc\udc00"
+$ echo -e '"\xf1\xbf\x80\xbf"'|json
+"\ud9bc\udc3f"
+$ echo -e '"\xf1\xbf\xbf\x80"'|json
+"\ud9bf\udfc0"
+$ echo -e '"\xf1\xbf\xbf\xbf"'|json
+"\ud9bf\udfff"
+$ echo -e '"\xf3\x80\x80\x80"'|json
+"\udac0\udc00"
+$ echo -e '"\xf3\x80\x80\xbf"'|json
+"\udac0\udc3f"
+$ echo -e '"\xf3\x80\xbf\x80"'|json
+"\udac3\udfc0"
+$ echo -e '"\xf3\x80\xbf\xbf"'|json
+"\udac3\udfff"
+$ echo -e '"\xf3\xbf\x80\x80"'|json
+"\udbbc\udc00"
+$ echo -e '"\xf3\xbf\x80\xbf"'|json
+"\udbbc\udc3f"
+$ echo -e '"\xf3\xbf\xbf\x80"'|json
+"\udbbf\udfc0"
+$ echo -e '"\xf3\xbf\xbf\xbf"'|json
+"\udbbf\udfff"
+#
+# # meta command:
+# $ for a in f4; do for b in 80 8f; do for c in 80 bf; do for d in 80 bf; do C="echo -e '\"\\x$a\\x$b\\x$c\\x$d\"'|json"; echo "$ $C"; eval "$C 2>&1" || echo "command failed: $C"; done; done; done; done
+#
+$ echo -e '"\xf4\x80\x80\x80"'|json
+"\udbc0\udc00"
+$ echo -e '"\xf4\x80\x80\xbf"'|json
+"\udbc0\udc3f"
+$ echo -e '"\xf4\x80\xbf\x80"'|json
+"\udbc3\udfc0"
+$ echo -e '"\xf4\x80\xbf\xbf"'|json
+"\udbc3\udfff"
+$ echo -e '"\xf4\x8f\x80\x80"'|json
+"\udbfc\udc00"
+$ echo -e '"\xf4\x8f\x80\xbf"'|json
+"\udbfc\udc3f"
+$ echo -e '"\xf4\x8f\xbf\x80"'|json
+"\udbff\udfc0"
+$ echo -e '"\xf4\x8f\xbf\xbf"'|json
+"\udbff\udfff"
+$
+
 --[ string3 ]-------------------------------------------------------------------
 
 $ json() { json0 --literal-value "$@"; }
 #
 # # meta command:
-# $ for v in '"foo"' '"\n"' '"\u0020"'; do n=`echo -n $v|wc -c`; for((k=1;k<=n;k++)); do for((b=1;b<=k+1;b++));do c="echo -n '${v:0:$k}'|json -b $b"; echo "$ $c"; eval "$c"; done; done; done
+# $ for v in '"foo"' '"\n"' '"\u0020"'; do n="${#v}"; for((k=1;k<=n;k++)); do for((b=1;b<=k+1;b++));do c="echo -n '${v:0:$k}'|json -b $b"; echo "$ $c"; eval "$c"; done; done; done
 #
 $ echo -n '"'|json -b 1
 json: error: <stdin>:1:2: lex error: invalid string literal
@@ -14287,6 +15269,375 @@ $ echo -n '"\u0020"'|json -b 8
 " "
 $ echo -n '"\u0020"'|json -b 9
 " "
+$
+
+--[ string4 ]-------------------------------------------------------------------
+
+$ json() { json0 --literal-value --multi-obj --from-ast-print "$@"; }
+#
+# # meta command:
+# $ for x in '""' '"foo"' '"bar"'; do for y in '""' '"boo"' '"baz"'; do z="$x$y"; c0="echo -n '$z'|json"; for((b=1;b<=${#z};b++)); do c="$c0 -b $b"; echo "$ $c"; eval "$c"; done; done; done
+#
+$ echo -n '""""'|json -b 1
+[
+    "",
+    ""
+]
+$ echo -n '""""'|json -b 2
+[
+    "",
+    ""
+]
+$ echo -n '""""'|json -b 3
+[
+    "",
+    ""
+]
+$ echo -n '""""'|json -b 4
+[
+    "",
+    ""
+]
+$ echo -n '"""boo"'|json -b 1
+[
+    "",
+    "boo"
+]
+$ echo -n '"""boo"'|json -b 2
+[
+    "",
+    "boo"
+]
+$ echo -n '"""boo"'|json -b 3
+[
+    "",
+    "boo"
+]
+$ echo -n '"""boo"'|json -b 4
+[
+    "",
+    "boo"
+]
+$ echo -n '"""boo"'|json -b 5
+[
+    "",
+    "boo"
+]
+$ echo -n '"""boo"'|json -b 6
+[
+    "",
+    "boo"
+]
+$ echo -n '"""boo"'|json -b 7
+[
+    "",
+    "boo"
+]
+$ echo -n '"""baz"'|json -b 1
+[
+    "",
+    "baz"
+]
+$ echo -n '"""baz"'|json -b 2
+[
+    "",
+    "baz"
+]
+$ echo -n '"""baz"'|json -b 3
+[
+    "",
+    "baz"
+]
+$ echo -n '"""baz"'|json -b 4
+[
+    "",
+    "baz"
+]
+$ echo -n '"""baz"'|json -b 5
+[
+    "",
+    "baz"
+]
+$ echo -n '"""baz"'|json -b 6
+[
+    "",
+    "baz"
+]
+$ echo -n '"""baz"'|json -b 7
+[
+    "",
+    "baz"
+]
+$ echo -n '"foo"""'|json -b 1
+[
+    "foo",
+    ""
+]
+$ echo -n '"foo"""'|json -b 2
+[
+    "foo",
+    ""
+]
+$ echo -n '"foo"""'|json -b 3
+[
+    "foo",
+    ""
+]
+$ echo -n '"foo"""'|json -b 4
+[
+    "foo",
+    ""
+]
+$ echo -n '"foo"""'|json -b 5
+[
+    "foo",
+    ""
+]
+$ echo -n '"foo"""'|json -b 6
+[
+    "foo",
+    ""
+]
+$ echo -n '"foo"""'|json -b 7
+[
+    "foo",
+    ""
+]
+$ echo -n '"foo""boo"'|json -b 1
+[
+    "foo",
+    "boo"
+]
+$ echo -n '"foo""boo"'|json -b 2
+[
+    "foo",
+    "boo"
+]
+$ echo -n '"foo""boo"'|json -b 3
+[
+    "foo",
+    "boo"
+]
+$ echo -n '"foo""boo"'|json -b 4
+[
+    "foo",
+    "boo"
+]
+$ echo -n '"foo""boo"'|json -b 5
+[
+    "foo",
+    "boo"
+]
+$ echo -n '"foo""boo"'|json -b 6
+[
+    "foo",
+    "boo"
+]
+$ echo -n '"foo""boo"'|json -b 7
+[
+    "foo",
+    "boo"
+]
+$ echo -n '"foo""boo"'|json -b 8
+[
+    "foo",
+    "boo"
+]
+$ echo -n '"foo""boo"'|json -b 9
+[
+    "foo",
+    "boo"
+]
+$ echo -n '"foo""boo"'|json -b 10
+[
+    "foo",
+    "boo"
+]
+$ echo -n '"foo""baz"'|json -b 1
+[
+    "foo",
+    "baz"
+]
+$ echo -n '"foo""baz"'|json -b 2
+[
+    "foo",
+    "baz"
+]
+$ echo -n '"foo""baz"'|json -b 3
+[
+    "foo",
+    "baz"
+]
+$ echo -n '"foo""baz"'|json -b 4
+[
+    "foo",
+    "baz"
+]
+$ echo -n '"foo""baz"'|json -b 5
+[
+    "foo",
+    "baz"
+]
+$ echo -n '"foo""baz"'|json -b 6
+[
+    "foo",
+    "baz"
+]
+$ echo -n '"foo""baz"'|json -b 7
+[
+    "foo",
+    "baz"
+]
+$ echo -n '"foo""baz"'|json -b 8
+[
+    "foo",
+    "baz"
+]
+$ echo -n '"foo""baz"'|json -b 9
+[
+    "foo",
+    "baz"
+]
+$ echo -n '"foo""baz"'|json -b 10
+[
+    "foo",
+    "baz"
+]
+$ echo -n '"bar"""'|json -b 1
+[
+    "bar",
+    ""
+]
+$ echo -n '"bar"""'|json -b 2
+[
+    "bar",
+    ""
+]
+$ echo -n '"bar"""'|json -b 3
+[
+    "bar",
+    ""
+]
+$ echo -n '"bar"""'|json -b 4
+[
+    "bar",
+    ""
+]
+$ echo -n '"bar"""'|json -b 5
+[
+    "bar",
+    ""
+]
+$ echo -n '"bar"""'|json -b 6
+[
+    "bar",
+    ""
+]
+$ echo -n '"bar"""'|json -b 7
+[
+    "bar",
+    ""
+]
+$ echo -n '"bar""boo"'|json -b 1
+[
+    "bar",
+    "boo"
+]
+$ echo -n '"bar""boo"'|json -b 2
+[
+    "bar",
+    "boo"
+]
+$ echo -n '"bar""boo"'|json -b 3
+[
+    "bar",
+    "boo"
+]
+$ echo -n '"bar""boo"'|json -b 4
+[
+    "bar",
+    "boo"
+]
+$ echo -n '"bar""boo"'|json -b 5
+[
+    "bar",
+    "boo"
+]
+$ echo -n '"bar""boo"'|json -b 6
+[
+    "bar",
+    "boo"
+]
+$ echo -n '"bar""boo"'|json -b 7
+[
+    "bar",
+    "boo"
+]
+$ echo -n '"bar""boo"'|json -b 8
+[
+    "bar",
+    "boo"
+]
+$ echo -n '"bar""boo"'|json -b 9
+[
+    "bar",
+    "boo"
+]
+$ echo -n '"bar""boo"'|json -b 10
+[
+    "bar",
+    "boo"
+]
+$ echo -n '"bar""baz"'|json -b 1
+[
+    "bar",
+    "baz"
+]
+$ echo -n '"bar""baz"'|json -b 2
+[
+    "bar",
+    "baz"
+]
+$ echo -n '"bar""baz"'|json -b 3
+[
+    "bar",
+    "baz"
+]
+$ echo -n '"bar""baz"'|json -b 4
+[
+    "bar",
+    "baz"
+]
+$ echo -n '"bar""baz"'|json -b 5
+[
+    "bar",
+    "baz"
+]
+$ echo -n '"bar""baz"'|json -b 6
+[
+    "bar",
+    "baz"
+]
+$ echo -n '"bar""baz"'|json -b 7
+[
+    "bar",
+    "baz"
+]
+$ echo -n '"bar""baz"'|json -b 8
+[
+    "bar",
+    "baz"
+]
+$ echo -n '"bar""baz"'|json -b 9
+[
+    "bar",
+    "baz"
+]
+$ echo -n '"bar""baz"'|json -b 10
+[
+    "bar",
+    "baz"
+]
 $
 
 --[ number ]--------------------------------------------------------------------
@@ -15738,7 +17089,7 @@ $ echo -n 0|json -b 2
 0
 #
 # # meta command:
-# $ for p in - ''; do for v in 123e456 123e-456 123e+456 123.456e789 123.456e-789 123.456e+789; do v="$p$v"; n=`echo -n $v|wc -c`; for((k=1;k<=n;k++)); do echo "${v:0:$k}"; done; done; done|sort -u|while read w; do m=`echo -n $w|wc -c`; for((b=1;b<=m+1;b++));do c="echo -n $w|json -b $b"; echo "$ $c"; eval "$c"; done; done
+# $ for p in - ''; do for v in 123e456 123e-456 123e+456 123.456e789 123.456e-789 123.456e+789; do v="$p$v"; n="${#v}"; for((k=1;k<=n;k++)); do echo "${v:0:$k}"; done; done; done|sort -u|while read w; do m="${#w}"; for((b=1;b<=m+1;b++));do c="echo -n $w|json -b $b"; echo "$ $c"; eval "$c"; done; done
 #
 $ echo -n -|json -b 1
 json: error: <stdin>:1:2: lex error: invalid number literal
@@ -17160,6 +18511,115 @@ $ echo -n 123e456|json -b 7
 $ echo -n 123e456|json -b 8
 123e456
 $ 
+
+--[ number12 ]------------------------------------------------------------------
+
+$ json() { json0 --no-literal-value "$@"; }
+#
+# # meta command:
+# $ for((k=0;k<=9;k++));do for b in 1 2; do c="echo -n $k|json -b $b"; echo "$ $c"; eval "$c"; done; done
+#
+$ echo -n 0|json -b 1
+json: error: <stdin>:1:1: parse error: literal values are not allowed
+json: error: <stdin>:1:1: 0
+json: error: <stdin>:1:1: ^
+command failed: echo -n 0|json -b 1
+$ echo -n 0|json -b 2
+json: error: <stdin>:1:1: parse error: literal values are not allowed
+json: error: <stdin>:1:1: 0
+json: error: <stdin>:1:1: ^
+command failed: echo -n 0|json -b 2
+$ echo -n 1|json -b 1
+json: error: <stdin>:1:1: parse error: literal values are not allowed
+json: error: <stdin>:1:1: 1
+json: error: <stdin>:1:1: ^
+command failed: echo -n 1|json -b 1
+$ echo -n 1|json -b 2
+json: error: <stdin>:1:1: parse error: literal values are not allowed
+json: error: <stdin>:1:1: 1
+json: error: <stdin>:1:1: ^
+command failed: echo -n 1|json -b 2
+$ echo -n 2|json -b 1
+json: error: <stdin>:1:1: parse error: literal values are not allowed
+json: error: <stdin>:1:1: 2
+json: error: <stdin>:1:1: ^
+command failed: echo -n 2|json -b 1
+$ echo -n 2|json -b 2
+json: error: <stdin>:1:1: parse error: literal values are not allowed
+json: error: <stdin>:1:1: 2
+json: error: <stdin>:1:1: ^
+command failed: echo -n 2|json -b 2
+$ echo -n 3|json -b 1
+json: error: <stdin>:1:1: parse error: literal values are not allowed
+json: error: <stdin>:1:1: 3
+json: error: <stdin>:1:1: ^
+command failed: echo -n 3|json -b 1
+$ echo -n 3|json -b 2
+json: error: <stdin>:1:1: parse error: literal values are not allowed
+json: error: <stdin>:1:1: 3
+json: error: <stdin>:1:1: ^
+command failed: echo -n 3|json -b 2
+$ echo -n 4|json -b 1
+json: error: <stdin>:1:1: parse error: literal values are not allowed
+json: error: <stdin>:1:1: 4
+json: error: <stdin>:1:1: ^
+command failed: echo -n 4|json -b 1
+$ echo -n 4|json -b 2
+json: error: <stdin>:1:1: parse error: literal values are not allowed
+json: error: <stdin>:1:1: 4
+json: error: <stdin>:1:1: ^
+command failed: echo -n 4|json -b 2
+$ echo -n 5|json -b 1
+json: error: <stdin>:1:1: parse error: literal values are not allowed
+json: error: <stdin>:1:1: 5
+json: error: <stdin>:1:1: ^
+command failed: echo -n 5|json -b 1
+$ echo -n 5|json -b 2
+json: error: <stdin>:1:1: parse error: literal values are not allowed
+json: error: <stdin>:1:1: 5
+json: error: <stdin>:1:1: ^
+command failed: echo -n 5|json -b 2
+$ echo -n 6|json -b 1
+json: error: <stdin>:1:1: parse error: literal values are not allowed
+json: error: <stdin>:1:1: 6
+json: error: <stdin>:1:1: ^
+command failed: echo -n 6|json -b 1
+$ echo -n 6|json -b 2
+json: error: <stdin>:1:1: parse error: literal values are not allowed
+json: error: <stdin>:1:1: 6
+json: error: <stdin>:1:1: ^
+command failed: echo -n 6|json -b 2
+$ echo -n 7|json -b 1
+json: error: <stdin>:1:1: parse error: literal values are not allowed
+json: error: <stdin>:1:1: 7
+json: error: <stdin>:1:1: ^
+command failed: echo -n 7|json -b 1
+$ echo -n 7|json -b 2
+json: error: <stdin>:1:1: parse error: literal values are not allowed
+json: error: <stdin>:1:1: 7
+json: error: <stdin>:1:1: ^
+command failed: echo -n 7|json -b 2
+$ echo -n 8|json -b 1
+json: error: <stdin>:1:1: parse error: literal values are not allowed
+json: error: <stdin>:1:1: 8
+json: error: <stdin>:1:1: ^
+command failed: echo -n 8|json -b 1
+$ echo -n 8|json -b 2
+json: error: <stdin>:1:1: parse error: literal values are not allowed
+json: error: <stdin>:1:1: 8
+json: error: <stdin>:1:1: ^
+command failed: echo -n 8|json -b 2
+$ echo -n 9|json -b 1
+json: error: <stdin>:1:1: parse error: literal values are not allowed
+json: error: <stdin>:1:1: 9
+json: error: <stdin>:1:1: ^
+command failed: echo -n 9|json -b 1
+$ echo -n 9|json -b 2
+json: error: <stdin>:1:1: parse error: literal values are not allowed
+json: error: <stdin>:1:1: 9
+json: error: <stdin>:1:1: ^
+command failed: echo -n 9|json -b 2
+$
 
 --[ array ]---------------------------------------------------------------------
 

@@ -28,7 +28,7 @@ u=""
 
 diff -u$u -L string-unicode3.old <(echo \
 '$ json0() { LD_LIBRARY_PATH=../lib ../src/json --pretty --verbose "$@"; }
-$ json() { json0 --literal-value "$@"; }
+$ json() { json0 --literal-value --escape-utf8 "$@"; }
 $ echo '\''"\u0040"'\''|json -b 1
 "@"
 $ echo '\''"\u0040"'\''|json -b 2
@@ -546,9 +546,9 @@ echo '$ json0() { LD_LIBRARY_PATH=../lib ../src/json --pretty --verbose "$@"; }'
 json0() { LD_LIBRARY_PATH=../lib ../src/json --pretty --verbose "$@"; } 2>&1 ||
 echo 'command failed: json0() { LD_LIBRARY_PATH=../lib ../src/json --pretty --verbose "$@"; }'
 
-echo '$ json() { json0 --literal-value "$@"; }'
-json() { json0 --literal-value "$@"; } 2>&1 ||
-echo 'command failed: json() { json0 --literal-value "$@"; }'
+echo '$ json() { json0 --literal-value --escape-utf8 "$@"; }'
+json() { json0 --literal-value --escape-utf8 "$@"; } 2>&1 ||
+echo 'command failed: json() { json0 --literal-value --escape-utf8 "$@"; }'
 
 echo '$ echo '\''"\u0040"'\''|json -b 1'
 echo '"\u0040"'|json -b 1 2>&1 ||

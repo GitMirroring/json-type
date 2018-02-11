@@ -19,15 +19,17 @@
 
 #include <stdio.h>
 #include <ctype.h>
+#include <string.h>
+#include <stddef.h>
 
 #include "common.h"
 #include "pretty-print.h"
 #include "int-traits.h"
 #include "char-traits.h"
+#include "ptr-traits.h"
+#include "json-utf8.h"
 
 #define ISPRINT CHAR_IS_PRINT
-#define ISASCII CHAR_IS_ASCII
-#define ISCNTRL CHAR_IS_CNTRL
 
 size_t pretty_print_len(char ch, size_t flags)
 {
@@ -151,16 +153,12 @@ size_t pretty_print_string(
     return r;
 }
 
-void pretty_print_repr(
+static void pretty_print_repr_base(
     FILE* file, const uchar_t* str, size_t len,
-    enum pretty_print_repr_flags_t flags)
+    bool quote_non_print)
 {
-    if (flags & pretty_print_repr_print_quotes)
-        fputc('"', file);
-
     while (len --) {
         uchar_t c = *str ++;
-        size_t n;
 
         switch (c) {
         case '"':
@@ -185,32 +183,29 @@ void pretty_print_repr(
             fputs("\\t", file);
             break;
         default:
-            if (c < 0x20u)
-                n = 4;
-            else
-            if (!ISASCII(c)
-                && (flags & pretty_print_repr_quote_non_ascii))
-                n = 2;
-            else
-            if (ISCNTRL(c)
-                && (flags & pretty_print_repr_unicode_quote_cntrl))
-                n = 4;
-            else
-            if (!ISPRINT(c)
-                && (flags & pretty_print_repr_quote_non_print))
-                n = 2;
-            else
-                n = 0;
-
-            if (n)
-                fprintf(file, "\\%c%0*x", n == 4 ? 'u' : 'x',
-                    SIZE_AS_INT(n), c);
+            if (quote_non_print && !ISPRINT(c))
+                fprintf(file, "\\x%02x", c);
             else
                 fputc(c, file);
         }
     }
+}
 
-    if (flags & pretty_print_repr_print_quotes)
+void pretty_print_repr(
+    FILE* file, const uchar_t* str, size_t len,
+    enum pretty_print_repr_flags_t flags)
+{
+    if (PRETTY_PRINT_REPR_FLAGS_IS(print_quotes))
+        fputc('"', file);
+
+    if (PRETTY_PRINT_REPR_FLAGS_IS(escape_utf8))
+        json_print_escaped_utf8(str, len,
+            PRETTY_PRINT_REPR_FLAGS_IS(surrogate_pairs), file);
+    else
+        pretty_print_repr_base(file, str, len,
+            PRETTY_PRINT_REPR_FLAGS_IS(quote_non_print));
+
+    if (PRETTY_PRINT_REPR_FLAGS_IS(print_quotes))
         fputc('"', file);
 }
 
