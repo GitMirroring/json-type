@@ -2563,11 +2563,32 @@ static void json_type_object_sym_print_debug(
 #define JSON_TYPE_AST_AS(n)    JSON_AST_NODE_AS(node, n)
 #define JSON_TYPE_AST_AS_IF(n) JSON_AST_NODE_AS_IF(node, n)
 
-static void json_type_print_repr(const uchar_t* str, bool quotes,
+enum json_type_print_repr_opts_t
+{
+    json_type_print_repr_opts_quotes    = SZ(1) << 0,
+    json_type_print_repr_opts_non_print = SZ(1) << 1,
+
+    json_type_print_repr_opts_all =
+        json_type_print_repr_opts_quotes |
+        json_type_print_repr_opts_non_print,
+    json_type_print_repr_opts_none = 0,
+};
+
+#define JSON_TYPE_PRINT_REPR_OPTS_(n) \
+    json_type_print_repr_opts_ ## n
+#define JSON_TYPE_PRINT_REPR_OPTS(...) \
+    (VA_ARGS_REPEAT(|, JSON_TYPE_PRINT_REPR_OPTS_, __VA_ARGS__))
+
+static void json_type_print_repr(
+    const uchar_t* str,
+    enum json_type_print_repr_opts_t opts,
     FILE* file)
 {
     pretty_print_repr(file, str, strulen(str),
-        quotes ? pretty_print_repr_print_quotes : 0);
+        (opts & json_type_print_repr_opts_quotes
+            ? pretty_print_repr_print_quotes : 0) |
+        (opts & json_type_print_repr_opts_non_print
+            ? pretty_print_repr_quote_non_print : 0));
 }
 
 union json_type_node_pack_t
@@ -2651,11 +2672,13 @@ static void json_type_print(const struct json_type_node_t* node,
             break;
 
         case json_type_plain_number_type:
-            json_type_print_repr(n.plain->val.number, false, file);
+            json_type_print_repr(n.plain->val.number,
+                JSON_TYPE_PRINT_REPR_OPTS(none), file);
             break;
 
         case json_type_plain_string_type:
-            json_type_print_repr(n.plain->val.string, true, file);
+            json_type_print_repr(n.plain->val.string,
+                JSON_TYPE_PRINT_REPR_OPTS(quotes), file);
             break;
 
         default:
@@ -2674,7 +2697,8 @@ static void json_type_print(const struct json_type_node_t* node,
              p < e;
              p ++) {
             fputs("{\"name\":", file);
-            json_type_print_repr(p->name, true, file);
+            json_type_print_repr(p->name,
+                JSON_TYPE_PRINT_REPR_OPTS(quotes), file);
             fputs(",\"type\":", file);
             json_type_print(p->type, file, opts);
             fputc('}', file);
@@ -2745,7 +2769,8 @@ static void json_type_print(const struct json_type_node_t* node,
              p < e;
              p ++) {
             fputs("{\"name\":", file);
-            json_type_print_repr(p->name, true, file);
+            json_type_print_repr(p->name,
+                JSON_TYPE_PRINT_REPR_OPTS(quotes), file);
             fputs(",\"type\":", file);
             json_type_print(p->type, file, opts);
             fputc('}', file);
@@ -2763,7 +2788,8 @@ static void json_type_print(const struct json_type_node_t* node,
                 json_type_dict_expr_print(n.dict->expr, file);
             else
             if (n.dict->expr != NULL)
-                json_type_print_repr(n.dict->expr->text, true, file);
+                json_type_print_repr(n.dict->expr->text,
+                    JSON_TYPE_PRINT_REPR_OPTS(quotes), file);
         }
 
         if (JSON_TYPE_PRINT_OPTS_IS(attr)) {
@@ -2870,7 +2896,8 @@ static void json_type_def_print(const struct json_type_def_t* def,
              p < e;
              p ++) {
             fputs("{\"name\":", file);
-            json_type_print_repr(p->name, true, file);
+            json_type_print_repr(p->name,
+                JSON_TYPE_PRINT_REPR_OPTS(quotes), file);
             fputs(",\"type\":", file);
             json_type_print(p->type, file, opts);
             fputc('}', file);
@@ -3622,7 +3649,8 @@ static void json_type_object_sym_gen_def(
             "        .val.%s = (const uchar_t*) ",
             s);
 
-        json_type_print_repr(sym->val.name, true, file);
+        json_type_print_repr(sym->val.name, 
+            JSON_TYPE_PRINT_REPR_OPTS(quotes, non_print), file);
     }
     else
     if (sym->type == json_type_object_sym_node_type) {
@@ -3677,7 +3705,8 @@ static void json_type_dict_expr_gen_def(
         CASE(key):
             fputs(
                 "        .node.key = (const uchar_t*) ", file);
-            json_type_print_repr(p->node.key, true, file);
+            json_type_print_repr(p->node.key,
+                JSON_TYPE_PRINT_REPR_OPTS(quotes, non_print), file);
             fputc('\n', file);
             break;
 
@@ -3718,7 +3747,8 @@ static void json_type_dict_expr_gen_def(
         "    .text = (const uchar_t*) ",
         u->val);
 
-    json_type_print_repr(expr->text, true, file);
+    json_type_print_repr(expr->text,
+        JSON_TYPE_PRINT_REPR_OPTS(quotes, non_print), file);
 
 #ifdef JSON_TYPE_DICT_EXPR_GEN_COMPLETE_DEF
     fprintf(file,
@@ -3811,11 +3841,13 @@ static void json_type_node_gen_def(
             break;
 
         case json_type_plain_number_type:
-            json_type_print_repr(n.plain->val.number, true, file);
+            json_type_print_repr(n.plain->val.number,
+                JSON_TYPE_PRINT_REPR_OPTS(quotes, non_print), file);
             break;
 
         case json_type_plain_string_type:
-            json_type_print_repr(n.plain->val.string, true, file);
+            json_type_print_repr(n.plain->val.string,
+                JSON_TYPE_PRINT_REPR_OPTS(quotes, non_print), file);
             break;
 
         default:
@@ -3854,7 +3886,8 @@ static void json_type_node_gen_def(
                 "        .name = (const uchar_t*) ",
                 file);
 
-            json_type_print_repr(p->name, true, file);
+            json_type_print_repr(p->name,
+                JSON_TYPE_PRINT_REPR_OPTS(quotes, non_print), file);
 
             t = JSON_TYPE_PTR_SPACE_LOOKUP(p->type);
             fprintf(file,
@@ -4031,7 +4064,8 @@ static void json_type_node_gen_def(
                 "        .name = (const uchar_t*) ",
                 file);
 
-            json_type_print_repr(p->name, true, file);
+            json_type_print_repr(p->name,
+                JSON_TYPE_PRINT_REPR_OPTS(quotes, non_print), file);
 
             t = JSON_TYPE_PTR_SPACE_LOOKUP(p->type);
             fprintf(file,
@@ -4101,7 +4135,8 @@ static void json_type_defs_gen_def(
             "        .name = (const uchar_t*) ",
             file);
 
-        json_type_print_repr(p->name, true, file);
+        json_type_print_repr(p->name,
+            JSON_TYPE_PRINT_REPR_OPTS(quotes, non_print), file);
 
         t = JSON_TYPE_PTR_SPACE_LOOKUP(p->type);
         fprintf(file,
@@ -4787,7 +4822,8 @@ static void json_type_object_sym_print(
         break;
     case json_type_object_sym_name_type:
         fputs("{\"name\":", file);
-        json_type_print_repr(sym.val.name, true, file);
+        json_type_print_repr(sym.val.name,
+            JSON_TYPE_PRINT_REPR_OPTS(quotes), file);
         fputc('}', file);
         break;
     case json_type_object_sym_node_type:
@@ -5448,7 +5484,8 @@ static void json_type_dict_expr_print(
         const struct json_type_dict_expr_node_t *p, *e;
 
         fputs("{\"text\":", file);
-        json_type_print_repr(expr->text, true, file);
+        json_type_print_repr(expr->text,
+            JSON_TYPE_PRINT_REPR_OPTS(quotes), file);
 
         // stev: in a compiled type lib:
         //   'expr->nodes' == NULL and
@@ -5473,7 +5510,8 @@ static void json_type_dict_expr_print(
                 switch (p->type) {
 
                 CASE(key):
-                    json_type_print_repr(p->node.key, true, file);
+                    json_type_print_repr(p->node.key,
+                        JSON_TYPE_PRINT_REPR_OPTS(quotes), file);
                     break;
 
                 CASE(num):
@@ -9516,7 +9554,8 @@ static void json_type_check_error_printer_print_name(
 {
     ASSERT(!prt->nodes);
     json_type_check_error_printer_print_sep(prt);
-    json_type_print_repr(name, true, prt->file);
+    json_type_print_repr(name,
+        JSON_TYPE_PRINT_REPR_OPTS(quotes), prt->file);
     prt->names ++;
     prt->i ++;
 }
@@ -9620,7 +9659,8 @@ static void json_type_check_error_key_arg_print_error_desc(
     case json_type_check_error_key_arg_name_type:
         if (arg->name != NULL) {
             fputs(head, file);
-            json_type_print_repr(arg->name, true, file);
+            json_type_print_repr(arg->name,
+                JSON_TYPE_PRINT_REPR_OPTS(quotes), file);
         }
         break;
 
@@ -9635,7 +9675,8 @@ static void json_type_check_error_key_arg_print_error_desc(
     case json_type_check_error_key_arg_dup_name_type:
         ASSERT(arg->dup_name);
         fputs(": ", file);
-        json_type_print_repr(arg->dup_name, true, file);
+        json_type_print_repr(arg->dup_name,
+            JSON_TYPE_PRINT_REPR_OPTS(quotes), file);
         break;
 
     case json_type_check_error_key_arg_dict_type:
