@@ -29,6 +29,9 @@
 #include <getopt.h>
 #include <limits.h>
 #include <ctype.h>
+#include <locale.h>
+#include <time.h>
+#include <link.h>
 
 #include "lib/json.h"
 #include "lib/pretty-print.h"
@@ -304,20 +307,63 @@ static void init_sigpipe_action(
     sigaction(SIGPIPE, &a, NULL);
 }
 
+static int dl_callback(
+    struct dl_phdr_info* info,
+    size_t size UNUSED, void* result)
+{
+    const char **r = result, *p;
+
+    if (info->dlpi_name &&
+        (p = strrchr(info->dlpi_name, '/')) &&
+        !strcmp(p + 1, library)) {
+        *r = info->dlpi_name;
+        return 1;
+    }
+    return 0;
+}
+
+static char* lib_runtime_path(void)
+{
+    const char* r = NULL;
+    char *p, *q;
+
+    if (!dl_iterate_phdr(dl_callback, &r))
+        return NULL;
+    ASSERT(r != NULL);
+
+    if (!(p = realpath(r, NULL)))
+        return NULL;
+
+    if (!(q = strrchr(p, '/'))) {
+        free(p);
+        return NULL;
+    }
+
+    if (q == p) q ++;
+    *q = 0;
+
+    return p;
+}
+
 struct lib_version_t
 {
     unsigned short major;
     unsigned short minor;
     unsigned short patch;
-    const char*    build;
+    char*          build;
+    char*          rpath;
 };
 
-static struct lib_version_t lib_version(void)
+static struct lib_version_t lib_version(
+    bool extra_info)
 {
-    enum { M = 10000, m = 100 };
+    enum { M = 10000, m = 100, d = 20 };
     struct lib_version_t r;
-    const char* b;
+    const char *b, *c;
+    struct tm t;
     size_t v;
+
+    memset(&r, 0, sizeof(r));
 
     v = json_version();
     ASSERT(v > 0 && v < M * 10);
@@ -327,18 +373,46 @@ static struct lib_version_t lib_version(void)
     r.minor = v / m;
     r.patch = v % m;
 
+    if (!extra_info)
+        return r;
+
     b = json_build_datetime();
     ASSERT(b != NULL);
-    r.build = b;
+
+    c = setlocale(LC_TIME, "en_US");
+    ASSERT(c != NULL);
+
+    memset(&t, 0, sizeof(t));
+    if (!strptime(b, "%b %d %Y %H:%M:%S", &t))
+        fatal_error("failed parsing library build date");
+
+    c = setlocale(LC_TIME, c);
+    ASSERT(c != NULL);
+
+    r.build = malloc(d);
+    if (r.build == NULL)
+        OOM_ERROR("malloc failed creating "
+            "lib_version_t::build");
+
+    v = strftime(r.build, d, "%Y-%m-%d %H:%M:%S", &t);
+    ASSERT(v);
+
+    r.rpath = lib_runtime_path();
 
     return r;
+}
+
+static void lib_version_done(struct lib_version_t* ver)
+{
+    free(ver->rpath);
+    free(ver->build);
 }
 
 static void lib_version_check(void)
 {
     struct lib_version_t lib;
 
-    lib = lib_version();
+    lib = lib_version(false);
     if (lib.major == JSON_VERSION_MAJOR &&
         lib.minor == JSON_VERSION_MINOR)
         return;
@@ -360,15 +434,19 @@ static void version(void)
 {
     struct lib_version_t v;
 
-    v = lib_version();
+    v = lib_version(true);
+
     fprintf(stdout, 
         "%s: version %s\n"
         "%s: %s: version: %u.%u.%u\n"
         "%s: %s: build: %s\n"
+        "%s: %s: path: %s\n"
         "%s: %s: JSON_DEBUG is %sabled\n\n%s",
         program, verdate,
         program, library, v.major, v.minor, v.patch,
         program, library, v.build,
+        program, library, v.rpath
+            ? v.rpath : "???",
         program, library,
 #ifdef JSON_DEBUG
         "en",
@@ -377,6 +455,8 @@ static void version(void)
 #endif
         license
     );
+
+    lib_version_done(&v);
 }
 
 #define KB(X) (SZ(X) * SZ(1024))
