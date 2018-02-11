@@ -1935,9 +1935,6 @@ static void json_type_lib_generic_lib_print_error_desc(
     const char* type_name, FILE* file)
 {
     switch (type) {
-    CASE(invalid_name):
-        fputs("invalid library base name", file);
-        break;
     CASE(type_name_not_available):
         fprintf(file, "type name '%s' not available", type_name);
         break;
@@ -7325,7 +7322,6 @@ static const char* json_type_lib_generic_lib_error_type_get_name(
     enum json_type_lib_generic_lib_error_type_t type)
 {
     switch (type) {
-    CASE(invalid_name);
     CASE(type_name_not_available);
     CASE(type_name_not_specified);
     CASE(type_def_not_found);

@@ -97,7 +97,6 @@ struct json_type_lib_error_sys_t
 
 enum json_type_lib_generic_lib_error_type_t
 {
-    json_type_lib_generic_lib_error_invalid_name,
     json_type_lib_generic_lib_error_type_name_not_available,
     json_type_lib_generic_lib_error_type_name_not_specified,
     json_type_lib_generic_lib_error_type_def_not_found,
