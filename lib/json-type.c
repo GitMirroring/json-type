@@ -6238,6 +6238,21 @@ static enum json_parse_status_t json_type_lib_text_do_parse(
         // be impossible to compute accurately textual
         // positions inside expressions without special
         // extra help from the JSON string parser
+
+        // stev: TODO: for what concerns the restriction
+        // imposed above, should remark that it prevents
+        // types to use strings containing control chars
+        // -- the char '\x7f' and those within the range
+        // ['\x0'...'\x1f'], with the exception of '\b',
+        // '\t', '\n', '\f', and '\r'; for allowing such
+        // characters in type defs, the condition above
+        // must be inverted: require that all non-ascii
+        // and ascii control characters be represented
+        // by "\u...." escapes! This inverted condition
+        // facilitates the accurate computation of text
+        // positions inside `"dict"' expressions -- but
+        // with an extra amount of work.
+
         json_ast_config_set_param(
             impl->ast,
             json_disallow_unicode_esc_config,
