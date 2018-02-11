@@ -6153,6 +6153,14 @@ static enum json_parse_status_t json_type_lib_text_do_parse(
             json_allow_literal_value_config,
             true);
 
+        // stev: TODO: give some thought whether this
+        // parameter should be controlled by the user
+        // of this class or not
+        json_ast_config_set_param(
+            impl->ast,
+            json_validate_utf8_config,
+            true);
+
         // stev: having `"dict"' expressions comes at a
         // price: cannot allow unicode escape sequences
         // "\u...." in the input, since otherwise would

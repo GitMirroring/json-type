@@ -617,4 +617,21 @@ $ set -o pipefail && dict-gen -V -k64|json -t <(dict-gen -T -k65 -e '~`64`') -OV
 OK
 $
 
+--[ 39 ]------------------------------------------------------------------------
+
+$ json -VO -u <<< $'{"plain":"\xef\xbf\xc0"}'
+json: error: <stdin>:1:13: lex error: invalid utf-8 encoding
+json: error: <stdin>:1:13: {"plain":"\xef\xbf\xc0"}
+json: error: <stdin>:1:13:                   ^
+command failed: json -VO -u <<< $'{"plain":"\xef\xbf\xc0"}'
+# [FIXED]
+# the byte sequence '\xef\xbf\xc0' is invalid UTF8 and was correctly
+# rejected by the command above; the following command should also reject it:
+$ json -VT -u <<< $'{"plain":"\xef\xbf\xc0"}' && echo OK
+json: error: <stdin>:1:13: parse error: invalid utf-8 encoding
+json: error: <stdin>:1:13: {"plain":"\xef\xbf\xc0"}
+json: error: <stdin>:1:13:                   ^
+command failed: json -VT -u <<< $'{"plain":"\xef\xbf\xc0"}' && echo OK
+$
+
 
