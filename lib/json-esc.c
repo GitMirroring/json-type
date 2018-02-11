@@ -25,6 +25,7 @@
 #include "int-traits.h"
 #include "ptr-traits.h"
 #include "pretty-print.h"
+#include "json-utf8.h"
 #include "mem-buf.h"
 #include "common.h"
 #include "error.h"
@@ -106,28 +107,15 @@ void json_esc_destroy(struct json_esc_t* esc)
 }
 
 enum {
-    ascii_size = 0x80u,
-    esc_bit    = 0x80u
+    ascii_size = json_utf8_ascii_size,
+    esc_bit    = json_utf8_esc_bit
 };
 
 static const uchar_t json_esc_spaces[ascii_size] = {
     ['\f'] = 1, ['\n'] = 1, ['\r'] = 1, ['\t'] = 1, ['\v'] = 1, [' '] = 1
 };
 
-#define E(c) (c | esc_bit)
-static const uchar_t json_esc_escapes[ascii_size] = {
-    ['\x00'] = E(0),   ['\x01'] = E(0),    ['\x02'] = E(0),   ['\x03'] = E(0), 
-    ['\x04'] = E(0),   ['\x05'] = E(0),    ['\x06'] = E(0),   ['\x07'] = E(0), 
-    ['\x08'] = E('b'), ['\x09'] = E('t'),  ['\x0a'] = E('n'), ['\x0b'] = E(0), 
-    ['\x0c'] = E('f'), ['\x0d'] = E('r'),  ['\x0e'] = E(0),   ['\x0f'] = E(0), 
-    ['\x10'] = E(0),   ['\x11'] = E(0),    ['\x12'] = E(0),   ['\x13'] = E(0), 
-    ['\x14'] = E(0),   ['\x15'] = E(0),    ['\x16'] = E(0),   ['\x17'] = E(0), 
-    ['\x18'] = E(0),   ['\x19'] = E(0),    ['\x1a'] = E(0),   ['\x1b'] = E(0), 
-    ['\x1c'] = E(0),   ['\x1d'] = E(0),    ['\x1e'] = E(0),   ['\x1f'] = E(0), 
-
-    ['\x22'] = E('"'), ['\x5c'] = E('\\'), ['\x7f'] = E(0),
-};
-#undef E
+#define json_esc_escapes json_utf8_escapes
 
 #define JSON_ESC_PRINT_CHAR(c)         \
     do {                               \
@@ -209,6 +197,8 @@ enum json_parse_status_t json_esc_do_parse(
 
     STATIC(TYPE_WIDTH(uchar_t) >= 8);
     STATIC(TYPE_WIDTH(size_t) >= 32);
+
+    STATIC(ARRAY_SIZE(json_esc_escapes) == ascii_size);
 
     if (!JSON_ESC_STATUS_IS(ok) || esc->done)
         return JSON_ESC_CURRENT_STATUS();

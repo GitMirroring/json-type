@@ -26,6 +26,7 @@
 #include "json.h"
 #include "common.h"
 #include "mem-buf.h"
+#include "json-utf8.h"
 #include "pretty-print.h"
 #include "int-traits.h"
 #include "char-traits.h"
@@ -45,140 +46,6 @@ size_t json_version(void)
 const char* json_build_datetime(void)
 {
     return __DATE__ " " __TIME__;
-}
-
-enum json_code_point_type_t
-{
-    json_basic_plane_code_point,
-    json_high_surrogate_code_point,
-    json_low_surrogate_code_point
-};
-
-struct json_surrogate_pair_t
-{
-    uint16_t high;
-    uint16_t low;
-};
-
-static enum json_code_point_type_t json_encode_utf8(
-    struct json_surrogate_pair_t* surrogates,
-    uchar_t* buf, size_t* len)
-{
-    uchar_t* p = buf;
-    uint16_t c = 0;
-
-    STATIC(TYPE_WIDTH(uchar_t) >= 8);
-
-    for (; p < buf + 4; p ++) {
-        ASSERT((*p & 0xf0u) == 0);
-        c = (c << 4) | *p;
-    }
-
-    // stev: see the man page UTF-8(7)
-
-    // stev: see Table 3-6, UTF-8 Bit Distribution
-    // The Unicode Standard Version 8.0 - Core Specification, Chapter 3, p. 125
-    // http://www.unicode.org/versions/Unicode8.0.0/ch03.pdf
-
-    if (c >= 0xd800u && c <= 0xdbffu) {
-        surrogates->high = c;
-        return json_high_surrogate_code_point;
-    }
-    if (c >= 0xdc00u && c <= 0xdfffu) {
-        surrogates->low = c;
-        return json_low_surrogate_code_point;
-    }
-
-    p = buf;
-    if (c < 0x80u)
-        *p ++ = (uchar_t) c;  
-    else
-    if (c < 0x800u) {
-        *p ++ = (uchar_t) ((c >> 6) | 0xc0u);
-        *p ++ = (uchar_t) ((c & 0x3f) | 0x80u);
-    }
-    else {
-        *p ++ = (uchar_t) ((c >> 12) | 0xe0u);
-        *p ++ = (uchar_t) (((c >> 6) & 0x3fu) | 0x80u);
-        *p ++ = (uchar_t) ((c & 0x3fu) | 0x80u);
-    }
-    *len = PTR_DIFF(p, buf);
-
-    return json_basic_plane_code_point;
-}
-
-static void json_encode_utf8_surrogate_pair(
-    const struct json_surrogate_pair_t* surrogates, uchar_t* buf)
-{
-    uint32_t c;
-
-    ASSERT(
-        surrogates->high >= 0xd800u &&
-        surrogates->high <= 0xdbffu);
-    ASSERT(
-        surrogates->low  >= 0xdc00u &&
-        surrogates->low  <= 0xdfffu);
-
-    c = surrogates->high & 0x3ffu;
-    c <<= 10;
-    c += surrogates->low & 0x3ffu;
-    c += 0x10000u;
-
-    *buf ++ = (uchar_t) ((c >> 18) | 0xf0u);
-    *buf ++ = (uchar_t) (((c >> 12) & 0x3fu) | 0x80u);
-    *buf ++ = (uchar_t) (((c >> 6) & 0x3fu) | 0x80u);
-    *buf ++ = (uchar_t) ((c & 0x3fu) | 0x80u);
-}
-
-bool json_validate_utf8(const uchar_t* buf, size_t len, size_t* err)
-{
-    const uchar_t *ptr, *end;
-
-    // stev: see Table 3-7, Well-Formed UTF-8 Byte Sequences
-    // The Unicode Standard Version 8.0 - Core Specification, Chapter 3, p. 125
-    // http://www.unicode.org/versions/Unicode8.0.0/ch03.pdf
-
-#define INC(p) ({ if (++ (p) >= end) { *err = len; return false; } (p); })
-#define ERR()  (*err = PTR_DIFF(ptr, buf), false)
-
-    for (ptr = buf, end = buf + len; ptr < end; ptr ++) {
-        uchar_t ch = *ptr;
-
-        if (ch < 0x80)
-            continue;
-        else
-        if (ch < 0xc2)
-            return ERR();
-        else
-        if (ch < 0xe0) {
-            if ((*INC(ptr) ^ 0x80) >= 0x40)
-                return ERR();
-        }
-        else
-        if (ch < 0xf0) {
-            if (((*INC(ptr) ^ 0x80) >= 0x40) ||
-                (ch == 0xe0 && *ptr < 0xa0) ||
-                (ch == 0xed && *ptr > 0x9f) ||
-                ((*INC(ptr) ^ 0x80) >= 0x40))
-                return ERR();
-        }
-        else
-        if (ch < 0xf5) {
-            if (((*INC(ptr) ^ 0x80) >= 0x40) ||
-                (ch < 0xf1 && *ptr < 0x90) ||
-                (ch > 0xf3 && *ptr >= 0x90) ||
-                ((*INC(ptr) ^ 0x80) >= 0x40) ||
-                ((*INC(ptr) ^ 0x80) >= 0x40))
-                return ERR();
-        }
-        else
-            return ERR();
-    }
-
-#undef ERR
-#undef INC
-
-    return true;
 }
 
 enum json_parser_state_t

@@ -171,8 +171,5 @@ size_t json_timeval_subtract(
 size_t json_timeval_to_usecs(
     const struct timeval*);
 
-bool json_validate_utf8(
-    const uchar_t* buf, size_t len, size_t* err);
-
 #endif/*__COMMON_H*/
 
