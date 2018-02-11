@@ -1404,7 +1404,7 @@ static struct json_type_ruler_result_t
     case json_type_ruler_obj_first_key_type:
         // meta-rule (2)
         v = node->args[0].val;
-        if ((s = JSON_AST_NODE_AS_IF_CONST(v, string)) == NULL ||
+        if (!(s = JSON_AST_NODE_AS_IF_CONST(v, string)) ||
             !json_type_ruler_lookup_obj_type(s->buf.ptr, &t))
             return JSON_TYPE_RULER_ERROR_POS(
                 v->pos, invalid_type_obj_type_not_obj_arr_list_dict);
@@ -1523,7 +1523,7 @@ static struct json_type_ruler_result_t
 
         w = node->args[0].val;
         // meta-rule (1) and (9.a)
-        if (w->type != json_ast_string_node_type)
+        if (!(s = JSON_AST_NODE_AS_IF_CONST(w, string)))
             return JSON_TYPE_RULER_ERROR_POS(
                 w->pos, invalid_name_obj_name_not_str);
 
@@ -1540,7 +1540,6 @@ static struct json_type_ruler_result_t
             return JSON_TYPE_RULER_ERROR_POS(
                 r.pos, invalid_name_obj_type_arg_not_a_type);
 
-        s = JSON_AST_NODE_AS_CONST(w, string);
         return JSON_TYPE_RULER_VAL_NAME_OBJ(w->pos, s->buf.ptr);
 
     // `{ "plain": ... }'
@@ -3170,7 +3169,7 @@ static void json_type_ptr_space_done(
     do {                                               \
         struct json_type_ptr_treap_node_t* __r = NULL; \
         bool __b = json_type_ptr_treap_insert_key(     \
-            &space->map, p, &__r);                     \
+            &space->map, ({ ASSERT(p); (p); }), &__r); \
         ASSERT(__r != NULL);                           \
         if (!__b) {                                    \
             *result = (p);                             \
@@ -3317,6 +3316,11 @@ static bool json_type_node_validate(
                 return false;
         }
 
+        if (node->attr.list == NULL) {
+            *result = &node->attr.list;
+            return false;
+        }
+
         if (!json_type_list_attr_validate(
                 node->attr.list,
                 space, result))
@@ -3343,6 +3347,11 @@ static bool json_type_node_validate(
             if (!json_type_node_validate(
                     p->type, space, result))
                 return false;
+        }
+
+        if (node->attr.dict == NULL) {
+            *result = &node->attr.dict;
+            return false;
         }
 
         if (!json_type_dict_attr_validate(
@@ -3604,7 +3613,7 @@ static bool json_type_def_validate(
     ({                                                 \
         struct json_type_ptr_treap_node_t* __r = NULL; \
         bool __b = json_type_ptr_treap_insert_key(     \
-            &space->map, p, &__r);                     \
+            &space->map, ({ ASSERT(p); (p); }), &__r); \
         ASSERT(__b);                                   \
         ASSERT(__r);                                   \
         __r->val = space->index ++;                    \
@@ -5402,6 +5411,8 @@ static bool json_type_list_attr_validate(
     struct json_type_ptr_space_t* space,
     const void** result)
 {
+    ASSERT(list != NULL);
+
     JSON_TYPE_PTR_SPACE_INSERT(list);
 
     if (!JSON_TYPE_LIST_ATTR_TRIE_VALIDATE(any) ||
@@ -5629,6 +5640,8 @@ static bool json_type_dict_attr_validate(
     struct json_type_ptr_space_t* space,
     const void** result)
 {
+    ASSERT(dict != NULL);
+
     JSON_TYPE_PTR_SPACE_INSERT(dict);
 
     if (!json_type_dict_trie_validate(
@@ -7315,15 +7328,11 @@ static void json_type_lib_error_info_print_error_desc(
         break;
     case json_type_lib_error_sys:
         fputs("system error: ", file);
-        if (info->sys.error)
-            fprintf(file, "%s: %s",
-                json_type_lib_error_sys_context_get_desc(
-                    info->sys.context),
-                strerror(info->sys.error));
-        else
-            fprintf(file, "%s",
-                json_type_lib_error_sys_context_get_desc(
-                    info->sys.context));
+        ASSERT(info->sys.error);
+        fprintf(file, "%s: %s",
+            json_type_lib_error_sys_context_get_desc(
+                info->sys.context),
+            strerror(info->sys.error));
         break;
     case json_type_lib_error_lib:
         fputs("library error: ", file);
