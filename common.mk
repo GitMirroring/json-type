@@ -88,6 +88,21 @@ CFLAGS += -fsanitize=$(strip ${SANITIZE})
 LDFLAGS += -fsanitize=$(strip ${SANITIZE})
 endif
 
+ifdef COVERAGE
+ifneq ($(words ${COVERAGE}),1)
+$(error invalid COVERAGE='${COVERAGE}')
+endif
+ifneq ($(filter-out no yes,${COVERAGE}),)
+$(error invalid COVERAGE='${COVERAGE}')
+endif
+ifeq ($(strip ${COVERAGE}),yes)
+CFLAGS += --coverage
+ifdef LDFLAGS
+LDFLAGS += --coverage
+endif
+endif
+endif
+
 ifdef SILENT
 ifneq ($(words ${SILENT}),1)
 $(error invalid SILENT='${SILENT}')
@@ -100,6 +115,13 @@ endif
 # common variables
 
 GCC := gcc
+
+ifeq ($(strip ${COVERAGE}),yes)
+GCOVS := $(patsubst %.c,%.gcno, ${SRCS}) \
+			$(patsubst %.c,%.gcda, ${SRCS})
+else
+GCOVS :=
+endif
 
 # dependency rules
 
@@ -150,7 +172,11 @@ allclean:: clean
 endif
 
 allclean::
+ifdef GCOVS
+	rm -f *~ ${GCOVS} ${BIN}
+else
 	rm -f *~ ${BIN}
+endif
 
 depend::
 ifdef DEP

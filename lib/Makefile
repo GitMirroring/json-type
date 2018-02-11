@@ -64,7 +64,11 @@ all:: test-trie test-gen
 # main targets
 
 test-trie test-gen bit-set:
+ifdef COVERAGE
+	@${MAKE} ${MKFLAGS} -f $@.mk COVERAGE=
+else
 	@${MAKE} ${MKFLAGS} -f $@.mk
+endif
 
 depend clean allclean::
 	@${MAKE} ${MKFLAGS} -f test-trie.mk $@
