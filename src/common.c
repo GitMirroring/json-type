@@ -518,6 +518,8 @@ static void usage(void)
         "  -r|--[no-]trim-spaces        trim out heading and trailing space chars in the\n"
         "                                 input text when action is `-S|--escape-json'\n"
         "                                 or otherwise do not (default not)\n"
+        "  -y|--[no-]empty-input        allow empty input when JSON text expected or\n"
+        "                                 otherwise do not (default not)\n"
         "     --[no-]newline-sep        separate the top values on terse JSON print outs\n"
         "                                 by newline or otherwise do not (default not)\n"
         "     --[no-]error              print out error reports on stderr or otherwise\n"
@@ -794,6 +796,7 @@ static void dump_options(const struct options_t* opts)
         "type-def:                      %s\n"
         "type-lib:                      %s\n"
         "type-name:                     %s\n"
+        "empty-input:                   %s\n"
         "liter-value:                   %s\n"
         "surrogate-pairs:               %s\n"
         "valid-utf8:                    %s\n"
@@ -838,6 +841,7 @@ static void dump_options(const struct options_t* opts)
         NNUL(type_def),
         NNUL(type_lib),
         NNUL(type_name),
+        NOYES(empty_input),
         NOYES(liter_value),
         NOYES(surrogate_pairs),
         NOYES(valid_utf8),
@@ -1202,6 +1206,7 @@ const struct options_t* options(int argc, char* argv[])
         .type_def         = NULL,
         .type_lib         = NULL,
         .type_name        = NULL,
+        .empty_input      = false,
         .liter_value      = false,
         .surrogate_pairs  = false,
         .valid_utf8       = false,
@@ -1251,6 +1256,7 @@ const struct options_t* options(int argc, char* argv[])
         type_lib_opt         = 't',
         type_name_opt        = 'N',
         input_file_opt       = 'i',
+        empty_input_opt      = 'y',
         liter_value_opt      = 'l',
         surrogate_pairs_opt  = 's',
         valid_utf8_opt       = 'u',
@@ -1279,6 +1285,7 @@ const struct options_t* options(int argc, char* argv[])
 #include "opt-sizes.def"
 
         no_type_check_opt,
+        no_empty_input_opt,
         no_liter_value_opt,
         no_surrogate_pairs_opt,
         no_valid_utf8_opt,
@@ -1325,6 +1332,8 @@ const struct options_t* options(int argc, char* argv[])
         { "type-name",              2,       0, type_name_opt },
         { "no-type-check",          0,       0, no_type_check_opt },
         { "input-file",             1,       0, input_file_opt },
+        { "empty-input",            0,       0, empty_input_opt },
+        { "no-empty-input",         0,       0, no_empty_input_opt },
         { "liter-value",            0,       0, liter_value_opt },
         { "no-liter-value",         0,       0, no_liter_value_opt },
         { "literal-value",          0,       0, liter_value_opt },
@@ -1384,7 +1393,7 @@ const struct options_t* options(int argc, char* argv[])
 #define CASE(type, id, name, pad, letter, desc, help, min, max, def) \
         ARG_LETTER(letter)
 #include "opt-sizes.def"
-        "acd:i:lmN::orQst:uvV";
+        "acd:i:lmN::orQst:uvVy";
 
     struct bits_opts_t {
         bits_t dump: 1;
@@ -1445,6 +1454,12 @@ const struct options_t* options(int argc, char* argv[])
             break;
         case type_name_opt:
             opts.type_name = optarg;
+            break;
+        case empty_input_opt:
+            opts.empty_input = true;
+            break;
+        case no_empty_input_opt:
+            opts.empty_input = false;
             break;
         case liter_value_opt:
             opts.liter_value = true;

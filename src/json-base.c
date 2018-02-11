@@ -119,6 +119,7 @@ static void obj_json_base_init_json(
         esc = CONF_BIT(obj_json_base_config_esc_type),
     };
     static const size_t types[] = {
+        CONF_DEF(allow_empty_input, obj),
         CONF_DEF(allow_literal_value, obj),
         CONF_DEF(allow_surrogate_pairs, obj|esc),
         CONF_DEF(disallow_non_ascii, obj),
@@ -128,6 +129,7 @@ static void obj_json_base_init_json(
         CONF_DEF(quote_text, esc),
     };
 
+    CONF_SET(allow_empty_input, empty_input);
     CONF_SET(allow_literal_value, liter_value);
     CONF_SET(allow_surrogate_pairs, surrogate_pairs);
     CONF_SET(disallow_non_ascii, ascii_only);

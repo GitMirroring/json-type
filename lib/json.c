@@ -1516,7 +1516,8 @@ next_state:
         switch (JSON_TOKEN_TYPE()) {
 
         case JSON_TOKEN(eof):
-            if (obj->n_values == 0)
+            if (obj->n_values == 0 &&
+                !JSON_OBJECT_CONF(allow_empty_input))
                 return JSON_UNEXPECT_TOK();
             JSON_SHIFT_STATES(start, done);
             return JSON_STATUS(ok);
@@ -1772,6 +1773,7 @@ bool json_config_get_param(
     struct json_obj_t* obj, enum json_config_param_t param)
 {
     switch (param) {
+    case json_allow_empty_input_config:
     case json_allow_literal_value_config:
     case json_allow_multi_objects_config:
     case json_allow_surrogate_pairs_config:
@@ -1789,6 +1791,7 @@ void json_config_set_param(
     bool val)
 {
     switch (param) {
+    case json_allow_empty_input_config:
     case json_allow_literal_value_config:
     case json_allow_multi_objects_config:
     case json_allow_surrogate_pairs_config:

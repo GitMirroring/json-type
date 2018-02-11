@@ -126,6 +126,7 @@ JSON_API struct json_obj_t* json_obj_create(
 JSON_API void json_obj_destroy(struct json_obj_t* obj);
 
 enum json_config_param_t {
+    json_allow_empty_input_config,
     json_allow_literal_value_config,
     json_allow_multi_objects_config,
     json_allow_surrogate_pairs_config,

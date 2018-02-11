@@ -187,6 +187,7 @@ struct options_t
     const char       *type_lib;
     const char       *type_name;
 
+    bits_t            empty_input: 1;
     bits_t            liter_value: 1;
     bits_t            surrogate_pairs: 1;
     bits_t            valid_utf8: 1;
