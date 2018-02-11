@@ -123,13 +123,13 @@ References
 
 [1] The 'error' Function Attribute:
 
-    GCC 4.3.1 Docs: 5.27 Declaring Attributes of Functions
-    https://gcc.gnu.org/onlinedocs/gcc-4.3.1/gcc/Function-Attributes.html
+    GCC 4.3.0 Docs: 5.27 Declaring Attributes of Functions
+    https://gcc.gnu.org/onlinedocs/gcc-4.3.0/gcc/Function-Attributes.html
 
     GCC 7.2.0 Docs: 6.31.1 Common Function Attributes
     https://gcc.gnu.org/onlinedocs/gcc-7.2.0/gcc/Common-Function-Attributes.html
 
-    Note that documents prior to v4.3.1 are not mentioning the existence of this
+    Note that documents prior to v4.3.0 are not mentioning the existence of this
     attribute.
 
 [2] Clang 6 Docs: Attributes in Clang
