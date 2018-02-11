@@ -1597,8 +1597,6 @@ const struct options_t* options(int argc, char* argv[])
 
     int opt;
 
-    lib_version_check();
-
 #define argv_optind()                      \
     ({                                     \
         size_t i = INT_AS_SIZE(optind);    \
@@ -1896,6 +1894,8 @@ const struct options_t* options(int argc, char* argv[])
             "given along with `-T|--typelib-func'");
 
     init_sigpipe_action(opts.sigpipe_act);
+
+    lib_version_check();
 
     return &opts;
 }
