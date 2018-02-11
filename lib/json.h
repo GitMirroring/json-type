@@ -27,8 +27,8 @@
 #endif
 
 #define JSON_VERSION_MAJOR 0
-#define JSON_VERSION_MINOR 10
-#define JSON_VERSION_PATCH 1
+#define JSON_VERSION_MINOR 11
+#define JSON_VERSION_PATCH 0
 
 #define JSON_VERSION                 \
     (                                \
