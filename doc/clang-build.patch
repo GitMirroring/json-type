@@ -140,7 +140,7 @@
  void pos_error(
 --- src/common.h
 +++ src/common.h
-@@ -80,17 +80,16 @@
+@@ -86,17 +86,16 @@
      do {} while (0)
  #endif
  
