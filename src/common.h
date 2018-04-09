@@ -27,7 +27,13 @@
 
 #include "obj.h"
 
+// stev: when generating the function
+// 'lookup_long_opt' in 'long-opts-impl.h',
+// let 'DEBUG' be controlled from GCC's
+// invoking command line
+#ifndef CONFIG_GEN_LOOKUP_LONG_OPT
 #define DEBUG
+#endif
 
 #ifndef __GNUC__
 #error we need a GCC compiler
