@@ -52,7 +52,7 @@
 
 static const char program[] = STRINGIFY(PROGRAM);
 static const char library[] = STRINGIFY(LIBRARY);
-static const char verdate[] = "0.8.8 -- 2017-12-02 10:12"; // $ date +'%F %R'
+static const char verdate[] = "0.8.9 -- 2018-04-09 13:09"; // $ date +'%F %R'
 
 static const char license[] =
 "Copyright (C) 2016, 2017, 2018  Stefan Vargyas.\n"
