@@ -25,13 +25,19 @@ used within Json-Type.
 
 Simply put, the shell function 'gen-func' generates the text of trie lookup C++
 function associated to given set of keywords. The output of the 'grep' command
-below shows that for now two of Json-Type's source files were using 'gen-func':
+below shows that for now four of Json-Type's source files were using 'gen-func':
 
-  $ format() { ssed -R 's/^/\n# /;s/(:\d+:)/\1\n/;s|(?<=\n)//\s*||;s/(?<!ssed -R)\s+(?=\x27)/ \\\n/g;s/(?<=\|)\s*/ \\\n/g'; }
+  $ format() { ssed -R 's/^/\n# /;s/(:\d+:)/\1\n/;s|(?<=\n)//\s*||;s/(?<!ssed -R)\s+(?=\x27)/ \\\n/g;s/(?<=[{|])\s*/ \\\n/g'; }
 
   $ grep src lib -R --include='*.[hc]' -Pne '\|\s*gen-func\b' --color=none|format
 
-  # src/common.c:883:
+  # src/long-opts-impl.h:21:
+  $ gen-long-opts-func0() { \
+  local d=''; [ "$1" == "--debug" ] && d="$1"; long-opts $d -n| \
+  gen-func -r- -f lookup_long_opt -e-1 -Pf -uz| \
+  ssed -R '1s/^/static /'; }
+
+  # src/common.c:1050:
   $ print \
   'v validate =options_validate_typelib_func' \
   'p print =options_print_typelib_func' \
@@ -41,33 +47,50 @@ below shows that for now two of Json-Type's source files were using 'gen-func':
   'd gen-def =options_def_typelib_func'| \
   gen-func -f lookup_typelib_func_name| \
   ssed -R '1s/^/static /;1s/\s*result_t\&/\n\tenum options_typelib_func_t*/;s/(?=t =)/*/;s/result_t:://'
-  
-  # lib/json-type.c:160:
+
+  # src/common.c:1186:
+  $ print \
+  'error =options_sigpipe_act_error' \
+  'no-error =options_sigpipe_act_no_error' \
+  'ignore =options_sigpipe_act_ignore'| \
+  gen-func -f lookup_sigpipe_act_name| \
+  ssed -R '1s/^/static /;1s/\s*result_t\&/\n\tenum options_sigpipe_act_t*/;s/(?=t =)/*/;s/result_t:://'
+
+  # lib/test-gen.c:169:
+  $ print \
+  'o object' \
+  'd dict'| \
+  gen-func -f options_lookup_json_type -r options_json_type_t| \
+  adjust-func
+
+  # lib/json-type.c:185:
   $ print type name plain| \
   gen-func -f json_type_ruler_lookup_obj_first_key -r json_type_ruler_obj_first_key_t| \
   adjust-func
-  
-  # lib/json-type.c:205:
-  $ print object array list| \
+
+  # lib/json-type.c:231:
+  $ print object array list dict| \
   gen-func -f json_type_ruler_lookup_obj_type -r json_type_ruler_obj_type_t| \
   adjust-func
-  
-  # lib/json-type.c:427:
+
+  # lib/json-type.c:473:
   $ print null type boolean number string object array| \
   gen-func -f json_type_ruler_is_basic_type -r json_type_ruler_basic_type_t| \
   adjust-func
 
-For example, the first entry in the list above shows that 'gen-func' produced
+For example, the second entry in the list above shows that 'gen-func' produced
 the complete code of function 'lookup_typelib_func_name' in 'src/common.c',
-whereas the shell function is used three more times for providing 'trie lookup'
-function in the source file 'lib/json-type.c'.
+whereas the shell function is used three more times for providing trie lookup
+functions in source file 'lib/json-type.c'.
 
 Comments embedding meta-commands suggest that 'gen-func' is obtained by sourcing
 in at the command line prompt the file 'lookup-gen/commands.sh':
 
   $ grep src lib -R --include='*.[hc]' -ne lookup-gen
-  src/common.c:881:// $ . ~/lookup-gen/commands.sh
-  lib/json-type.c:156:// $ . ~/lookup-gen/commands.sh
+  src/long-opts-impl.h:10:// $ . ~/lookup-gen/commands.sh
+  src/common.c:1048:// $ . ~/lookup-gen/commands.sh
+  lib/test-gen.c:165:// $ . ~/lookup-gen/commands.sh
+  lib/json-type.c:181:// $ . ~/lookup-gen/commands.sh
 
 As a matter of fact, this is not completely true in the following sense. The time
 Json-Type was developed, 'gen-func' was part of a private project of mine, named
