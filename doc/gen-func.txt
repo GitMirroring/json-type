@@ -93,31 +93,58 @@ in at the command line prompt the file 'lookup-gen/commands.sh':
   lib/json-type.c:181:// $ . ~/lookup-gen/commands.sh
 
 As a matter of fact, this is not completely true in the following sense. The time
-Json-Type was developed, 'gen-func' was part of a private project of mine, named
-Lookup Gen. However, after Json-Type became software libre, I made Lookup Gen
-publicly available too, but with its name changed to Trie-Gen.
+Json-Type was initially developed, 'gen-func' was part of a private project of
+mine, named Lookup Gen. However, after Json-Type became software libre, I made
+Lookup Gen publicly available too, but with its name changed to Trie-Gen [1].
 
-The home page of Trie-Gen is http://www.nongnu.org/trie-gen/. Its source code is
-obtainable easily by the command:
+Trie-Gen's latest source release tarball is obtainable from [2]. Note that all
+released tarballs are signed with GnuPG, therefore upon downloading e.g. version
+0.6 by means of the following two commands:
 
-  $ git clone git://git.sv.nongnu.org/trie-gen
+  $ wget https://download.savannah.gnu.org/releases/trie-gen/trie-gen-0.6.tar.bz2
 
-Instructions are given in '$TRIE_GEN_BASE/trie-gen/README' for configuring,
-building and testing Trie-Gen. $TRIE_GEN_BASE is the path to the directory
-from were the 'git clone' command was initiated. The primary documentation
-about Trie-Gen is to be found in '$TRIE_GEN_BASE/trie-gen/doc/trie-gen.txt'.
+  $ wget https://download.savannah.gnu.org/releases/trie-gen/trie-gen-0.6.tar.bz2.sig
+
+one has to issue two instances of 'gpg' program to check the integrity of the
+received tarball (GnuPG FAQ [3]):
+
+  $ gpg --recv-keys 3D805B7A
+
+  $ gpg --verify trie-gen-0.6.tar.bz2.sig 
+
+Of the two commands above, the former imports into the local keyring Trie-Gen
+author's key, while the latter verifies the package signature -- thus validating
+its integrity.
+
+Instructions are given in '$TRIE_GEN_HOME/README' for configuring, building and
+testing Trie-Gen. '$TRIE_GEN_HOME' is the path to the directory that hosts the
+the content of the unpacked tarball. The primary documentation of Trie-Gen is to
+be found in '$TRIE_GEN_HOME/doc/trie-gen.txt'.
 
 Now, back to Json-Type, when needing to use 'gen-func', one has to source in
 the bash shell script 'commands.sh' not from the 'lookup-gen' directory but
-from where it is found in Trie-Gen:
+from where it is found in Trie-Gen's home directory:
 
-  $ . $TRIE_GEN_BASE/trie-gen/commands.sh
+  $ . $TRIE_GEN_HOME/commands.sh
 
-Note that if '$TRIE_GEN_BASE' is not '$HOME', then each call to 'gen-func' must
-specify the home directory of Trie-Gen via the command line options `-h|--home'.
+Note that if '$TRIE_GEN_HOME' is not '$HOME/trie-gen', each call to 'gen-func'
+must specify Trie-Gen's home directory via the command line options `-h|--home'.
 Instead of having to pass in these options each time calling the shell function,
 one could simply define the following alias:
 
-  $ alias gen-func="gen-func -h $TRIE_GEN_BASE/trie-gen"
+  $ alias gen-func="gen-func -h $TRIE_GEN_HOME"
+
+
+References
+----------
+
+[1] Trie-Gen: Trie Lookup Code Generator
+    http://nongnu.org/trie-gen/
+
+[2] Trie-Gen's Release Tarballs
+    https://download.savannah.gnu.org/releases/trie-gen/
+
+[3] GnuPG FAQ: How can I use GnuPG to verify a file I've downloaded?
+    https://www.gnupg.org/faq/gnupg-faq.html#how_do_i_verify_signed_packages
 
 
