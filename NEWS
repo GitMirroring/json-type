@@ -1,5 +1,20 @@
 --------------------------------------------------------------------------------
 
+Released Json-Type v0.11.1
+
+Mon Apr  9 14:02:42 EEST 2018
+
+Work done in the front-end program and only very minimally in the library:
+
+* improve speed of processing long command line options by using Trie-Gen's
+  version 0.6 new feature of generating unique prefix trie lookup functions;
+* update the documenting text 'doc/gen-func.txt' to reflect Trie-Gen's first
+  source code tarball release (no longer need to clone Trie-Gen's 'git' repo
+  for to be able to use the program as meta-tool of Json-Type);
+* fix bogus I/O error handling within API function 'json_file_is_shared_obj';
+
+--------------------------------------------------------------------------------
+
 Released Json-Type v0.11.0
 
 Sun Feb 11 18:49:57 EET 2018
