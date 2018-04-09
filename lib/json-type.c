@@ -12710,7 +12710,8 @@ bool json_file_is_shared_obj(
     r = !strnucmp(b, ELF, N);
 
 close:
-    if (close(d)) {
+    if (close(d) &&
+        error->type == json_file_none_error) {
         JSON_FILE_ERROR(close);
         r = false;
     }
