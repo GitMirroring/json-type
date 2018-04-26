@@ -24,6 +24,32 @@
 --------------------------------------------------------------------------------
 
 $ date
+Thu Apr 26 10:52:44 EEST 2018
+
+# stev: note that this entry is a refined version of that above which is dated
+# 'Sun Dec 31 12:07:39 EET 2017'
+
+$ echo -n|json -Vt <(echo '{"type":"object",}') --echo
+json: error: /dev/fd/63:1:18: type lib error: parse error: unexpected token
+$
+
+$ echo -n|json -Vt <(echo -e '{"type":"object",\n}') --parse
+json: error: /dev/fd/63:2:1: type lib error: parse error: unexpected token
+$ echo -n|json -Vt <(echo -e '{"type":"object",\n}') --pretty
+json: error: /dev/fd/63:2:1: type lib error: parse error: unexpected token
+$ echo -n|json -Vt <(echo -e '{"type":"object",\n}') --terse
+json: error: /dev/fd/63:2:1: type lib error: parse error: unexpected token
+$
+
+# stev: BUG: the assertion below shouldn't have failed!
+$ echo -n|json -Vt <(echo -e '{"type":"object",\n}') --echo
+json: error: /dev/fd/63:2:1: type lib error: parse error: unexpected token
+json: fatal error: assertion failed: json-base.c:492:text_address_get_offset: false
+$
+
+--------------------------------------------------------------------------------
+
+$ date
 Sun Dec  3 20:45:34 EET 2017
 
 $ json -VO -u <<< $'{"plain":"\xef\xbf\xc0"}'
