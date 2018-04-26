@@ -637,8 +637,9 @@ int obj_json_base_run(struct obj_json_base_t* this)
         if (!this->echo_input)
             return e;
 
-        s = json_parse_status_error;
         p = true;
+        s = json_parse_status_error;
+        goto input_loop;
     }
 
     if (this->verbose &&
@@ -687,14 +688,18 @@ int obj_json_base_run(struct obj_json_base_t* this)
     ASSERT_SIZE_INC_NO_OVERFLOW(a.size);
     a.size ++;
 
+input_loop:
     for (;;) {
         size_t r;
         bool f;
 
         f = file_read(
                 this->descr, b, this->buf_size, &r);
-        if (this->echo_input)
+        if (this->echo_input) {
             fwrite(b, 1, r, stdout);
+            if (p && f) break;
+            if (p) continue;
+        }
 #ifdef DEBUG
         BUF_PRINT_DEBUG('$');
         PRINT_DEBUG_BEGIN("$ f=%d r=%zu b[%p]=", f, r, b);

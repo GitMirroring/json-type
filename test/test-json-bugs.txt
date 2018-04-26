@@ -634,4 +634,28 @@ json: error: <stdin>:1:13:                   ^
 command failed: json -VT -u <<< $'{"plain":"\xef\xbf\xc0"}' && echo OK
 $
 
+--[ 40 ]------------------------------------------------------------------------
+
+$ echo -n|json -Vt <(echo '{"type":"object",}') --echo
+json: error: /dev/fd/??:1:18: type lib error: parse error: unexpected token
+command failed: echo -n|json -Vt <(echo '{"type":"object",}') --echo
+$ echo -n|json -Vt <(echo -e '{"type":"object",\n}') --parse
+json: error: /dev/fd/??:2:1: type lib error: parse error: unexpected token
+command failed: echo -n|json -Vt <(echo -e '{"type":"object",\n}') --parse
+$ echo -n|json -Vt <(echo -e '{"type":"object",\n}') --pretty
+json: error: /dev/fd/??:2:1: type lib error: parse error: unexpected token
+command failed: echo -n|json -Vt <(echo -e '{"type":"object",\n}') --pretty
+$ echo -n|json -Vt <(echo -e '{"type":"object",\n}') --terse
+json: error: /dev/fd/??:2:1: type lib error: parse error: unexpected token
+command failed: echo -n|json -Vt <(echo -e '{"type":"object",\n}') --terse
+# [FIXED]
+# the assertion below shouldn't have failed!
+# $ echo -n|json -Vt <(echo -e '{"type":"object",\n}') --echo
+# json: error: /dev/fd/??:2:1: type lib error: parse error: unexpected token
+# json: fatal error: assertion failed: json-base.c:492:text_address_get_offset: false
+$ echo -n|json -Vt <(echo -e '{"type":"object",\n}') --echo
+json: error: /dev/fd/??:2:1: type lib error: parse error: unexpected token
+command failed: echo -n|json -Vt <(echo -e '{"type":"object",\n}') --echo
+$
+
 
