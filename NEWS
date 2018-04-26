@@ -1,5 +1,17 @@
 --------------------------------------------------------------------------------
 
+Released Json-Type v0.11.2
+
+Thu Apr 26 11:32:28 EEST 2018
+
+Work done in the front-end program only:
+
+* found and fixed bug #40 (see BUGS file);
+* renamed the file COPYRIGHT to PROGRAM;
+* fixed text of previous entry of this file.
+
+--------------------------------------------------------------------------------
+
 Released Json-Type v0.11.1
 
 Mon Apr  9 14:02:42 EEST 2018
