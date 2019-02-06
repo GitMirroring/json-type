@@ -706,7 +706,7 @@ static void* ast_type_array(struct obj_json_printer_t* this,
     return NULL;
 }
 
-static struct json_handler_t pretty_handler = {
+static const struct json_handler_t pretty_handler = {
     .null_func         = (json_null_func_t)         pretty_null,
     .boolean_func      = (json_boolean_func_t)      pretty_bool,
     .number_func       = (json_number_func_t)       pretty_number,
@@ -720,7 +720,7 @@ static struct json_handler_t pretty_handler = {
     .array_end_func    = (json_array_end_func_t)    pretty_array_end,
 };
 
-static struct json_handler_t terse_handler = {
+static const struct json_handler_t terse_handler = {
     .null_func         = (json_null_func_t)         terse_null,
     .boolean_func      = (json_boolean_func_t)      terse_bool,
     .number_func       = (json_number_func_t)       terse_number,
@@ -735,7 +735,7 @@ static struct json_handler_t terse_handler = {
     .value_sep_func    = (json_value_sep_func_t)    terse_value_sep,
 };
 
-static struct json_ast_visitor_t pretty_node_visitor = {
+static const struct json_ast_visitor_t pretty_node_visitor = {
     .null_func    = (json_ast_node_null_func_t)     pretty_node_null,
     .boolean_func = (json_ast_node_boolean_func_t)  pretty_node_bool,
     .number_func  = (json_ast_node_number_func_t)   pretty_node_number,
@@ -744,7 +744,7 @@ static struct json_ast_visitor_t pretty_node_visitor = {
     .array_func   = (json_ast_node_array_func_t)    pretty_node_array,
 };
 
-static struct json_ast_visitor_t ast_node_visitor = {
+static const struct json_ast_visitor_t ast_node_visitor = {
     .null_func    = (json_ast_node_null_func_t)     ast_node_null,
     .boolean_func = (json_ast_node_boolean_func_t)  ast_node_bool,
     .number_func  = (json_ast_node_number_func_t)   ast_node_number,
@@ -753,7 +753,7 @@ static struct json_ast_visitor_t ast_node_visitor = {
     .array_func   = (json_ast_node_array_func_t)    ast_node_array,
 };
 
-static struct json_ast_visitor_t ast_type_visitor = {
+static const struct json_ast_visitor_t ast_type_visitor = {
     .null_func    = (json_ast_node_null_func_t)     ast_type_null,
     .boolean_func = (json_ast_node_boolean_func_t)  ast_type_bool,
     .number_func  = (json_ast_node_number_func_t)   ast_type_number,
