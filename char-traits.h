@@ -92,6 +92,16 @@
         (((uchar_t) (c)) & ~0x20u) >= 'A' && \
         (((uchar_t) (c)) & ~0x20u) <= 'Z'    \
     )
+#define CHAR_IS_LOWER_(c)           \
+    (                               \
+        (((uchar_t) (c))) >= 'a' && \
+        (((uchar_t) (c))) <= 'z'    \
+    )
+#define CHAR_IS_UPPER_(c)           \
+    (                               \
+        (((uchar_t) (c))) >= 'A' && \
+        (((uchar_t) (c))) <= 'Z'    \
+    )
 #define CHAR_IS_ALNUM_(c)    \
     (                        \
         CHAR_IS_ALPHA_(c) || \
@@ -110,6 +120,8 @@
 #define CHAR_IS_DIGIT(c) CHAR_IS_(DIGIT, c)
 #define CHAR_IS_PRINT(c) CHAR_IS_(PRINT, c)
 #define CHAR_IS_ALPHA(c) CHAR_IS_(ALPHA, c)
+#define CHAR_IS_UPPER(c) CHAR_IS_(UPPER, c)
+#define CHAR_IS_LOWER(c) CHAR_IS_(LOWER, c)
 #define CHAR_IS_ALNUM(c) CHAR_IS_(ALNUM, c)
 
 #endif/*__CHAR_TRAITS_H*/

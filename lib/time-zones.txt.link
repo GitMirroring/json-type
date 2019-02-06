@@ -1,0 +1,1 @@
+(echo -e 'UTC\tCoordinated Universal Time'; ssed gnulib/lib/parse-datetime.y -Rn -e '/^\s*static\s+table\s+const\s+time_zone_table\s*\[\s*\]\s*=\s*$/!b;:0;n;/^\s*\};\s*$/q;s/^\s*\{\s*"(.*?)".*?\/\*\s*(.*)\s+\*\/\s*$/\1\t\2/p;b0')|sort -t $'\t' -k1,1

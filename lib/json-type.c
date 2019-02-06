@@ -4334,6 +4334,7 @@ static void json_type_def_gen_def(
 #define TRIE_NEED_LVL_ITERATOR
 #define TRIE_NEED_LOOKUP_SYM
 #define TRIE_NEED_INSERT_SYM
+#define TRIE_NEED_INSERT_KEY
 #define TRIE_NEED_MATCH_SYM
 #define TRIE_NEED_NODE_GET_LEAF
 #define TRIE_NEED_NODE_GET_SIB_COUNT
@@ -4355,6 +4356,7 @@ static void json_type_def_gen_def(
 #undef  TRIE_NEED_NODE_GET_SIB_COUNT
 #undef  TRIE_NEED_NODE_GET_LEAF
 #undef  TRIE_NEED_MATCH_SYM
+#undef  TRIE_NEED_INSERT_KEY
 #undef  TRIE_NEED_INSERT_SYM
 #undef  TRIE_NEED_LOOKUP_SYM
 #undef  TRIE_NEED_LVL_ITERATOR
@@ -4922,6 +4924,7 @@ static void json_type_object_sym_print(
 #define TRIE_NEED_GEN_DEF
 #define TRIE_NEED_VALIDATE
 #define TRIE_NEED_REBALANCE
+#define TRIE_NEED_INSERT_KEY
 #define TRIE_NEED_SIB_ITERATOR
 #define TRIE_NEED_LVL_ITERATOR
 #define TRIE_NEED_NODE_GET_LEAF
@@ -4943,6 +4946,7 @@ static void json_type_object_sym_print(
 #undef  TRIE_NEED_NODE_GET_LEAF
 #undef  TRIE_NEED_SIB_ITERATOR
 #undef  TRIE_NEED_LVL_ITERATOR
+#undef  TRIE_NEED_INSERT_KEY
 #undef  TRIE_NEED_REBALANCE
 #undef  TRIE_NEED_VALIDATE
 #undef  TRIE_NEED_GEN_DEF
@@ -5030,11 +5034,13 @@ static void json_type_object_sym_print(
 #define TRIE_NEED_VALIDATE
 #define TRIE_NEED_REBALANCE
 #define TRIE_NEED_LOOKUP_KEY
+#define TRIE_NEED_INSERT_KEY
 #define TRIE_NEED_GET_NODE_COUNT
 #define TRIE_NEED_IMPL_ONLY
 #include "trie-impl.h"
 #undef  TRIE_NEED_IMPL_ONLY
 #undef  TRIE_NEED_GET_NODE_COUNT
+#undef  TRIE_NEED_INSERT_KEY
 #undef  TRIE_NEED_LOOKUP_KEY
 #undef  TRIE_NEED_REBALANCE
 #undef  TRIE_NEED_VALIDATE

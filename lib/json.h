@@ -46,8 +46,10 @@
 #error we need a GCC compiler
 #elif __GNUC__ >= 4
 #define JSON_API __attribute__ ((visibility("default")))
+#define JSON_WEAK_API __attribute__ ((visibility("default"), weak))
 #else
 #define JSON_API
+#define JSON_WEAK_API
 #endif
 
 #ifndef JSON_UNSIGNED_CHAR_DEFINED

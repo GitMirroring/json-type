@@ -38,10 +38,14 @@
 #endif
 #endif
 
+#ifndef STACK_NEED_STRUCT_ONLY
+
 #if  defined(STACK_NEED_PRINT_DEBUG) && \
     !defined(STACK_ELEM_PRINT_DEBUG)
 #error STACK_ELEM_PRINT_DEBUG is not defined
 #endif
+
+#endif // STACK_NEED_STRUCT_ONLY
 
 #ifdef STACK_NEED_PRINT_DEBUG
 #ifdef STACK_ELEM_PRINT_BY_REF
@@ -63,6 +67,8 @@
 #define STACK_FIND_FIRST  STACK_MAKE_NAME(STACK_NAME, find_first)
 #define STACK_PRINT_DEBUG STACK_MAKE_NAME(STACK_NAME, print_debug)
 
+#ifndef STACK_NEED_IMPL_ONLY
+
 struct STACK_TYPE
 {
 #ifdef STACK_NEED_MAX_SIZE
@@ -72,6 +78,10 @@ struct STACK_TYPE
     STACK_ELEM_TYPE* end;
     STACK_ELEM_TYPE* top;
 };
+
+#endif // STACK_NEED_IMPL_ONLY
+
+#ifndef STACK_NEED_STRUCT_ONLY
 
 static void STACK_INIT(struct STACK_TYPE* stack,
 #ifdef STACK_NEED_MAX_SIZE
@@ -229,16 +239,16 @@ static void STACK_ENLARGE(struct STACK_TYPE* stack)
     stack->end = stack->beg + n;
 }
 
-#undef  STACK_PUSH_ENSURE_SIZE
-#define STACK_PUSH_ENSURE_SIZE(stack)        \
+#undef  STACK_ENSURE_PUSH_SIZE
+#define STACK_ENSURE_PUSH_SIZE(stack)        \
     do {                                     \
         if ((stack)->top == (stack)->end)    \
             STACK_ENLARGE(stack);            \
         ASSERT((stack)->top < (stack)->end); \
     } while (0)
 #else  // STACK_NEED_FIXED_SIZE
-#undef  STACK_PUSH_ENSURE_SIZE
-#define STACK_PUSH_ENSURE_SIZE(stack)   \
+#undef  STACK_ENSURE_PUSH_SIZE
+#define STACK_ENSURE_PUSH_SIZE(stack)   \
     ENSURE((stack)->top < (stack)->end, \
         "stack overflow")
 #endif // STACK_NEED_FIXED_SIZE
@@ -289,6 +299,8 @@ static void STACK_PRINT_DEBUG(struct STACK_TYPE* stack)
 }
 
 #endif // STACK_NEED_PRINT_DEBUG
+
+#endif // STACK_NEED_STRUCT_ONLY
 
 #ifndef __STACK_IMPL_H
 #define __STACK_IMPL_H
@@ -346,7 +358,7 @@ static void STACK_PRINT_DEBUG(struct STACK_TYPE* stack)
     do {                                 \
         STATIC(TYPEOF_IS_STACK(stack));  \
         STACK_ASSERT_INVARIANTS(stack);  \
-        STACK_PUSH_ENSURE_SIZE(stack);   \
+        STACK_ENSURE_PUSH_SIZE(stack);   \
         *(stack)->top ++ = (v);          \
     } while (0)
 
@@ -396,6 +408,15 @@ static void STACK_PRINT_DEBUG(struct STACK_TYPE* stack)
         STACK_ASSERT_INVARIANTS(stack);  \
         STACK_ENSURE_SIZE_N(stack, n);   \
         *((stack)->top - ((n) + 1));     \
+    })
+
+#define STACK_TOP_N_REF(stack, n)        \
+    ({                                   \
+        STATIC(TYPEOF_IS_SIZET(n));      \
+        STATIC(TYPEOF_IS_STACK(stack));  \
+        STACK_ASSERT_INVARIANTS(stack);  \
+        STACK_ENSURE_SIZE_N(stack, n);   \
+        (stack)->top - ((n) + 1);        \
     })
 
 // stev: note that POP_N(n) means popping 'n + 1' elements

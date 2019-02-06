@@ -15,6 +15,8 @@
 # You should have received a copy of the GNU General Public License
 # along with Json-Type.  If not, see <http://www.gnu.org/licenses/>.
 
+.PHONY:: litex
+
 PROGRAM := json.so
 
 GCC_STD := gnu99
@@ -32,11 +34,16 @@ MKFLAGS := --no-print-directory
 LIBS := -ldl
 
 EXCP := debug-impl.c \
+        json-litex.c \
+        json-litex-module.c \
         json-type-module.c \
+        test-gen-expr.c \
         test-filter.c \
         test-common.c \
+        test-litex.c \
         test-type.c \
         test-trie.c \
+        test-expr.c \
         test-gen.c
 SRCS := $(filter-out ${EXCP}, $(wildcard *.c))
 OBJS := $(patsubst %.c,%.o, ${SRCS})
@@ -87,8 +94,20 @@ else
 	@${MAKE} ${MKFLAGS} -f test-filter.mk
 endif
 
+litex:
+ifdef COVERAGE
+	@${MAKE} ${MKFLAGS} -f json-litex.mk COVERAGE=
+	@${MAKE} ${MKFLAGS} -f test-expr.mk COVERAGE=
+else
+	@${MAKE} ${MKFLAGS} -f json-litex.mk
+	@${MAKE} ${MKFLAGS} -f test-expr.mk
+endif
+
 depend clean allclean::
+	@${MAKE} ${MKFLAGS} -f json-litex.mk $@
 	@${MAKE} ${MKFLAGS} -f test-filter.mk $@
+	@${MAKE} ${MKFLAGS} -f test-gen-expr.mk $@
+	@${MAKE} ${MKFLAGS} -f test-expr.mk $@
 	@${MAKE} ${MKFLAGS} -f test-trie.mk $@
 	@${MAKE} ${MKFLAGS} -f test-gen.mk $@
 	@${MAKE} ${MKFLAGS} -f bit-set.mk $@

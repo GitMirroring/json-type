@@ -53,7 +53,8 @@
 #error  TRIE_SYM_CMP is not defined
 #endif
 
-#ifdef  TRIE_NEED_PRINT
+#if defined(TRIE_NEED_PRINT_NODE) || \
+    defined(TRIE_NEED_PRINT)
 
 #ifndef TRIE_SYM_PRINT
 #error  TRIE_SYM_PRINT is not defined
@@ -63,7 +64,8 @@
 #error  TRIE_VAL_PRINT is not defined
 #endif
 
-#endif // TRIE_NEED_PRINT
+#endif // TRIE_NEED_PRINT_NODE ||
+       // TRIE_NEED_PRINT
 
 #ifndef TRIE_KEY_TYPE
 #error  TRIE_KEY_TYPE is not defined
@@ -185,7 +187,9 @@
 
 #define TRIE_LOOKUP_SYM_NODE TRIE_MAKE_NAME(TRIE_NAME, lookup_sym_node)
 #define TRIE_LOOKUP_SYM      TRIE_MAKE_NAME(TRIE_NAME, lookup_sym)
+#define TRIE_LOOKUP_SYM_AT   TRIE_MAKE_NAME(TRIE_NAME, lookup_sym_at)
 #define TRIE_LOOKUP_KEY      TRIE_MAKE_NAME(TRIE_NAME, lookup_key)
+#define TRIE_LOOKUP_KEY_AT   TRIE_MAKE_NAME(TRIE_NAME, lookup_key_at)
 #define TRIE_INSERT_SYM      TRIE_MAKE_NAME(TRIE_NAME, insert_sym)
 #define TRIE_INSERT_KEY      TRIE_MAKE_NAME(TRIE_NAME, insert_key)
 
@@ -724,16 +728,15 @@ static bool TRIE_LOOKUP_SYM_NODE(
 #endif // TRIE_NEED_LOOKUP_SYM_NODE ||
        // TRIE_NEED_NODE_HAS_NULL_SIB
 
-#ifdef TRIE_NEED_LOOKUP_SYM
+#if defined(TRIE_NEED_LOOKUP_SYM_AT) || \
+    defined(TRIE_NEED_LOOKUP_SYM)
 
-static bool TRIE_LOOKUP_SYM(
-    const struct TRIE_TYPE* trie, TRIE_SYM_TYPE sym,
+static bool TRIE_LOOKUP_SYM_AT(
+    const struct TRIE_NODE_TYPE* node, TRIE_SYM_TYPE sym,
     const struct TRIE_NODE_TYPE** result)
 {
-    const struct TRIE_NODE_TYPE* node;
     enum trie_sym_cmp_t cmp;
 
-    node = trie->root;
     while (node) {
         cmp = TRIE_SYM_CMP(sym, node->sym); 
         if (cmp == trie_sym_cmp_eq) {
@@ -756,6 +759,18 @@ static bool TRIE_LOOKUP_SYM(
 
     *result = NULL;
     return false;
+}
+
+#endif // TRIE_NEED_LOOKUP_SYM_AT ||
+       // TRIE_NEED_LOOKUP_SYM
+
+#ifdef TRIE_NEED_LOOKUP_SYM
+
+static inline bool TRIE_LOOKUP_SYM(
+    const struct TRIE_TYPE* trie, TRIE_SYM_TYPE sym,
+    const struct TRIE_NODE_TYPE** result)
+{
+    return TRIE_LOOKUP_SYM_AT(trie->root, sym, result);
 }
 
 #endif // TRIE_NEED_LOOKUP_SYM
@@ -815,16 +830,15 @@ done:
 
 #endif // TRIE_NEED_INSERT_SYM
 
-#ifdef TRIE_NEED_LOOKUP_KEY
+#if defined(TRIE_NEED_LOOKUP_KEY_AT) || \
+    defined(TRIE_NEED_LOOKUP_KEY)
 
-static bool TRIE_LOOKUP_KEY(
-    const struct TRIE_TYPE* trie, TRIE_KEY_TYPE key,
+static bool TRIE_LOOKUP_KEY_AT(
+    const struct TRIE_NODE_TYPE* node, TRIE_KEY_TYPE key,
     const struct TRIE_NODE_TYPE** result)
 {
-    const struct TRIE_NODE_TYPE* node;
     enum trie_sym_cmp_t cmp;
 
-    node = trie->root;
     while (node) {
         cmp = TRIE_SYM_CMP(
                 TRIE_KEY_DEREF(key),
@@ -851,7 +865,21 @@ static bool TRIE_LOOKUP_KEY(
     return false;
 }
 
+#endif // TRIE_NEED_LOOKUP_KEY_AT ||
+       // TRIE_NEED_LOOKUP_KEY
+
+#ifdef TRIE_NEED_LOOKUP_KEY
+
+static inline bool TRIE_LOOKUP_KEY(
+    const struct TRIE_TYPE* trie, TRIE_KEY_TYPE key,
+    const struct TRIE_NODE_TYPE** result)
+{
+    return TRIE_LOOKUP_KEY_AT(trie->root, key, result);
+}
+
 #endif // TRIE_NEED_LOOKUP_KEY
+
+#ifdef TRIE_NEED_INSERT_KEY
 
 static bool TRIE_INSERT_KEY(
     struct TRIE_TYPE* trie, TRIE_KEY_TYPE key,
@@ -896,6 +924,8 @@ static bool TRIE_INSERT_KEY(
     *result = node;
     return true;
 }
+
+#endif // TRIE_NEED_INSERT_KEY
 
 #define TRIE_NODE_CONST_CAST(p) \
     CONST_CAST(p, struct TRIE_NODE_TYPE)
@@ -1256,7 +1286,8 @@ static size_t TRIE_NODE_GET_ITER_MAX_DEPTH(
 #endif // TRIE_NEED_NODE_GET_ITER_MAX_DEPTH ||
        // TRIE_NEED_ITERATOR
 
-#ifdef TRIE_NEED_PRINT
+#if defined(TRIE_NEED_PRINT_NODE) || \
+    defined(TRIE_NEED_PRINT)
 
 static void TRIE_PRINT_NODE(
     const struct TRIE_NODE_TYPE* node, FILE* file)
@@ -1294,6 +1325,11 @@ static void TRIE_PRINT_NODE(
 
     fputc('}', file);
 }
+
+#endif // TRIE_NEED_PRINT_NODE ||
+       // TRIE_NEED_PRINT
+
+#ifdef TRIE_NEED_PRINT
 
 static void TRIE_PRINT(
     const struct TRIE_TYPE* trie, FILE* file)

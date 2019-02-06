@@ -1,0 +1,158 @@
+// Copyright (C) 2016, 2017, 2018, 2019  Stefan Vargyas
+// 
+// This file is part of Json-Type.
+// 
+// Json-Type is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+// 
+// Json-Type is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+// 
+// You should have received a copy of the GNU General Public License
+// along with Json-Type.  If not, see <http://www.gnu.org/licenses/>.
+
+// CASE(type, id, name, pad, desc, min, max, def)
+
+CASE(STACK,
+ lib_expr_flat_stack_max,
+"lib-expr-flat-stack-max",
+                          " ", "lib expr flat stack maximum size",
+1, 1024, 128
+)
+CASE(STACK,
+ lib_expr_flat_stack_init,
+"lib-expr-flat-stack-init",
+                           "", "lib expr flat stack initial size",
+1, 1024, 64
+)
+CASE(POOL,
+ lib_expr_ast_pool_size,
+"lib-expr-ast-pool-size",
+                         "  ", "lib expr AST pool size",
+1, MB(1), KB(8)
+)
+CASE(STACK,
+ lib_expr_ast_stack_max,
+"lib-expr-ast-stack-max",
+                         "  ", "lib expr AST stack minimum size",
+1, 1024, 128
+)
+CASE(STACK,
+ lib_expr_ast_stack_init,
+"lib-expr-ast-stack-init",
+                          " ", "lib expr AST stack initial size",
+1, 1024, 64
+)
+CASE(PLAIN,
+ lib_expr_nodes_max,
+"lib-expr-nodes-max",
+                     "      ", "lib expr nodes list maximum size",
+1, 1024, 128
+)
+CASE(PLAIN,
+ lib_expr_nodes_init,
+"lib-expr-nodes-init",
+                      "     ", "lib expr nodes list initial size",
+1, 1024, 64
+)
+CASE(PLAIN,
+ lib_expr_rexes_max,
+"lib-expr-rexes-max",
+                     "      ", "lib expr rexes list maximum size",
+1, 1024, 128
+)
+CASE(PLAIN,
+ lib_expr_rexes_init,
+"lib-expr-rexes-init",
+                      "     ", "lib expr rexes list initial size",
+1, 1024, 64
+)
+CASE(BUF,
+ lib_buf_max,
+"lib-buf-max",
+              "             ", "lib parser memory buffer maximum size",
+1, KB(512), KB(4)
+)
+CASE(BUF,
+ lib_buf_init,
+"lib-buf-init",
+               "            ", "lib parser memory buffer initial size",
+1, KB(512), KB(1)
+)
+CASE(STACK,
+ lib_stack_max,
+"lib-stack-max",
+                "           ", "lib AST and own stack maximum size",
+1, KB(10), KB(1)
+)
+CASE(STACK,
+ lib_stack_init,
+"lib-stack-init",
+                 "          ", "lib AST and own stack initial size",
+1, KB(10), KB(1)
+)
+CASE(POOL,
+ lib_pool_size,
+"lib-pool-size",
+                "           ", "lib AST memory pool size",
+1, MB(2), MB(1)
+)
+CASE(POOL,
+ lib_own_pool_size,
+"lib-own-pool-size",
+                    "       ", "lib own memory pool size",
+1, MB(2), MB(1)
+)
+CASE(POOL,
+ lib_ptr_space_size,
+"lib-ptr-space-size",
+                     "      ", "lib pointer space memory pool size",
+1, MB(2), KB(1)
+)
+CASE(BUF,
+ lib_text_max_size,
+"lib-text-max-size",
+                    "       ", "lib text file maximum size",
+1, MB(1), KB(512)
+)
+CASE(PLAIN,
+ obj_expr_ovector_max,
+"obj-expr-ovector-max",
+                       "    ", "obj expr ovector maximum size",
+1, 128, 32
+)
+CASE(PLAIN,
+ obj_expr_match_limit,
+"obj-expr-match-limit",
+                       "    ", "obj expr match limit value",
+1, 10000000, 500000
+)
+CASE(PLAIN,
+ obj_expr_depth_limit,
+"obj-expr-depth-limit",
+                       "    ", "obj expr depth limit value",
+1, 10000000, 500000
+)
+CASE(PLAIN,
+ obj_expr_heap_limit,
+"obj-expr-heap-limit",
+                      "     ", "obj expr heap limit value (KB)",
+1, KB(2), KB(1)
+)
+CASE(STACK,
+ obj_expr_stack_max,
+"obj-expr-stack-max",
+                     "      ", "obj expr stack maximum size",
+1, 1024, 128
+)
+CASE(STACK,
+ obj_expr_stack_init,
+"obj-expr-stack-init",
+                      "     ", "obj expr stack initial size",
+1, 1024, 64
+)
+

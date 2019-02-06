@@ -98,11 +98,15 @@
 
 #define TYPE_DIGITS10(t) (TYPE_DIGITS(t) * 643 / 2136)
 
-#define TYPE_IS_SIZET(t)                        \
-    (                                           \
-        (TYPE_IS_UNSIGNED_INT(t)) &&            \
-        (TYPE_UNSIGNED_INT_MAX_(t) == SIZE_MAX) \
+#define TYPE_IS_UINT_SIZET_(t, o)              \
+    (                                          \
+        (TYPE_IS_UNSIGNED_INT(t)) &&           \
+        (TYPE_UNSIGNED_INT_MAX_(t) o SIZE_MAX) \
     )
+#define TYPE_IS_UINT_MAX_SIZET(t) \
+    TYPE_IS_UINT_SIZET_(t, <=)
+#define TYPE_IS_SIZET(t) \
+    TYPE_IS_UINT_SIZET_(t, ==)
 
 #define TYPEOF_IS_(x, m) \
     TYPE_IS_ ## m(TYPEOF(x))

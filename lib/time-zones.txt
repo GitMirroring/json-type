@@ -1,0 +1,48 @@
+ADT	Atlantic Daylight
+AKDT	Alaska Daylight
+AKST	Alaska Standard
+ART	Argentina
+AST	Atlantic Standard
+BRST	Brazil Summer
+BRT	Brazil
+BST	British Summer
+CAT	Central Africa
+CDT	Central Daylight
+CEST	Central European Summer
+CET	Central European
+CLST	Chile Summer
+CLT	Chile
+CST	Central Standard
+EAT	East Africa
+EDT	Eastern Daylight
+EEST	Eastern European Summer
+EET	Eastern European
+EST	Eastern Standard
+GST	Guam Standard
+HADT	Hawaii-Aleutian Daylight
+HAST	Hawaii-Aleutian Standard
+HST	Hawaii Standard
+IST	India Standard
+JST	Japan Standard
+KST	Korea Standard
+MDT	Mountain Daylight
+MEST	Middle European Summer
+MESZ	Middle European Summer
+MET	Middle European
+MEZ	Middle European
+MSD	Moscow Daylight
+MSK	Moscow
+MST	Mountain Standard
+NDT	Newfoundland Daylight
+NST	Newfoundland Standard
+NZDT	New Zealand Daylight
+NZST	New Zealand Standard
+PDT	Pacific Daylight
+PST	Pacific Standard
+SAST	South Africa Standard
+SGT	Singapore
+SST	Samoa Standard
+UTC	Coordinated Universal Time
+WAT	West Africa
+WEST	Western European Summer
+WET	Western European

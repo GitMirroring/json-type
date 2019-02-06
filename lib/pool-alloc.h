@@ -18,6 +18,8 @@
 #ifndef __POOL_ALLOC_H
 #define __POOL_ALLOC_H
 
+#include <stdbool.h>
+
 struct pool_alloc_t
 {
     char* pool;
@@ -31,12 +33,19 @@ void pool_alloc_init(
 void pool_alloc_done(
     struct pool_alloc_t* alloc);
 
+void pool_alloc_clear(
+    struct pool_alloc_t* alloc);
+
 size_t pool_alloc_get_size(
     const struct pool_alloc_t* alloc);
 
 void* pool_alloc_allocate(
     struct pool_alloc_t* alloc,
     size_t n_bytes, size_t align);
+
+bool pool_alloc_deallocate(
+    struct pool_alloc_t* alloc,
+    size_t n_bytes);
 
 #endif/*__POOL_ALLOC_H*/
 

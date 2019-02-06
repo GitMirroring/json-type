@@ -45,12 +45,15 @@
 #define PRINT_DEBUG_COND true
 #endif
 
-#define PRINT_DEBUG_BEGIN(M, ...)             \
+#define PRINT_DEBUG_BEGIN_COND(C, M, ...)     \
     do {                                      \
-        if (PRINT_DEBUG_COND) {               \
+        if ((PRINT_DEBUG_COND) C) {           \
             print_debug_header(               \
                 __FILE__, __LINE__,           \
                 __func__, M, ## __VA_ARGS__); \
+
+#define PRINT_DEBUG_BEGIN(M, ...) \
+        PRINT_DEBUG_BEGIN_COND(, M, ## __VA_ARGS__)
 
 #define PRINT_DEBUG_END()                     \
             fputc('\n', stderr);              \
@@ -70,10 +73,10 @@
     while (0)
 
 #define PRINT_DEBUG_STR(M) \
-        print_debug_str(M);
+        print_debug_str(M)
 
 #define PRINT_DEBUG_FMT(M, ...) \
-        print_debug_fmt(M, ## __VA_ARGS__);
+        print_debug_fmt(M, ## __VA_ARGS__)
 
 #define PRINT_DEBUG(M, ...)                   \
     do {                                      \

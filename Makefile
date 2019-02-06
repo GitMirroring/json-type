@@ -15,15 +15,31 @@
 # You should have received a copy of the GNU General Public License
 # along with Json-Type.  If not, see <http://www.gnu.org/licenses/>.
 
-TARGETS = default test clean allclean all
+TARGETS = default test clean allclean all litex test-litex
 
 .PHONY: ${TARGETS}
 
-$(filter-out test, ${TARGETS}):
+default all:
 	cd lib && $(MAKE) $@
 	cd src && $(MAKE) $@
 	cd lib && ${MAKE} -f test-type.mk $@
 
+clean allclean:
+	cd lib && $(MAKE) $@
+	cd src && $(MAKE) $@
+	cd lib && ${MAKE} -f test-type.mk $@
+	cd lib && ${MAKE} -f test-litex.mk $@
+
 test:
 	cd test && ./test.sh
+
+litex:
+	cd lib && ${MAKE} $@
+	cd lib && ${MAKE} -f test-litex.mk
+
+test-litex:
+	cd test && \
+	JSON_LITEX_TEST_PCRE2_LIB="${PCRE2_LIB}" \
+	./test-litex.sh
+
 
