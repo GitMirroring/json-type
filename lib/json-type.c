@@ -42,6 +42,7 @@
 #define BITSET_NEED_DECL_ONLY
 #include "bit-set.h"
 #undef  BITSET_NEED_DECL_ONLY
+#include "dyn-lib.h"
 #include "va-args.h"
 #include "common.h"
 #include "error.h"
@@ -5849,11 +5850,7 @@ struct json_type_lib_text_impl_t
     struct json_type_def_t        def;
 };
 
-struct json_type_lib_sobj_impl_t
-{
-    const char* lib_name;
-    void*       sobj;
-};
+#define json_type_lib_sobj_impl_t dyn_lib_t
 
 enum json_type_lib_impl_type_t
 {
@@ -6090,8 +6087,7 @@ static void json_type_lib_text_impl_done(
 static void json_type_lib_sobj_impl_done(
     struct json_type_lib_sobj_impl_t* impl)
 {
-    if (impl->sobj != NULL)
-        dlclose(impl->sobj);
+    dyn_lib_done(impl);
 }
 
 static void json_type_lib_done(struct json_type_lib_t* lib)
@@ -9136,6 +9132,46 @@ static const struct json_type_def_t*
 #define JSON_TYPE_LIB_SHARED_LIB_ERROR(e) \
     JSON_TYPE_LIB_LIB_ERROR_(shared, e, NULL, impl->lib_name)
 
+static enum json_type_lib_shared_lib_error_type_t
+    json_type_lib_sobj_translate_dyn_lib_error(
+        const struct dyn_lib_error_info_t* error)
+{
+#define SHR_ERR(n) json_type_lib_shared_lib_error_ ## n
+#define DYN_ERR(n) dyn_lib_error_ ## n
+
+    STATIC(
+        SHR_ERR(invalid_name) ==
+        DYN_ERR(invalid_lib_name) + 0 &&
+
+        SHR_ERR(load_lib_failed) ==
+        DYN_ERR(load_lib_failed) + 0 &&
+
+        SHR_ERR(get_lib_version_sym_not_found) ==
+        DYN_ERR(symbol_not_found) + 0 &&
+
+        SHR_ERR(get_type_def_sym_not_found) ==
+        DYN_ERR(symbol_not_found) + 1 &&
+
+        SHR_ERR(wrong_lib_version) ==
+        DYN_ERR(wrong_lib_version) + 1);
+
+    enum json_type_lib_shared_lib_error_type_t r =
+        error->type;
+
+    if (error->type == DYN_ERR(symbol_not_found)) {
+        ASSERT(error->sym < 2);
+        r += error->sym;
+    }
+    else
+    if (error->type == DYN_ERR(wrong_lib_version))
+        r ++;
+
+    return r;
+
+#undef DYN_ERR
+#undef SHR_ERR
+}
+
 static const struct json_type_def_t*
     json_type_lib_sobj_load(
         struct json_type_lib_t* lib,
@@ -9147,119 +9183,35 @@ static const struct json_type_def_t*
         const struct json_type_def_t*
             (*get_type_def)(void);
     };
-    struct shared_lib_entry_t
-    {
-        const char* name;
-        size_t offset;
-        size_t error;
-    };
 #undef  CASE
-#define CASE(n)                                     \
-    {                                               \
-        .name = #n,                                 \
-        .offset = offsetof(struct shared_lib_t, n), \
-        .error = json_type_lib_shared_lib_error_ ## \
-            n ## _sym_not_found                     \
-    }
-    static const struct shared_lib_entry_t entries[] = {
+#define CASE(n) DYN_LIB_ENTRY(shared_lib_t, n)
+    static const struct dyn_lib_entry_t entries[] = {
         CASE(get_lib_version),
         CASE(get_type_def)
     };
-    // stev: 'M' is max length of:
-    //   'get_lib_version' and
-    //   'get_type_def'
-    enum { M = 15, N = 1024 };
-    const struct shared_lib_entry_t *p, *e;
-    struct json_lib_version_t r;
+    static const struct dyn_lib_def_t def = {
+        .ver_major = JSON_VERSION_MAJOR,
+        .ver_minor = JSON_VERSION_MINOR,
+        .n_entries = ARRAY_SIZE(entries),
+        .entries = entries,
+    };
+    struct dyn_lib_error_info_t e;
     struct shared_lib_t l;
-    char b[N], c[N], *d;
-    const char* q;
-    size_t n, u, v;
-    char *x, *y;
-    void* s;
+    char* m = NULL;
 
     ASSERT(lib->def == NULL);
     ASSERT(impl->sobj == NULL);
 
-    impl->sobj = dlopen(impl->lib_name, RTLD_NOW);
-    if (impl->sobj == NULL) {
-        PRINT_DEBUG(
-            "dlopen failed: %s", dlerror());
-        return JSON_TYPE_LIB_SHARED_LIB_ERROR(
-            load_lib_failed);
-    }
-
-    q = strrchr(impl->lib_name, '/');
-    if (q == NULL)
-        q = impl->lib_name;
-    else
-        q ++;
-
-    n = strlen(q);
-    if (n == 0 || n >= N)
-        return JSON_TYPE_LIB_SHARED_LIB_ERROR(
-            invalid_name);
-
-    memcpy(b, q, n + 1);
-    d = strchr(b, '.');
-    if (d != NULL)
-        *d = 0;
-
-    n = strlen(b);
-    STATIC(N > M);
-    if (n == 0 || n >= N - M || !ISALPHA(*b))
-        return JSON_TYPE_LIB_SHARED_LIB_ERROR(
-            invalid_name);
-
-    for (x = b + 1, y = b + n; x < y; x ++) {
-        if (!ISALNUM(*x) && *x != '-')
-            return JSON_TYPE_LIB_SHARED_LIB_ERROR(
-                invalid_name);
-        if (*x == '-') *x = '_';
-    }
-
-    for (p = entries,
-         e = p + ARRAY_SIZE(entries);
-         p < e;
-         p ++) {
-        const char* e;
-        int r;
-
-        u = n + strlen(p->name) + 1;
-        ASSERT(u < N);
-        r = snprintf(c, N, "%s_%s", b, p->name);
-        v = INT_AS_SIZE(r);
-        ASSERT(u == v);
-
-        // stev: clear previous error conditions
-        // (conforming to dlsym(3) man page)
-        dlerror();
-
-        s = dlsym(impl->sobj, c);
-        e = dlerror();
-        if (s == NULL || e != NULL) {
-            if (e != NULL)
-                PRINT_DEBUG(
-                    "dlsym failed: %s", e);
-            else
-                PRINT_DEBUG(
-                    "dlsym failed: symbol %s is NULL", c);
-            return JSON_TYPE_LIB_SHARED_LIB_ERROR_CODE(
-                p->error);
+    if (!dyn_lib_init(impl, impl->lib_name, &def, &l, &e,
+            PRINT_DEBUG_COND ? &m : NULL)) {
+        if (m != NULL) {
+            PRINT_DEBUG("%s", m);
+            free(m);
         }
-
-        *(void**) ((char*) (&l) + p->offset) = s;
+        return JSON_TYPE_LIB_SHARED_LIB_ERROR_CODE(
+            json_type_lib_sobj_translate_dyn_lib_error(&e));
     }
-
-    r = json_lib_version(
-            l.get_lib_version());
-    if (r.major != JSON_VERSION_MAJOR ||
-        r.minor != JSON_VERSION_MINOR) {
-        PRINT_DEBUG("lib version: %d.%d.%d",
-            r.major, r.minor, r.patch);
-        return JSON_TYPE_LIB_SHARED_LIB_ERROR(
-            wrong_lib_version);
-    }
+    ASSERT(m == NULL);
 
     lib->def = l.get_type_def();
     if (lib->def == NULL)
