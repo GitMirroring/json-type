@@ -1063,6 +1063,8 @@ static const char* parse_typelib_optarg(
         illegal_opt_arg(opt_name, opt_arg);
 
     if ((p = strrchr(opt_arg, ':'))) {
+        if (p[1] == '\0')
+            illegal_opt_arg(opt_name, opt_arg);
         *p ++ = 0;
         *type_name = p;
     }
