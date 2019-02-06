@@ -678,18 +678,19 @@ static bool json_parse_literal_end_token(struct json_obj_t* obj)
 }
 
 #ifdef JSON_DEBUG
-#define PRINT_PARSE_TOKEN_BUF(n, w)                                           \
-    do {                                                                      \
-        PRINT_DEBUG_BEGIN("state=%-" #w "s ch=",                              \
-            json_token_ ## n ## _state_get_name(part->state));                \
-        s = pretty_print_char(stderr, ch, pretty_print_char_quotes);          \
-        ASSERT(s >= 3 && s <= 6);                                             \
-        PRINT_DEBUG_FMT("%-*s buf={.ptr=%p .end=%p ", SIZE_AS_INT(6 - s), "", \
-            buf->ptr, buf->end);                                              \
-        pretty_print_string(stderr, buf->ptr, PTR_DIFF(buf->end, buf->ptr),   \
-            pretty_print_string_quotes);                                      \
-        PRINT_DEBUG_STR("}");                                                 \
-        PRINT_DEBUG_END();                                                    \
+#define PRINT_PARSE_TOKEN_BUF(n, w)                                         \
+    do {                                                                    \
+        size_t __s;                                                         \
+        PRINT_DEBUG_BEGIN("state=%-" #w "s ch=",                            \
+            json_token_ ## n ## _state_get_name(part->state));              \
+        __s = pretty_print_char(stderr, ch, pretty_print_char_quotes);      \
+        ASSERT(__s >= 3 && __s <= 6);                                       \
+        PRINT_DEBUG_FMT("%-*s buf={.ptr=%p .end=%p ", SIZE_AS_INT(6 - __s), \
+            "", buf->ptr, buf->end);                                        \
+        pretty_print_string(stderr, buf->ptr, PTR_DIFF(buf->end, buf->ptr), \
+            pretty_print_string_quotes);                                    \
+        PRINT_DEBUG_STR("}");                                               \
+        PRINT_DEBUG_END();                                                  \
     } while (0)
 #else
 #define PRINT_PARSE_TOKEN_BUF(n, w) \
@@ -718,9 +719,6 @@ static bool json_parse_number_token(
     struct json_mem_buf_t* muf;
     bool done = false;
     size_t n = 0;
-#ifdef JSON_DEBUG
-    size_t s;
-#endif
 
     ASSERT(JSON_TOKEN_TYPE_IS(number));
     ASSERT(JSON_TOKEN_PART_TYPE_IS(number));
@@ -926,9 +924,6 @@ static bool json_parse_string_token(
     struct json_mem_buf_t* muf;
     bool done = false;
     size_t n = 0;
-#ifdef JSON_DEBUG
-    size_t s;
-#endif
 
     ASSERT(JSON_TOKEN_TYPE_IS(string));
     ASSERT(JSON_TOKEN_PART_TYPE_IS(string));
