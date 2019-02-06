@@ -18,8 +18,7 @@
 static inline bool prefix(
     const char* p, const char* q)
 {
-    while (*p && *q &&
-           *p == *q)
+    while (*p && *p == *q)
          ++ p, ++ q;
     return *p == 0;
 }
