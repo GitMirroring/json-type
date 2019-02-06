@@ -1276,46 +1276,7 @@ static size_t parse_debug_optarg(
 
 #ifdef CONFIG_GETOPT_LONG2
 #include "long-opts-impl.h"
-
-static int getopt_long2(
-    int argc, char* const argv[],
-    const char* shorts, const struct option* longs,
-    int* index)
-{
-    const size_t n = sizeof(struct option);
-
-    static struct option l[2];
-    char *p, *q;
-    int k;
-
-    ASSERT(argc > 0);
-    ASSERT(argv != NULL);
-    ASSERT(shorts != NULL);
-    ASSERT(longs != NULL);
-
-    if (optind < argc) {
-        ASSERT(optind > 0);
-        p = argv[optind];
-
-        if (*p ++ == '-' && *p ++ == '-' && *p) {
-            if ((q = strchr(p, '=')))
-                *q = 0;
-
-            if ((k = lookup_long_opt(p)) >= 0) {
-                memcpy(l, &longs[k], n);
-                longs = l;
-            }
-            else
-                longs = l + 1;
-
-            if (q) *q = '=';
-        }
-    }
-
-    return getopt_long(argc, argv, shorts, longs, index);
-}
-
-#define getopt_long getopt_long2
+#include "lib/getopt2-impl.h"
 #endif // CONFIG_GETOPT_LONG2
 
 #if defined(DEBUG) && defined(DEBUG_GETOPT_LONG)
