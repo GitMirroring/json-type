@@ -1,0 +1,57 @@
+{
+    "commits": {
+        "sha": "/^[0-9a-f]{40}$/",
+        "node_id": "/^[a-z0-9]{78}==$/I",
+        "commit": {
+            "author": {
+                "name": "/^[a-z0-9_-]+$/I",
+                "email": "/^[a-zA-Z0-9_-]+@[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/",
+                "date": "date(`%FT%TZ`)"
+            },
+            "committer": {
+                "name": "/^[a-z0-9_-]+$/I",
+                "email": "/^[a-zA-Z0-9_-]+@[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/",
+                "date": "date(`%FT%TZ`)"
+            },
+            "message": "string",
+            "tree": {
+                "sha": "/^[0-9a-f]{40}$/",
+                "url": r"(
+                    '^https://api\.github\.com/repos/gcc-mirror/gcc/git/trees/[0-9a-f]{40}$'
+                )"
+            },
+            "url": r"(
+                '^https://api\.github\.com/repos/gcc-mirror/gcc/git/commits/[0-9a-f]{40}$'
+            )",
+            "comment_count": "uint(8)",
+            "verification": {
+                "verified": "bool",
+                "reason": "`unsigned`",
+                "signature": "null",
+                "payload": "null"
+            }
+        },
+        "url": r"(
+            '^https://api\.github\.com/repos/gcc-mirror/gcc/commits/[0-9a-f]{40}$'
+        )",
+        "html_url": r"(
+            '^https://github\.com/gcc-mirror/gcc/commit/[0-9a-f]{40}$'
+        )",
+        "comments_url": r"(
+            '^https://api\.github\.com/repos/gcc-mirror/gcc/commits/[0-9a-f]{40}/comments$'
+        )",
+        "author": "null",
+        "committer": "null",
+        "parents": {
+            "sha": "/^[0-9a-f]{40}$/",
+            "url": r"(
+                '^https://api\.github\.com/repos/gcc-mirror/gcc/commits/[0-9a-f]{40}$'
+            )",
+            "html_url": r"(
+                '^https://github\.com/gcc-mirror/gcc/commit/[0-9a-f]{40}$'
+            )"
+        }
+    }
+}
+
+
