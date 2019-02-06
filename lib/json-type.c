@@ -1010,9 +1010,13 @@ static bool json_type_ruler_dict_expr_next_token(
                 }
                 d = PTR_DIFF(q, p);
 
-                if (q >= expr->input.end)
+                if (q >= expr->input.end) {
+                    ASSERT_SIZE_ADD_NO_OVERFLOW(
+                        d, n);
                     return ERROR_POS(
-                        unexpected_end_of_expr, d);
+                        unexpected_end_of_expr,
+                        d + n);
+                }
 
                 if (d == 1)
                     return ERROR(empty_quoted_key);

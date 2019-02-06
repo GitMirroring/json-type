@@ -658,4 +658,27 @@ json: error: /dev/fd/??:2:1: type lib error: parse error: unexpected token
 command failed: echo -n|json -Vt <(echo -e '{"type":"object",\n}') --echo
 $
 
+--[ 41 ]------------------------------------------------------------------------
+
+# [FIXED]
+# the expected error position is 1:70
+$ json -V -Tc <<< '{"type":"dict","args":[{"name":"\tfoo","type":"null"}],"expr":"`\tfoo"}'
+json: error: <stdin>:1:70: meta error: invalid dict expression: unexpected end of expression
+json: error: <stdin>:1:70: ","type":"null"}],"expr":"`\\tfoo"}
+json: error: <stdin>:1:70:                                  ^
+command failed: json -V -Tc <<< '{"type":"dict","args":[{"name":"\tfoo","type":"null"}],"expr":"`\tfoo"}'
+# the expected error position is 1:74
+$ json -V -Tc <<< '{"type":"dict","args":[{"name":"\t\tfoo","type":"null"}],"expr":"`\t\tfoo"}'
+json: error: <stdin>:1:74: meta error: invalid dict expression: unexpected end of expression
+json: error: <stdin>:1:74: "type":"null"}],"expr":"`\\t\\tfoo"}
+json: error: <stdin>:1:74:                                   ^
+command failed: json -V -Tc <<< '{"type":"dict","args":[{"name":"\t\tfoo","type":"null"}],"expr":"`\t\tfoo"}'
+# the expected error position is 1:78
+$ json -V -Tc <<< '{"type":"dict","args":[{"name":"\t\t\tfoo","type":"null"}],"expr":"`\t\t\tfoo"}'
+json: error: <stdin>:1:78: meta error: invalid dict expression: unexpected end of expression
+json: error: <stdin>:1:78: ype":"null"}],"expr":"`\\t\\t\\tfoo"}
+json: error: <stdin>:1:78:                                    ^
+command failed: json -V -Tc <<< '{"type":"dict","args":[{"name":"\t\t\tfoo","type":"null"}],"expr":"`\t\t\tfoo"}'
+$
+
 
