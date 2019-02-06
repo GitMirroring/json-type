@@ -1780,7 +1780,7 @@ const struct options_t* options(int argc, char* argv[])
 #include "opt-sizes.def"
 
 #ifdef DEBUG
-#define CASE_DEBUG_(t, n)                              \
+#define CASE_DEBUG__(t, n)                             \
         case debug_ ## t ## _opt: {                    \
                 size_t __n;                            \
                 __n = parse_debug_optarg(n, optarg);   \
@@ -1788,6 +1788,8 @@ const struct options_t* options(int argc, char* argv[])
                 opts.debug_ ## t = __n;                \
             break;                                     \
         }
+#define CASE_DEBUG_(t, n) CASE_DEBUG__(t, "debug-" n)
+
 #define CASE_DEBUG(t) CASE_DEBUG_(t, #t)
 #define CASE_DEBUG2   CASE_DEBUG_
 
