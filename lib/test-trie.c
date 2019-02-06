@@ -33,7 +33,7 @@
 #include "test-common.h"
 
 const char program[] = STRINGIFY(PROGRAM);
-const char verdate[] = "0.4 -- 2017-04-05 16:12"; // $ date +'%F %R'
+const char verdate[] = "0.5 -- 2018-07-29 21:14"; // $ date +'%F %R'
 
 const char help[] = 
 "usage: %s [ACTION|OPTION]...\n"
@@ -43,10 +43,20 @@ const char help[] =
 "                             the root of the built trie\n"
 "  -R|--rebalance-trie      print out the built trie upon\n"
 "                             rebalancing it\n"
+"  -G|--gen-code            generate the trie lookup code\n"
 "the options are:\n"
 "  -p|--pool-size NUM[KM]   trie memory pool size (default 128K)\n"
 "  -l|--lvl-iter-depth NUM  use NUM as lvl-iterator depth (default: 0)\n"
 "  -s|--sib-iter-depth NUM  use NUM as sib-iterator depth (default: 0)\n"
+"     --[no-]expanded-path  when action is `-G|--gen-code', produce\n"
+"                             expanded trie path matching code, or,\n"
+"                             otherwise, do not (default)\n"
+"     --[no-]strcmp-func    when action is `-G|--gen-code' and not\n"
+"                             producing expanded trie path matching\n"
+"                             code (i.e. when the path maching code\n"
+"                             is of type function), use the library\n"
+"                             function 'strcmp' instead of a builtin\n"
+"                             function (default)\n"
 "     --dump-options        print options and exit\n"
 "     --version             print version numbers and exit\n"
 "  -?|--help                display this help info and exit\n";
@@ -56,6 +66,7 @@ enum options_action_t
     options_print_trie_action,
     options_print_depths_action,
     options_rebalance_trie_action,
+    options_gen_code_action,
 };
 
 struct options_t
@@ -64,6 +75,8 @@ struct options_t
     size_t                pool_size;
     size_t                lvl_iter_depth;
     size_t                sib_iter_depth;
+    bits_t                expanded_path: 1;
+    bits_t                strcmp_func: 1;
 
     size_t                argc;
     char* const          *argv;
@@ -78,28 +91,37 @@ static void options_done(struct options_t* opts, size_t n_arg)
 
 static void options_dump(const struct options_t* opts)
 {
+    static const char* const noyes[] = {
+        [0] "no", [1] "yes"
+    };
 #define CASE2(n0, n1) \
     [options_ ## n0 ## _ ## n1 ## _action] = #n0 "-" #n1
     static const char* const actions[] = {
         CASE2(print, trie),
         CASE2(print, depths),
         CASE2(rebalance, trie),
+        CASE2(gen, code),
     };
     struct su_size_t pool_su = su_size(opts->pool_size);
 
-#define NAME(x) OPTIONS_NAME(x)
+#define NAME(x)  OPTIONS_NAME(x)
+#define NOYES(x) OPTIONS_NOYES(x)
 
     fprintf(stdout,
         "action:         %s\n"
         "pool-size:      %zu%s\n"
         "lvl-iter-depth: %zu\n"
         "sib-iter-depth: %zu\n"
+        "expanded-path:  %s\n"
+        "strcmp-func:    %s\n"
         "argc:           %zu\n",
         NAME(action),
         pool_su.sz,
         pool_su.su,
         opts->lvl_iter_depth,
         opts->sib_iter_depth,
+        NOYES(expanded_path),
+        NOYES(strcmp_func),
         opts->argc);
 
     pretty_print_strings(stdout,
@@ -112,11 +134,18 @@ enum {
     options_print_trie_act     = 'T',
     options_print_depths_act   = 'D',
     options_rebalance_trie_act = 'R',
+    options_gen_code_act       = 'G',
 
     // stev: options:
     options_pool_size_opt      = 'p',
     options_lvl_iter_depth_opt = 'l',
     options_sib_iter_depth_opt = 's',
+
+    options_expanded_path_opt,
+    options_no_expanded_path_opt,
+
+    options_strcmp_func_opt,
+    options_no_strcmp_func_opt,
 };
 
 static bool options_parse(struct options_t* opts,
@@ -131,6 +160,9 @@ static bool options_parse(struct options_t* opts,
         break;
     case options_rebalance_trie_act:
         opts->action = options_rebalance_trie_action;
+        break;
+    case options_gen_code_act:
+        opts->action = options_gen_code_action;
         break;
     case options_pool_size_opt:
         opts->pool_size = 
@@ -147,6 +179,18 @@ static bool options_parse(struct options_t* opts,
             options_parse_size_optarg("sib-iter-depth",
                 opt_arg, 0, 0);
         break;
+    case options_expanded_path_opt:
+        opts->expanded_path = true;
+        break;
+    case options_no_expanded_path_opt:
+        opts->expanded_path = false;
+        break;
+    case options_strcmp_func_opt:
+        opts->strcmp_func = true;
+        break;
+    case options_no_strcmp_func_opt:
+        opts->strcmp_func = false;
+        break;
     default:
         return false;
     }
@@ -161,19 +205,26 @@ static const struct options_t* options(
         .pool_size      = KB(128),
         .lvl_iter_depth = 0,
         .sib_iter_depth = 0,
+        .expanded_path  = false,
+        .strcmp_func    = false,
     };
 
     static const struct option longs[] = {
-        { "print-trie",     0, 0, options_print_trie_act },
-        { "trie",           0, 0, options_print_trie_act },
-        { "print-depths",   0, 0, options_print_depths_act },
-        { "rebalance-trie", 0, 0, options_rebalance_trie_act },
-        { "depths",         0, 0, options_print_depths_act },
-        { "pool-size",      1, 0, options_pool_size_opt },
-        { "lvl-iter-depth", 1, 0, options_lvl_iter_depth_opt },
-        { "sib-iter-depth", 1, 0, options_lvl_iter_depth_opt },
+        { "print-trie",       0, 0, options_print_trie_act },
+        { "trie",             0, 0, options_print_trie_act },
+        { "print-depths",     0, 0, options_print_depths_act },
+        { "rebalance-trie",   0, 0, options_rebalance_trie_act },
+        { "gen-code",         0, 0, options_gen_code_act },
+        { "depths",           0, 0, options_print_depths_act },
+        { "pool-size",        1, 0, options_pool_size_opt },
+        { "lvl-iter-depth",   1, 0, options_lvl_iter_depth_opt },
+        { "sib-iter-depth",   1, 0, options_lvl_iter_depth_opt },
+        { "expanded-path",    0, 0, options_expanded_path_opt },
+        { "no-expanded-path", 0, 0, options_no_expanded_path_opt },
+        { "strcmp-func",      0, 0, options_strcmp_func_opt },
+        { "no-strcmp-func",   0, 0, options_no_strcmp_func_opt },
     };
-    static const char shorts[] = "DRT" "l:p:s:";
+    static const char shorts[] = "DGRT" "l:p:s:";
 
     static const struct options_funcs_t funcs = {
         .done  = (options_done_func_t)  options_done,
@@ -211,10 +262,10 @@ static void test_print_char(char ch, FILE* file)
     test_print_string_len(&ch, 1, file);
 }
 
-static void test_print_ch(char ch, FILE* file)
+static void test_print_ch(char ch, bool quote, FILE* file)
 {
     pretty_print_char(
-        file, ch, pretty_print_char_quotes);
+        file, ch, quote ? pretty_print_char_quotes : 0);
 }
 
 struct test_t;
@@ -245,10 +296,20 @@ struct test_t;
 #define TRIE_KEY_DEREF(k)   ((*k))
 #define TRIE_ALLOC_OBJ_TYPE struct test_t
 
+#define TRIE_SYM_GEN_CODE   test_print_ch
+#define TRIE_VAL_GEN_CODE   test_print_string
+
+#define TRIE_ERR_GEN_CODE(f)         \
+    do {                             \
+        STATIC(TYPEOF_IS(f, FILE*)); \
+        fputs("NULL", f);            \
+    } while (0)
+
 #define TRIE_DEBUG_LVL_ITERATOR
 #define TRIE_DEBUG_FILE stdout
 
 #define TRIE_NEED_PRINT
+#define TRIE_NEED_GEN_CODE
 #define TRIE_NEED_REBALANCE
 #define TRIE_NEED_SIB_ITERATOR
 #define TRIE_NEED_LVL_ITERATOR
@@ -264,6 +325,7 @@ struct test_t;
 #undef  TRIE_NEED_LVL_ITERATOR
 #undef  TRIE_NEED_SIB_ITERATOR
 #undef  TRIE_NEED_REBALANCE
+#undef  TRIE_NEED_GEN_CODE
 #undef  TRIE_NEED_PRINT
 
 #define TEST_TRIE_NODE_AS_VAL(p) \
@@ -418,7 +480,7 @@ static void test_print_trie(
             ASSERT(u != NULL);
 
             fputs("char=", file);
-            test_print_ch(u->sym, file);
+            test_print_ch(u->sym, true, file);
             fputc('\n', file);
 
             test_trie_sib_iterator_inc(&s);
@@ -464,6 +526,21 @@ static void test_rebalance_trie(
     fputc('\n', file);
 }
 
+static void test_gen_code(
+    struct test_t* test,
+    const struct options_t* opt,
+    FILE* file)
+{
+    const struct trie_gen_code_opts_t o = {
+        .expanded = opt->expanded_path,
+        .equal = opt->strcmp_func
+            ? "!strcmp" : "equal",
+        .prefix = "prefix"
+    };
+
+    test_trie_gen_code(&test->trie, &o, file);
+}
+
 typedef void (*test_action_func_t)(
     const struct test_t*,
     const struct options_t* opt,
@@ -490,6 +567,8 @@ int main(int argc, char* argv[])
         [options_print_depths_action]   = test_print_depths,
         [options_rebalance_trie_action] = (test_action_func_t)
             test_rebalance_trie,
+        [options_gen_code_action]       = (test_action_func_t)
+            test_gen_code,
     };
     const struct options_t* opt = options(argc, argv);
     test_action_func_t act = ARRAY_NULL_ELEM(

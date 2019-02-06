@@ -366,6 +366,13 @@ static void STACK_PRINT_DEBUG(struct STACK_TYPE* stack)
         (stack)->top[-1];                \
     })
 
+#define STACK_DATA(stack)                \
+    ({                                   \
+        STATIC(TYPEOF_IS_STACK(stack));  \
+        STACK_ASSERT_INVARIANTS(stack);  \
+        (stack)->beg;                    \
+    })
+
 #define STACK_BEG_REF(stack)             \
     ({                                   \
         STATIC(TYPEOF_IS_STACK(stack));  \
