@@ -1466,7 +1466,8 @@ const struct options_t* options(int argc, char* argv[])
                     &opts.type_name);
             break;
         case type_name_opt:
-            opts.type_name = optarg;
+            opts.type_name =
+                optarg && *optarg ? optarg : NULL;
             break;
         case sigpipe_act_opt:
             opts.sigpipe_act = parse_sigpipe_act_optarg(
