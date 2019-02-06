@@ -28,6 +28,32 @@
 
 #define MEM_ALIGNOF(t) __alignof__(t)
 
+// stev: cast 'T* const*' to 'T const* const*';
+// note that ISO C++ allow such casts by way of
+// its relaxed albeit more involved rules; ISO C
+// is considering the two double pointer types
+// incompatible due to its rougher yet simpler
+// typing rules
+#define PTR_CONST_PTR_CAST(p, t)         \
+    (                                    \
+        STATIC(TYPEOF_IS(p, t* const*)), \
+        (t const* const*) (p)            \
+    )
+
+// stev: cast 'T**' to 'T const* const*'
+#define PTR_PTR_CAST(p, t)         \
+    (                              \
+        STATIC(TYPEOF_IS(p, t**)), \
+        (t const* const*) (p)      \
+    )
+
+// stev: cast 'T const* const*' to 'T**'
+#define CONST_PTR_CONST_PTR_CAST(p, t)         \
+    (                                          \
+        STATIC(TYPEOF_IS(p, t const* const*)), \
+        (t**) (p)                              \
+    )
+
 #define PTR_TO_SIZE(p)                              \
     (                                               \
         STATIC(CONFIG_PTR_TO_INT_IDENTOP),          \
