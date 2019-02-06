@@ -350,6 +350,9 @@ JSON_API enum json_parse_status_t json_type_parse(
 JSON_API enum json_parse_status_t json_type_parse_done(
     struct json_type_t* type);
 
+JSON_API struct json_text_pos_t json_type_get_token_pos(
+    struct json_type_t* type);
+
 JSON_API const uchar_t* json_type_get_token_delim(
     struct json_type_t* type);
 
