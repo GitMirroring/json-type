@@ -19,6 +19,7 @@ Table of Contents
    d. Make a compiled (shared object) type library
    e. Check a compiled type library is matching a
       Json-Type library
+   f. Make Use of C++11-Like Raw String Literals
 5. References
 
 
@@ -34,9 +35,10 @@ You should have received a copy of the GNU General Public License along with
 this program (look up for the file COPYING in the top directory of the source
 tree). If not, see http://gnu.org/licenses/gpl.html.
 
-Note that the following files -- which are not containing copyright and licence
+Note that the following files -- which are not containing copyright and license
 notices -- are subject to the same copyright and license provisions as the rest
-of Json-Type is: 'doc/github.json', 'lib/test-type.json', 'test/json-type.json'.
+of Json-Type is: 'doc/github.json', 'doc/github-litex.json', 'lib/test-type.json',
+'lib/test-litex.json' and 'test/json-type.json'.
 
 
 1. The Json-Type Library and Program
@@ -66,6 +68,19 @@ in a shared object (dynamic library) 'json.so', while 'json', the front-end,
 the main program assembles for the user all the use-cases of the library into
 a convenient and comprehensive command line interface.
 
+The main program of Json-Type is provided with an extension mechanism by which
+dynamic libraries of a preestablished form are loaded dynamically at run time
+and ran upon specifications given by the user. The dynamic libraries interpose
+between Json-Type's input and output classes, are chained one upon another like
+programs in a Unix pipeline command and are able to apply any sort of processing
+they need. (See the file 'doc/filter-libs.txt' for all the details.)
+
+An optional component of Json-Type, Json-Litex is such a filter library, which
+augments Json-Type's main functionality of JSON text type checking: using PCRE2
+library [4], Json-Litex verifies that the literals in the input text do satisfy
+constraints defined by so-called literal expressions. (See 'doc/liter-expr.txt'
+for all the details.)
+
 
 2. Configuring Json-Type
 ========================
@@ -73,7 +88,8 @@ a convenient and comprehensive command line interface.
 Json-Type is written in modern C and was developed under a GNU/Linux environment
 using the GCC C compiler v4.3.4 and an experimental v4.8.0 build from sources
 (a version which wasn't yet supporting `-std=c11'). The newest GCC version with
-which Json-Type builds cleanly is 7.2.0 (passing to it the option `-std=gnu11').
+which Json-Type was tested is 7.2.0 (passing to GCC the option `-std=gnu11', it
+builds Json-Type cleanly).
 
 The development of Json-Type's test suite was based completely on GNU/Linux power
 tools: bash, coreutils, awk, sed and ssed (aka super-sed), grep, diff and patch
@@ -131,7 +147,7 @@ of Json-Type and it can be invoked simply by issuing:
   $ make test
 
 The main test script 'test/test.sh' invokes each of the shell scripts of form
-'test/test-*.sh' -- which subsequently are calling for a number of other shell
+'test/test-!(litex*).sh' -- which subsequently are calling for many other shell
 scripts placed in the sub-directories of 'test'. These scripts are bash scripts
 which depend upon a handful of power-tools commonly found on every GNU/Linux
 installation.  The 'test' directory contains also the source files from which
@@ -156,10 +172,60 @@ The programs used by the testing scripts 'test/test*.sh' and 'test/*/test-*.sh'
 are the following:
 
   * GNU bash 3.2.51,
-  * GNU Coreutils 8.12 (shuf and tee),
+  * GNU Coreutils 8.12 (shuf, tee and wc),
   * GNU diff 2.8.7 (part of diffutils package),
   * GNU gcc 4.3.4, and
   * GNU sed 4.1.5.
+
+Json-Type has an important optional component -- Json-Litex -- which depends on
+the target platform having installed the development package (i.e. the package
+that contains the binaries along with corresponding header files) of the PCRE2
+library [4] version 10.31 or newer. 
+
+The Json-Litex component is comprised of a sole binary -- 'lib/json-litex.so' --
+to be built by issuing the following command in the top directory of the source
+tree:
+
+  $ make litex
+
+There are three notable parameters of the makefile that builds Json-Litex: those
+that specify the installation location of PCRE2's shared library and header file:
+
+   ---------------  ---------------------------------------------------------
+    PCRE2_HOME       home directory of PCRE2 which contains proper 'include'
+                     and 'lib' subdirectories -- the default is '/usr/local'
+   ---------------  ---------------------------------------------------------
+    PCRE2_INCLUDE    'include' directory of PCRE2 containing the header file
+                     'pcre2.h' that pairs the shared library 'libpcre2-8.so'
+                     in '$PCRE2_LIB' -- the default is '$PCRE2_HOME/include'
+   ---------------  ---------------------------------------------------------
+    PCRE2_LIB        'lib' directory of PCRE2 containing the shared library
+                     'libpcre2-8.so' that matches the header file 'pcre2.h'
+                     in '$PCRE2_INCLUDE' -- the default is '$PCRE2_HOME/lib'
+   ---------------  ---------------------------------------------------------
+
+Consequently, if one has a custom-built PCRE2, Json-Litex can still be build with
+that PCRE2 if issuing something like the following command -- assuming that PCRE2
+is hosted by say directory '~/pcre2/local':
+
+  $ make litex PCRE2_HOME=~/pcre2/local
+
+Similarly to the main component of Json-Type, Json-Litex comes along with its
+own comprehensive test suite -- located in 'test' directory too. The test-suite
+is made of shell scripts 'test/test-litex-*.sh', which are invoked in a series
+by the main shell script 'test/test-litex.sh'. The source files from which all
+of these test shell scripts were generated -- 'test/test-json-litex*.txt' --
+are also hosted by the 'test' directory. The main test shell script can simply
+be issued by the command:
+
+  $ make test-litex
+
+As in the case of 'json.so' library, the expected result upon running the test
+suite of 'json-litex.so' library, is that all test cases succeed. Note that when
+Json-Litex has been built with a custom PCRE2 library, the previous command must
+be augmented with the parameter 'PCRE2_LIB' specifying the path to that library:
+
+  $ make test-litex PCRE2_LIB=~/pcre2/local/lib
 
 As final note about building and testing Json-Type, let mention a couple of very
 useful optional parameters the makefiles of Json-Type are accepting:
@@ -315,6 +381,11 @@ Here are a few more simple examples of type checking:
   json: error: <stdin>:1:12: {"foo":null,"bar":null}
   json: error: <stdin>:1:12:            ^
 
+The file 'doc/type-samples.txt' presents a few more relevant type-checking use
+cases of Json-Type. It also contains a special section -- Querying Github API at
+the Bash Command Line -- that shows the way the types of Json-Type are applied
+to validating the JSON output provided by a certain Web service API of Github.
+
 4.d. Make a compiled (shared object) type library
 -------------------------------------------------
 
@@ -400,6 +471,61 @@ Any given 'json.so' library is runnable by itself too:
 Therefore, for the above 'jsonrpc.so' to match the above 'json.so', the numbers
 obtained must be such that 'a' be equal with 'x' and 'b' with 'y'.
 
+4.f. Make Use of C++11-Like Raw String Literals
+-----------------------------------------------
+
+Json-Type supports the non-standard feature of raw string literals. These string
+literals are like the raw string literals of C++11 language:
+
+  `r" delim ( raw_chars ) delim "'.
+
+The delimiter 'delim' is allowed to be any sequence (possibly empty) of at most
+16 characters, not including parentheses -- '(' and ')' --, the backslash char,
+'\\', the whitespace chars -- ' ', '\t', '\f', '\n', '\r' and '\v' -- and also
+a few punctuation characters -- '$', '@' and '`'.
+
+The content of a raw string literal, 'raw_chars' is any sequence of characters
+not containing the closing sequence `) delim "'.
+
+One difference between Json-Type's raw string literals and those of C++11 is
+that the latter's start with capital letter 'R', while the former's start with
+lower-case letter 'r'. The other difference is to be seen below: Json-Type is
+rejecting raw string literals embedding NUL characters.
+
+To enable the processing of raw string literals, the binary 'json' is equipped
+with the command line options `-w|--raw-strings':
+
+  $ json -Vl <<< $'r"foo(\nbar\n)foo"'
+  json: error: <stdin>:1:1: lex error: invalid char
+  json: error: <stdin>:1:1: r"foo(\nbar\n)foo"
+  json: error: <stdin>:1:1: ^
+
+  $ json -Vl <<< $'r"foo(\nbar\n)foo"' -w --parse-only && echo OK
+  OK
+
+  $ json -Vl <<< $'r"foo(\nbar\n)foo"' -w --pretty
+  r"foo(
+  bar
+  )foo"
+
+  $ json -Vl <<< $'r"foo(\nbar\n)foo"' -w --terse
+  "\nbar\n"
+
+Note that 'json' program's action options `-P|--pretty-print' keep the input raw
+string literals in the output produced. Contrasting to this behavior, the action
+options `-R|--terse-print' transform input raw strings into normal JSON strings.
+
+As already mentioned above, 'json' is not accepting NUL characters embedded in
+raw string literals:
+
+  $ echo -e 'r"foo(\n\0\n)foo"'|json -Vl -w
+  json: error: <stdin>:2:1: lex error: invalid raw string literal
+  json: error: <stdin>:2:1: r"foo(\n\0\n)foo"
+  json: error: <stdin>:2:1:         ^
+
+In this respect Json-Type functions differently than C++11, since the latter is
+allowing its raw strings to contain NUL characters.
+
 
 5. References
 =============
@@ -413,5 +539,8 @@ obtained must be such that 'a' be equal with 'x' and 'b' with 'y'.
 
 [3] The Unicode Standard, Version 8.0.0
     http://www.unicode.org/versions/Unicode8.0.0
+
+[4] PCRE -- Perl Compatible Regular Expressions
+    https://www.pcre.org/
 
 
