@@ -57,6 +57,8 @@
 #define ISALNUM CHAR_IS_ALNUM
 #define ISSPACE CHAR_IS_SPACE
 
+#define VERSION VERSION_ID(JSON)
+
 #define strucmp(a, b)                                \
     (                                                \
         STATIC(TYPEOF_IS_CHAR_UCHAR_PTR(a)),         \
@@ -4213,11 +4215,9 @@ static void json_type_def_gen_def(
         "//\n"
         "// JSON type objects definitions.\n"
         "//\n"
-        "// Product of `%s' library, version %d.%d.%d\n",
+        "// Product of `%s' library, version %s\n",
         STRINGIFY(PROGRAM),
-        JSON_VERSION_MAJOR,
-        JSON_VERSION_MINOR,
-        JSON_VERSION_PATCH);
+        STRINGIFY(VERSION));
     if (json_get_current_time(b, sizeof(b)))
         fprintf(file, "// Generated on %s\n", b);
     fputs(

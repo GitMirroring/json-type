@@ -37,6 +37,11 @@
         JSON_VERSION_PATCH           \
     )
 
+#define VERSION_ID(n) n \
+    ## _VERSION_MAJOR.n \
+    ## _VERSION_MINOR.n \
+    ## _VERSION_PATCH
+
 #ifndef __GNUC__
 #error we need a GCC compiler
 #elif __GNUC__ >= 4
