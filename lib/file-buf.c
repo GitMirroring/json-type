@@ -133,10 +133,14 @@ void file_buf_read(struct file_buf_t* buf)
     struct stat st;
     int fd;
 
+    if (buf->file_name == NULL)
+        fd = 0;
+    else
     if ((fd = open(buf->file_name, O_RDONLY)) < 0) {
         FILE_BUF_SYS_ERROR(open, errno);
         return;
     }
+
     if (fstat(fd, &st)) {
         FILE_BUF_SYS_ERROR(stat, errno);
         goto close;
