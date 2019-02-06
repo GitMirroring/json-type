@@ -267,17 +267,19 @@ static bool json_ast_boolean(struct json_ast_t* ast,
             MEM_ALIGNOF(t[0]));                      \
     })
 
-#define JSON_AST_INIT_BUF(b, n)         \
-    do {                                \
+#define JSON_AST_MAKE_BUF(s, n)         \
+    ({                                  \
         uchar_t* __b;                   \
         ASSERT_SIZE_INC_NO_OVERFLOW(n); \
         __b = JSON_AST_ALLOCATE_ARRAY(  \
             uchar_t, (n) + 1);          \
-        memcpy(__b, val, (n));          \
+        memcpy(__b, (s), (n));          \
         __b[(n)] = 0;                   \
-        b.ptr = __b;                    \
-        b.size = (n);                   \
-    } while (0)
+        (struct json_ast_buf_t) {       \
+            .ptr = __b,                 \
+            .size = (n)                 \
+        };                              \
+    })
 
 static bool json_ast_number(
     struct json_ast_t* ast, const uchar_t* val, size_t len)
@@ -286,7 +288,7 @@ static bool json_ast_number(
     struct json_ast_node_t* n;
     struct json_ast_buf_t b;
 
-    JSON_AST_INIT_BUF(b, len);
+    b = JSON_AST_MAKE_BUF(val, len);
 
     w = json_get_token_pos(ast->json_obj);
     n = json_ast_new_number_node(ast, &b, &w);
@@ -302,7 +304,7 @@ static bool json_ast_string(
     struct json_ast_node_t* n;
     struct json_ast_buf_t b;
 
-    JSON_AST_INIT_BUF(b, len);
+    b = JSON_AST_MAKE_BUF(val, len);
 
     w = json_get_token_pos(ast->json_obj);
     n = json_ast_new_string_node(ast, &b, &w);
