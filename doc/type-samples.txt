@@ -17,11 +17,12 @@ along with Json-Type.  If not, see <http://www.gnu.org/licenses/>.
 
 --------------------------------------------------------------------------------
 
-Type Object Samples
-===================
+1. Type Definitions
+2. Querying Github API at the Bash Command Line
 
-1. Type definitions
--------------------
+
+1. Type Definitions
+===================
 
 The specifications of the type objects in 'doc/type-spec.txt' are kind of dry.
 Therefore a few illustrating type definitions should be more than welcomed.
@@ -344,8 +345,8 @@ be present:
   OK
 
 
-2. Querying github API at the bash command line
------------------------------------------------
+2. Querying Github API at the Bash Command Line
+===============================================
 
 Nowadays it is quite common that web services provide APIs which can be called
 in through and provide output of the form of JSON text.
