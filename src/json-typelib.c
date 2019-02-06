@@ -71,8 +71,8 @@ static void obj_json_typelib_init(
         : obj_json_base_init_text_type_lib)(
         JSON_BASE(this), opts);
 
-    //!!! handle errors of typelib
-    //!!! ...
+    // stev: typelib errors, if any, are handled
+    // immediatelly by 'obj_json_typelib_run'
 }
 
 static void obj_json_typelib_done(struct obj_json_typelib_t* this)
@@ -84,6 +84,9 @@ static void obj_json_typelib_done(struct obj_json_typelib_t* this)
 
 static int obj_json_typelib_run(struct obj_json_typelib_t* this)
 {
+    if (obj_json_base_check_error(JSON_BASE(this)))
+        return 1;
+
     if (!this->is_shared_obj &&
         obj_json_base_run(JSON_BASE(this)))
         return 1;
