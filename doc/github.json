@@ -11,6 +11,10 @@
                         "type": "string"
                     },
                     {
+                        "name": "node_id",
+                        "type": "string"
+                    },
+                    {
                         "name": "commit",
                         "type": {
                             "type": "object",
