@@ -57,12 +57,12 @@ The trie to be found in 'trie-impl.h' is precisely of this latter kind: ternary
 search trie.
 
 The file 'trie-impl.h' implements quite a few algorithms which apply to TSTs.
-The most important are those to be seen in the functions 'TRIE_LOOKUP_SYM',
-'TRIE_LOOKUP_KEY', 'TRIE_INSERT_SYM' and 'TRIE_INSERT_KEY'.
+The most important are those to be seen in the functions 'TRIE_LOOKUP_SYM_AT',
+'TRIE_LOOKUP_KEY_AT', 'TRIE_INSERT_SYM' and 'TRIE_INSERT_KEY'.
 
-'TRIE_LOOKUP_{SYM,KEY}' are iterative variants of the recursive 'get' of Algorithm
-5.5, and 'TRIE_INSERT_{SYM,KEY}' are iterative counterparts of the recursive 'put'
-of Algorithm 5.5 in Sedgewick and Wayne [2].
+'TRIE_LOOKUP_{SYM,KEY}_AT' are iterative variants of the recursive 'get' of
+Algorithm 5.5, and 'TRIE_INSERT_{SYM,KEY}' are iterative counterparts of the
+recursive 'put' of Algorithm 5.5 in Sedgewick and Wayne [2].
 
 Note that professor Sedgewick made available C implementations for the iterative
 variants of these two algorithms of ternary tries on his own site (see the links
@@ -71,10 +71,18 @@ and 'demo.c'). I used his C code as spring of inspiration for my implementation.
 
 The rest of algorithms in 'trie-impl.h' are all of my own making. However, bare
 in mind that these algorithms were quite obviously influenced by those presented
-either in the paper [4] or in the book [2]. There are a few exceptions though:
-the algorithms of functions 'TRIE_ITERATOR_INC', 'TRIE_SIB_ITERATOR_INC' and
-'TRIE_LVL_ITERATOR_INC', for which I'm not aware of something similar in the
-literature of TSTs.
+either in the paper [4] or in the book [2]. Nevertheless, there are a handful of
+exceptions in the case of functions 'TRIE_ITERATOR_INC', 'TRIE_SIB_ITERATOR_INC',
+'TRIE_LVL_ITERATOR_INC', 'TRIE_NODE_GEN_CODE_GET_ATTR', 'TRIE_GEN_CODE_GET_ATTR',
+'TRIE_NODE_GEN_CODE' and 'TRIE_GEN_CODE'. With respect to the algorithms of these
+functions, I'm not aware of something similar in the literature of TSTs.
+
+The four functions 'TRIE_NODE_GEN_CODE_GET_ATTR', 'TRIE_GEN_CODE_GET_ATTR',
+'TRIE_NODE_GEN_CODE' and 'TRIE_GEN_CODE' are due to my work on Trie-Gen [8].
+These are C transcriptions of the C++ code in source file 'src/trie.hpp' of
+Trie-Gen -- more precisely, of function 'TernaryTrie<>::gen_compact_code'
+and a few auxiliaries. The algorithm generating trie lookup C/C++ functions
+constitutes original work (modulo my knowledge of the literature of TSTs).
 
 
 References
@@ -143,5 +151,10 @@ Trie-related Papers:
     Algorithmica 29, 2001, 307–369.
 
     http://algo.inria.fr/flajolet/Publications/RR-3645.pdf
+
+Trie-related Free Software:
+
+[8] Trie-Gen: Trie Lookup Code Generator
+    http://nongnu.org/trie-gen/
 
 
