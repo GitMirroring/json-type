@@ -115,7 +115,7 @@ size_t pretty_print_char(FILE* file, char ch, size_t flags)
         fputc('\'', file);
 
     n = fprintf(file, pretty_print_fmt(ch, flags), (uchar_t) ch);
-    r = INT_AS_SIZE(n);
+    r = VERIFY_INT_AS_SIZE(n);
 
     if (q) {
         fputc('\'', file);
@@ -140,7 +140,7 @@ size_t pretty_print_string(
         int n;
 
         n = fprintf(file, pretty_print_fmt(c, flags), c);
-        s = INT_AS_SIZE(n);
+        s = VERIFY_INT_AS_SIZE(n);
 
         SIZE_ADD_EQ(r, s);
     }
