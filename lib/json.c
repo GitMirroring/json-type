@@ -644,7 +644,6 @@ static bool json_parse_literal_token(
     struct json_token_literal_part_t* part;
     size_t n = 0;
 
-    ASSERT(JSON_TOKEN_PART_TYPE_IS(literal));
     ASSERT(buf->ptr < buf->end);
 
     part = JSON_TOKEN_PART(literal);
@@ -720,8 +719,6 @@ static bool json_parse_number_token(
     bool done = false;
     size_t n = 0;
 
-    ASSERT(JSON_TOKEN_TYPE_IS(number));
-    ASSERT(JSON_TOKEN_PART_TYPE_IS(number));
     ASSERT(buf->ptr < buf->end);
 
     val = JSON_TOKEN_VALUE(number);
@@ -870,9 +867,6 @@ static bool json_parse_number_end_token(struct json_obj_t* obj)
 {
     struct json_token_number_part_t* part;
 
-    ASSERT(JSON_TOKEN_TYPE_IS(number));
-    ASSERT(JSON_TOKEN_PART_TYPE_IS(number));
-
     part = JSON_TOKEN_PART(number);
 
     if (part->state == JSON_NUM_STATE(digitsn) ||
@@ -925,8 +919,6 @@ static bool json_parse_string_token(
     bool done = false;
     size_t n = 0;
 
-    ASSERT(JSON_TOKEN_TYPE_IS(string));
-    ASSERT(JSON_TOKEN_PART_TYPE_IS(string));
     ASSERT(buf->ptr < buf->end);
 
     val = JSON_TOKEN_VALUE(string);
