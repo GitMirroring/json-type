@@ -18,6 +18,7 @@
 PROGRAM := test-gen
 
 SRCS := common.c \
+        pretty-print.c \
         test-common.c \
         test-gen.c
 

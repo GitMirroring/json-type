@@ -909,8 +909,6 @@ static void dump_options(const struct options_t* opts)
 #define CASE(type, id, name, pad, letter, desc, help, min, max, def) \
     SU_SIZE(id, type)
 #include "opt-sizes.def"
-    char* const* p;
-    size_t i;
 
     fprintf(stdout,
         "input:                         %s\n"
@@ -1004,23 +1002,9 @@ static void dump_options(const struct options_t* opts)
 #undef  NAME0
         opts->argc);
 
-    for (i = 0,
-         p = opts->argv;
-         i < opts->argc;
-         i ++,
-         p ++) {
-        const size_t m = TYPE_DIGITS10(size_t) + 1;
-        const size_t w = 24;
-        char b[m];
-        size_t n;
-
-        n = size_to_string(b, m, i, false);
-        ASSERT(n < m);
-
-        fprintf(stdout,
-            "argv[%s]:%*s%s\n",
-            b, w > n ? SIZE_AS_INT(w - n) : 0, "", *p);
-    }
+    pretty_print_strings(stdout,
+        PTR_CONST_PTR_CAST(opts->argv, char),
+        opts->argc, "argv", 31, 0);
 }
 
 static void invalid_opt_arg(const char* opt_name, const char* opt_arg)

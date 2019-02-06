@@ -29,6 +29,7 @@
 
 #include "common.h"
 #include "ptr-traits.h"
+#include "pretty-print.h"
 #include "bit-set.h"
 
 #include "test-common.h"
@@ -127,8 +128,6 @@ static void options_dump(const struct options_t* opts)
         CASE(object),
         CASE(dict),
     };
-    char* const* p;
-    size_t i;
 
 #define NAME(x)  OPTIONS_NAME(x)
 #define NNUL(x)  OPTIONS_NNUL(x)
@@ -156,8 +155,9 @@ static void options_dump(const struct options_t* opts)
         opts->div,
         opts->argc);
 
-    for (i = 0, p = opts->argv; i < opts->argc; i ++, p ++)
-        fprintf(stdout, "argv[%zu]:     %s\n", i, *p);
+    pretty_print_strings(stdout,
+        PTR_CONST_PTR_CAST(opts->argv, char),
+        opts->argc, "argv", 13, 0);
 }
 
 enum {

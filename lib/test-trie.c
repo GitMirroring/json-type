@@ -85,8 +85,6 @@ static void options_dump(const struct options_t* opts)
         CASE2(rebalance, trie),
     };
     struct su_size_t pool_su = su_size(opts->pool_size);
-    char* const* p;
-    size_t i;
 
 #define NAME(x) OPTIONS_NAME(x)
 
@@ -103,8 +101,9 @@ static void options_dump(const struct options_t* opts)
         opts->sib_iter_depth,
         opts->argc);
 
-    for (i = 0, p = opts->argv; i < opts->argc; i ++, p ++)
-        fprintf(stdout, "argv[%zu]:        %s\n", i, *p);
+    pretty_print_strings(stdout,
+        PTR_CONST_PTR_CAST(opts->argv, char),
+        opts->argc, "argv", 16, 0);
 }
 
 enum {
