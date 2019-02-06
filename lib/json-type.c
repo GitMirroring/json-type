@@ -6671,51 +6671,60 @@ static const uchar_t* json_type_lib_new_expr_key(
     struct json_type_lib_t* lib, const uchar_t* key,
     size_t len)
 {
-    const uchar_t *e = NULL, *p;
-    uchar_t *q, *r;
-    size_t n = len;
+    const uchar_t *p, *q;
+    size_t l, n, d;
+    uchar_t *r, c;
 
     ASSERT(key != NULL);
     ASSERT(len > 0);
 
-    if (*key == '`') {
-        ASSERT(n > 2);
-        ASSERT(key[n - 1] == '`');
+    if ((c = *key) == '`') {
+        ASSERT(key[len - 1] == c);
+        ASSERT(len > 2);
+        len -= 2;
+        key ++;
+    }
+    // => len > 0
+    l = n = len;
+    p = key;
 
-        n -= 2;
-        for (p = key + 1,
-             e = p + n;
-             p < e;
-             p ++) {
-            if (*p == '`') {
-                VERIFY(++ p < e && *p == '`');
-                ASSERT_SIZE_DEC_NO_OVERFLOW(n);
-                n --;
-            }
+    if (c == '`') {
+        // stev: loop invariant:
+        // p + l == key + len
+        for (/* l = len,
+                p = key */;
+            (q = memchr(p, c, l));
+             p = q + 2) {
+             d = PTR_DIFF(q + 1, p);
+             SIZE_SUB_EQ(l, d + 1);
+             ASSERT(q[1] == c);
+             n --;
         }
     }
 
     ASSERT_SIZE_INC_NO_OVERFLOW(n);
-    r = JSON_TYPE_LIB_ALLOCATE_ARRAY(uchar_t, n + 1);
+    r = JSON_TYPE_LIB_ALLOCATE_ARRAY(
+            uchar_t, n + 1);
 
-    if (*key != '`') 
-        memcpy(r, key, n);
-    else {
-        for (p = key + 1,
-             q = r;
-             p < e;
-             p ++,
-             q ++) {
-            // stev: paranoia: repeating
-            // the VERIFY call above
-            if (*p == '`')
-                VERIFY(++ p < e && *p == '`');
-            *q = *p;
+    if (n != len) {
+        // stev: loop invariant:
+        // p + l == key + len
+        for (l = len,
+             p = key;
+            (q = memchr(p, c, l));
+             p = q + 2) {
+             d = PTR_DIFF(q + 1, p);
+             SIZE_SUB_EQ(l, d + 1);
+             memcpy(r, p, d);
+             r += d;
         }
     }
-    r[n] = 0;
 
-    return r;
+    memcpy(r, p, l);
+    r += l;
+    *r = 0;
+
+    return r - n;
 }
 
 static struct json_type_dict_expr_t* json_type_lib_new_dict_expr(
