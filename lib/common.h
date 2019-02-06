@@ -171,6 +171,9 @@ size_t json_timeval_subtract(
 size_t json_timeval_to_usecs(
     const struct timeval*);
 
+bool json_get_current_time(
+    char* buf, size_t len);
+
 size_t json_text_count(
     const uchar_t* buf, size_t len,
     uchar_t ch);

@@ -22,6 +22,7 @@
 #include <stdlib.h>
 #include <stdarg.h>
 #include <string.h>
+#include <time.h>
 
 #if !defined(CONFIG_DYNAMIC_LINKER) && \
     !defined(JSON_NO_LIB_MAIN)
@@ -189,6 +190,25 @@ size_t json_timeval_to_usecs(
 
     ASSERT_SIZE_ADD_NO_OVERFLOW(s, u);
     return s + u;
+}
+
+bool json_get_current_time(char* buf, size_t len)
+{
+    struct tm m;
+    time_t t;
+    size_t s;
+
+    t = time(NULL);
+    if (localtime_r(&t, &m) == NULL)
+        return false;
+
+    s = strftime(
+        buf, len,
+        "%a %b %e %H:%M:%S %Z %Y",
+        &m);
+    ASSERT(s < len);
+
+    return s > 0;
 }
 
 size_t json_text_count(

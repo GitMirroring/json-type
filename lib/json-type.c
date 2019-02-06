@@ -28,7 +28,6 @@
 #include <errno.h>
 #include <dlfcn.h>
 #include <ctype.h>
-#include <time.h>
 
 #include "json.h"
 #include "json-ast.h"
@@ -4170,25 +4169,6 @@ static void json_type_defs_gen_def(
         "    .size = %zu\n"
         "};\n\n",
         t->val, u->val, defs->size);
-}
-
-static bool json_get_current_time(char* buf, size_t len)
-{
-    struct tm m;
-    time_t t;
-    size_t s;
-
-    t = time(NULL);
-    if (localtime_r(&t, &m) == NULL)
-        return false;
-
-    s = strftime(
-        buf, len,
-        "%a %b %e %H:%M:%S %Z %Y",
-        &m);
-    ASSERT(s < len);
-
-    return s > 0;
 }
 
 #undef  CASE
