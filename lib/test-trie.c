@@ -28,6 +28,7 @@
 #include "ptr-traits.h"
 #include "pool-alloc.h"
 #include "pretty-print.h"
+#include "su-size.h"
 
 #include "test-common.h"
 

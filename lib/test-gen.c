@@ -31,6 +31,7 @@
 #include "ptr-traits.h"
 #include "pretty-print.h"
 #include "bit-set.h"
+#include "su-size.h"
 
 #include "test-common.h"
 
@@ -661,19 +662,12 @@ static bool gen_expr_parse_alpha_key(
 static bool gen_expr_parse_num_key(
     const char* str, size_t* res)
 {
-    const char* p = NULL;
-    size_t r;
-
     if (str[0] == '0' &&
         str[1] != '\0')
         return false;
 
-    r = parse_num(str, &p, 10);
-    if (errno || *p)
-        return false;
-
-    *res = r;
-    return true;
+    return su_size_parse(
+        str, 0, 0, res, NULL);
 }
 
 enum gen_expr_type_t

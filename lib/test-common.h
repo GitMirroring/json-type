@@ -31,20 +31,6 @@ void error(const char* fmt, ...)
     PRINTF(1)
     NORETURN;
 
-#define KB(X) (SZ(X) * SZ(1024))
-#define MB(X) (KB(X) * SZ(1024))
-
-struct su_size_t
-{
-    size_t sz;
-    const char* su;
-};
-
-struct su_size_t su_size(size_t sz);
-
-size_t parse_num(
-    const char* p, const char** q, int b);
-
 typedef bool (*options_done_func_t)(void*,
     size_t);
 typedef bool (*options_parse_func_t)(void*,

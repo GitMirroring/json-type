@@ -35,6 +35,7 @@
 
 #include "lib/json.h"
 #include "lib/pretty-print.h"
+#include "lib/su-size.h"
 
 #include "common.h"
 #include "char-traits.h"
@@ -460,9 +461,6 @@ static void version(void)
     lib_version_done(&v);
 }
 
-#define KB(X) (SZ(X) * SZ(1024))
-#define MB(X) (KB(X) * SZ(1024))
-
 #define PARSE_BUF_SIZE_OPTARG   parse_su_size_optarg
 #define PARSE_STACK_SIZE_OPTARG parse_su_size_optarg
 #define PARSE_POOL_SIZE_OPTARG  parse_su_size_optarg
@@ -662,189 +660,22 @@ static void usage(void)
         program);
 }
 
-struct su_size_t
-{
-    size_t sz;
-    const char* su;
-};
-
-static struct su_size_t su_size(size_t sz)
-{
-    struct su_size_t r;
-
-    r.sz = sz;
-    r.su = "";
-    if (r.sz  % MB(1) == 0) {
-        r.sz /= MB(1);
-        r.su = "M";
-    }
-    else
-    if (r.sz  % KB(1) == 0) {
-        r.sz /= KB(1);
-        r.su = "K";
-    }
-    return r;
-}
-
-static size_t null_size_to_string(
-    char* buf, size_t len)
-{
-    ASSERT(len >= 2);
-    strncpy(buf, "-", 2);
-    return 1;
-} 
-
-static size_t su_size_to_string(
-    char* buf, size_t len, size_t val, bool null)
-{
-    if (val == 0 && null)
-        return null_size_to_string(buf, len);
-    else {
-        struct su_size_t s;
-        size_t r;
-        int n;
-
-        s = su_size(val);
-        n = snprintf(buf, len, "%zu%s", s.sz, s.su);
-        r = INT_AS_SIZE(n);
-
-        ASSERT(n >= 0);
-        ASSERT(r < len);
-
-        return r;
-    }
-}
-
-static size_t size_to_string(
-    char* buf, size_t len, size_t val, bool null)
-{
-    if (val == 0 && null)
-        return null_size_to_string(buf, len);
-    else {
-        size_t r;
-        int n;
-
-        n = snprintf(buf, len, "%zu", val);
-        r = INT_AS_SIZE(n);
-
-        ASSERT(n >= 0);
-        ASSERT(r < len);
-
-        return r;
-    }
-}
-
 static void usage_sizes(void)
 {
-    enum sizes_param_type_t {
-        NONE, BUF, STACK, POOL, WIDTH
+    enum {
+        BUF   = su_size_param_su,
+        STACK = su_size_param_su,
+        POOL  = su_size_param_su,
+        WIDTH = su_size_param_plain,
     };
-    typedef size_t (*to_string_func_t)(
-        char*, size_t, size_t, bool);
-    static const to_string_func_t to_strings[] = {
-        [BUF]   = su_size_to_string,
-        [STACK] = su_size_to_string,
-        [POOL]  = su_size_to_string,
-        [WIDTH] = size_to_string,
-    };
-    struct sizes_param_t
-    {
-        enum sizes_param_type_t
-                    type;
-        const char* name;
-        const char* desc;
-        size_t      min;
-        size_t      max;
-        size_t      def;
-    };
-    static const struct sizes_param_t params[] = {
-        { NONE, "name", "description", 0, 0, 0 },
+    static const struct su_size_param_t params[] = {
 #undef  CASE
 #define CASE(type, id, name, pad, letter, desc, help, min, max, def) \
         { type, name, desc, min, max, def },
 #include "opt-sizes.def"
     };
-    const size_t m = TYPE_DIGITS10(size_t) + 1;
-    struct sizes_values_t
-    {
-        char min[m];
-        char max[m];
-        char def[m];
-    };
-    const size_t n = ARRAY_SIZE(params);
-    struct sizes_values_t values[n];
-    struct sizes_max_widths_t
-    {
-        size_t name;
-        size_t min;
-        size_t max;
-        size_t def;
-    };
-    struct sizes_max_widths_t w;
-    const struct sizes_param_t *p, *e;
-    struct sizes_values_t *v, *f;
 
-    memset(values, 0, sizeof(values));
-    memset(&w, 0, sizeof(w));
-
-    for (p = params,
-         v = values,
-         e = params + n,
-         f = values + n;
-         p < e && v < f;
-         p ++,
-         v ++) {
-        size_t l;
-
-        if (v == values) {
-            ASSERT(m >= 8);
-
-            strncpy(v->min, "min", 4);
-            strncpy(v->max, "max", 4);
-            strncpy(v->def, "default", 8);
-        }
-        else {
-            to_string_func_t f =
-                ARRAY_NULL_ELEM(to_strings, p->type);
-            ASSERT(f != NULL);
-
-            f(v->min, m, p->min, true);
-            f(v->max, m, p->max, true);
-            f(v->def, m, p->def, false);
-        }
-
-        l = strlen(p->name);
-        if (w.name < l)
-            w.name = l;
-
-        l = strlen(v->min);
-        if (w.min < l)
-            w.min = l;
-
-        l = strlen(v->max);
-        if (w.max < l)
-            w.max = l;
-
-        l = strlen(v->def);
-        if (w.def < l)
-            w.def = l;
-    }
-
-    for (p = params,
-         v = values,
-         e = params + n,
-         f = values + n;
-         p < e && v < f;
-         p ++,
-         v ++) {
-        fprintf(stdout,
-            "%-*s  %*s  %*s  %*s  %s\n",
-            SIZE_AS_INT(w.name), p->name,
-            SIZE_AS_INT(w.min), v->min,
-            SIZE_AS_INT(w.max), v->max,
-            SIZE_AS_INT(w.def), v->def,
-            p->desc);
-    }
+    su_size_print_sizes(params, ARRAY_SIZE(params), stdout);
 }
 
 static void dump_options(const struct options_t* opts)
@@ -1257,78 +1088,10 @@ static enum options_sigpipe_act_t parse_sigpipe_act_optarg(
     return r;
 }
 
-static size_t parse_num(
-    const char* p, const char** q, int b)
-{
-    if (!ISDIGIT(*p)) {
-        *q = p;
-        errno = EINVAL;
-        return 0;
-    }
-    errno = 0;
-    STATIC(SIZE_MAX == ULONG_MAX);
-    return strtoul(p, (char**) q, b);
-}
-
-static size_t parse_size_optarg(
-    const char* opt_name, const char* opt_arg,
-    size_t min, size_t max)
-{
-    const char *p, *q = NULL;
-    size_t n, v, d;
-
-    if (!(n = strlen(opt_arg)))
-        invalid_opt_arg(opt_name, opt_arg);
-    v = parse_num(p = opt_arg, &q, 10);
-    d = PTR_OFFSET(q, p, n);
-    if (errno || (d != n))
-        invalid_opt_arg(opt_name, opt_arg);
-    if ((min > 0 && v < min) ||
-        (max > 0 && v > max))
-        illegal_opt_arg(opt_name, opt_arg);
-    return v;
-}
-
-static size_t parse_su_size_optarg(
-    const char* opt_name, const char* opt_arg,
-    size_t min, size_t max)
-{
-    const char *p, *q = NULL;
-    size_t n, v, d;
-
-    if (!(n = strlen(opt_arg)))
-        invalid_opt_arg(opt_name, opt_arg);
-    v = parse_num(p = opt_arg, &q, 10);
-    d = PTR_OFFSET(q, p, n);
-    if (errno ||
-        (d == 0) ||
-        (d < n - 1) ||
-        (d == n - 1 && *q != 'k' && *q != 'K' &&
-            *q != 'm' && *q != 'M'))
-        invalid_opt_arg(opt_name, opt_arg);
-    switch (*q) {
-    case '\0':
-        break;
-    case 'k':
-    case 'K':
-        STATIC(KB(1) <= SIZE_MAX);
-        if (!SIZE_MUL_NO_OVERFLOW(v, KB(1)))
-            illegal_opt_arg(opt_name, opt_arg);
-        v *= KB(1);
-        break;
-    case 'm':
-    case 'M':
-        STATIC(MB(1) <= SIZE_MAX);
-        if (!SIZE_MUL_NO_OVERFLOW(v, MB(1)))
-            illegal_opt_arg(opt_name, opt_arg);
-        v *= MB(1);
-        break;
-    }
-    if ((min > 0 && v < min) ||
-        (max > 0 && v > max))
-        illegal_opt_arg(opt_name, opt_arg);
-    return v;
-}
+#define SU_SIZE_OPT_NEED_PARSE_SIZE
+#define SU_SIZE_OPT_NEED_PARSE_SIZE_SU
+#define SU_SIZE_OPT_NEED_STATIC_FUNCS
+#include "lib/su-size-opt-impl.h"
 
 #ifdef DEBUG
 static size_t parse_debug_optarg(

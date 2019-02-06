@@ -67,6 +67,8 @@
     }                                      \
     while (0)
 
+#define UNEXPECT_VAR(F, N) UNEXPECT_ERR(#N "=" F, N)
+
 #define OOM_ERROR(M, ...)             \
     do {                              \
         oom_error(M, ## __VA_ARGS__); \

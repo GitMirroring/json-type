@@ -18,6 +18,7 @@
 PROGRAM := test-trie
 
 SRCS := common.c \
+        su-size.c \
         json-utf8.c \
         test-common.c \
         pretty-print.c \
