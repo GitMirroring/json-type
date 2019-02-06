@@ -220,13 +220,15 @@ void obj_json_base_init_type(
     case options_type_check_def_type:
         OBJ_JSON_BASE_INIT_OBJ(
             type_from_def,
-            (const uchar_t*) opts->type_def, opts->type_name,
+            PTR_UCHAR_CAST_CONST(opts->type_def),
+            opts->type_name,
             handler, obj, &s);
         break;
 
     case options_type_check_lib_type:
         OBJ_JSON_BASE_INIT_OBJ(
-            type_from_lib, opts->type_lib, opts->type_name,
+            type_from_lib, opts->type_lib,
+            opts->type_name,
             handler, obj, &s);
         break;
 

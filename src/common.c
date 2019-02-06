@@ -1409,7 +1409,8 @@ static void print_getopt_long_debug(int opt)
 {
     fprintf(stderr, "optind=%d optarg=", optind);
     if (optarg)
-        pretty_print_string(stderr, (const uchar_t*) optarg,
+        pretty_print_string(stderr,
+            PTR_UCHAR_CAST_CONST(optarg),
             strlen(optarg), pretty_print_string_quotes);
     else
         fputs("(nil)", stderr);
