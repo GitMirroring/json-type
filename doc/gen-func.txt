@@ -31,13 +31,13 @@ below shows that for now four of Json-Type's source files were using 'gen-func':
 
   $ grep src lib -R --include='*.[hc]' -Pne '\|\s*gen-func\b' --color=none|format
 
-  # src/long-opts-impl.h:21:
+  # src/long-opts-impl.h:37:
   $ gen-long-opts-func0() { \
   local d=''; [ "$1" == "--debug" ] && d="$1"; long-opts $d -n| \
   gen-func -r- -f lookup_long_opt -e-1 -Pf -uz| \
   ssed -R '1s/^/static /'; }
 
-  # src/common.c:1050:
+  # src/common.c:1057:
   $ print \
   'v validate =options_validate_typelib_func' \
   'p print =options_print_typelib_func' \
@@ -48,7 +48,7 @@ below shows that for now four of Json-Type's source files were using 'gen-func':
   gen-func -f lookup_typelib_func_name| \
   ssed -R '1s/^/static /;1s/\s*result_t\&/\n\tenum options_typelib_func_t*/;s/(?=t =)/*/;s/result_t:://'
 
-  # src/common.c:1186:
+  # src/common.c:1193:
   $ print \
   'error =options_sigpipe_act_error' \
   'no-error =options_sigpipe_act_no_error' \
@@ -56,27 +56,98 @@ below shows that for now four of Json-Type's source files were using 'gen-func':
   gen-func -f lookup_sigpipe_act_name| \
   ssed -R '1s/^/static /;1s/\s*result_t\&/\n\tenum options_sigpipe_act_t*/;s/(?=t =)/*/;s/result_t:://'
 
-  # lib/test-gen.c:169:
+  # lib/test-gen-expr.c:194:
+  $ print links graph| \
+  gen-func -f options_lookup_tree_repr -r options_tree_repr_t -Pf -q \!strcmp| \
+  adjust-func
+
+  # lib/test-gen.c:187:
   $ print \
   'o object' \
   'd dict'| \
   gen-func -f options_lookup_json_type -r options_json_type_t| \
   adjust-func
 
-  # lib/json-type.c:185:
+  # lib/json-type.c:204:
   $ print type name plain| \
   gen-func -f json_type_ruler_lookup_obj_first_key -r json_type_ruler_obj_first_key_t| \
   adjust-func
 
-  # lib/json-type.c:231:
+  # lib/json-type.c:250:
   $ print object array list dict| \
   gen-func -f json_type_ruler_lookup_obj_type -r json_type_ruler_obj_type_t| \
   adjust-func
 
-  # lib/json-type.c:473:
+  # lib/json-type.c:492:
   $ print null type boolean number string object array| \
   gen-func -f json_type_ruler_is_basic_type -r json_type_ruler_basic_type_t| \
   adjust-func
+
+  # lib/json-litex.c:1790:
+  $ json-expr-builtins| \
+  gen-func -f json_litex_expr_lookup_def_builtin_name -Pf -e NULL -u| \
+  ssed -R '1s/^/static /;1s/(?<=\()/\n\t/;1s/\bresult_t\&/const struct json_litex_expr_builtin_t**/;s/(?=t =)/*/;s/result_t:://'
+
+  # lib/json-litex.c:6025:
+  $ cut -d $'\t' -f1 time-zones.txt| \
+  gen-func -f json_litex_expr_parse_time_zone -r- -m-| \
+  adjust-func
+
+  # lib/json-litex.c:12003:
+  $ print \
+  'flat =json_litex_opts_expr_compiler_flat' \
+  'ast =json_litex_opts_expr_compiler_ast'| \
+  gen-func -f json_litex_opts_lookup_expr_compiler_name -Pf -q \!strcmp| \
+  ssed -R '1s/^/static /;1s/(?<=\()/\n\t/;1s/\bresult_t\&/enum json_litex_opts_expr_compiler_t*/;s/(?=t =)/*/;s/result_t:://'
+
+  # lib/json-litex.c:12039:
+  $ print \
+  'error =json_litex_opts_unexpect_lit_error' \
+  'ignore =json_litex_opts_unexpect_lit_ignore'| \
+  gen-func -f json_litex_opts_lookup_unexpect_lit_name -Pf -q \!strcmp| \
+  ssed -R '1s/^/static /;1s/(?<=\()/\n\t/;1s/\bresult_t\&/enum json_litex_opts_unexpect_lit_t*/;s/(?=t =)/*/;s/result_t:://'
+
+  # lib/json-litex.c:12081:
+  $ print \
+  'expanded =json_litex_opts_trie_path_expanded' \
+  'function =json_litex_opts_trie_path_function'| \
+  gen-func -f json_litex_opts_lookup_trie_path_name -Pf -q \!strcmp| \
+  ssed -R '1s/^/static /;1s/(?<=\()/\n\t/;1s/\bresult_t\&/enum json_litex_opts_trie_path_t*/;s/(?=t =)/*/;s/result_t:://'
+
+  # lib/json-litex.c:12117:
+  $ print \
+  'builtin =json_litex_opts_path_eq_builtin' \
+  'strcmp =json_litex_opts_path_eq_strcmp'| \
+  gen-func -f json_litex_opts_lookup_path_eq_name -Pf -q \!strcmp| \
+  ssed -R '1s/^/static /;1s/(?<=\()/\n\t/;1s/\bresult_t\&/enum json_litex_opts_path_eq_t*/;s/(?=t =)/*/;s/result_t:://'
+
+  # lib/json-litex.c:12195:
+  $ gen-long-opts-func0() { \
+  local d=''; [ "$1" == "--debug" ] && d="$1"; long-opts $d -n| \
+  gen-func -r- -f json_litex_opts_lookup_long_opt -e-1 -Pf -uz| \
+  ssed -R '1s/^/static /;1s/(?<=\()/\n\t/'; }
+
+  # lib/test-expr.c:367:
+  $ print \
+  'default =options_builtins_space_default' \
+  'alpha =options_builtins_space_alpha'| \
+  gen-func -f options_lookup_builtins_space_name -Pf -q \!strcmp| \
+  ssed -R '1s/^/static /;1s/(?<=\()/\n\t/;1s/\bresult_t\&/enum options_builtins_space_t*/;s/(?=t =)/*/;s/result_t:://'
+
+  # lib/test-expr.c:401:
+  $ print \
+  'flat =options_expr_compiler_flat' \
+  'ast =options_expr_compiler_ast'| \
+  gen-func -f options_lookup_expr_compiler_name -Pf -q \!strcmp| \
+  ssed -R '1s/^/static /;1s/(?<=\()/\n\t/;1s/\bresult_t\&/enum options_expr_compiler_t*/;s/(?=t =)/*/;s/result_t:://'
+
+  # lib/test-filter.c:203:
+  $ print \
+  'init =test_failure_type_init' \
+  'handler =test_failure_type_handler' \
+  'exec =test_failure_type_exec'| \
+  gen-func -f test_options_lookup_fail_name -Pf -q \!strcmp| \
+  ssed -R '1s/^/static /;1s/\s*result_t\&/ enum test_failure_type_t*/;1s/(?<=\()/\n\t/;s/(?=t =)/*/;s/result_t:://'
 
 For example, the second entry in the list above shows that 'gen-func' produced
 the complete code of function 'lookup_typelib_func_name' in 'src/common.c',
@@ -87,10 +158,13 @@ Comments embedding meta-commands suggest that 'gen-func' is obtained by sourcing
 in at the command line prompt the file 'lookup-gen/commands.sh':
 
   $ grep src lib -R --include='*.[hc]' -ne lookup-gen
-  src/long-opts-impl.h:10:// $ . ~/lookup-gen/commands.sh
-  src/common.c:1048:// $ . ~/lookup-gen/commands.sh
-  lib/test-gen.c:165:// $ . ~/lookup-gen/commands.sh
-  lib/json-type.c:181:// $ . ~/lookup-gen/commands.sh
+  src/long-opts-impl.h:26:// $ . ~/lookup-gen/commands.sh
+  src/common.c:1055:// $ . ~/lookup-gen/commands.sh
+  lib/test-gen-expr.c:190:// $ . ~/lookup-gen/commands.sh
+  lib/test-gen.c:183:// $ . ~/lookup-gen/commands.sh
+  lib/json-type.c:200:// $ . ~/lookup-gen/commands.sh
+  lib/json-litex.c:1788:// $ . ~/lookup-gen/commands.sh
+  lib/test-filter.c:201:// $ . ~/lookup-gen/commands.sh
 
 As a matter of fact, this is not completely true in the following sense. The time
 Json-Type was initially developed, 'gen-func' was part of a private project of
