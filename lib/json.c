@@ -183,14 +183,6 @@ struct json_token_val_t
 
 #define json_token_pos_t json_error_pos_t
 
-static inline struct json_token_pos_t json_token_pos_offset(
-    struct json_token_pos_t pos, size_t col)
-{
-    ASSERT_SIZE_ADD_NO_OVERFLOW(pos.col, col);
-    pos.col += col;
-    return pos;
-}
-
 enum json_token_part_type_t {
     json_token_complete_part,
     json_token_literal_part,
@@ -1091,8 +1083,12 @@ loop_out:
 
         if (JSON_OBJECT_CONF(validate_utf8) &&
             !json_mem_buf_validate_utf8(muf, &pos)) {
-            struct json_token_pos_t err = json_token_pos_offset(
-                obj->current_tok.pos, SIZE_PRE_INC(pos));
+            struct json_token_pos_t err = obj->current_tok.pos;
+
+            ASSERT_SIZE_INC_NO_OVERFLOW(pos);
+            ASSERT_SIZE_ADD_NO_OVERFLOW(err.col, pos + 1);
+            err.col += pos + 1;
+
             return JSON_LEX_ERROR_POS(invalid_utf8_encoding, err);
         }
 
