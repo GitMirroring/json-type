@@ -151,6 +151,8 @@ json: error: /dev/fd/??: type lib error: system error: file read: File too large
 command failed: test-obj -d3 -k64 -n2 -p
 $ test-obj -d3 -k64 -n4
 $ test-obj -d3 -k64 -n4 -p
+json.so: fatal error: AST pool alloc failed
+command failed: test-obj -d3 -k64 -n4 -p
 $ test-obj -d3 -k128 -n1
 json: error: /dev/fd/??: type lib error: system error: file read: File too large
 command failed: test-obj -d3 -k128 -n1

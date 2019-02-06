@@ -51,6 +51,8 @@ enum json_parse_status_t json_intf_parse(struct json_intf_t*,
     const uchar_t*, size_t);
 enum json_parse_status_t json_intf_parse_done(struct json_intf_t*);
 
+const uchar_t* json_intf_get_token_delim(struct json_intf_t*);
+
 bool json_intf_get_is_error(struct json_intf_t*);
 struct json_error_pos_t json_intf_get_error_pos(struct json_intf_t*);
 const struct json_file_info_t* json_intf_get_error_file(

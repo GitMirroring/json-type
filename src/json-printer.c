@@ -123,16 +123,26 @@ static void print_num_val(
 }
 
 static void print_str_val(
-    struct obj_json_printer_t* this, const uchar_t* str, size_t len)
+    struct obj_json_printer_t* this, const uchar_t* str, size_t len,
+    bool allow_raw)
 {
-    print_repr_val(this, str, len, true);
+    const uchar_t* d = allow_raw && this->raw_strings
+        ? this->get_delim(this) : NULL;
+
+    if (d == NULL)
+        print_repr_val(this, str, len, true);
+    else {
+        print_fmt("r\"%s(%*s)%s\"", d, SIZE_AS_INT(len), str, d);
+        this->printed_out = true;
+        this->skip_indent = false;
+    }
 }
 
 static void print_key(
     struct obj_json_printer_t* this, const uchar_t* str, size_t len,
     bool terse)
 {
-    print_str_val(this, str, len);
+    print_str_val(this, str, len, !terse);
     print_str(terse ? ":" : ": ");
 }
 
@@ -165,7 +175,7 @@ static bool pretty_string(
     struct obj_json_printer_t* this, const uchar_t* str, size_t len)
 {
     print_indent(this);
-    print_str_val(this, str, len);
+    print_str_val(this, str, len, true);
 
     return true;
 }
@@ -268,7 +278,7 @@ static bool terse_number(
 static bool terse_string(
     struct obj_json_printer_t* this, const uchar_t* str, size_t len)
 {
-    print_str_val(this, str, len);
+    print_str_val(this, str, len, false);
     return true;
 }
 
@@ -350,6 +360,8 @@ static void* pretty_node_number(struct obj_json_printer_t* this,
 static void* pretty_node_string(struct obj_json_printer_t* this,
     const struct json_ast_string_node_t* node)
 {
+    if (this->raw_strings)
+        this->ast_delim = node->delim;
     pretty_string(this, node->buf.ptr, node->buf.size);
     return NULL;
 }
@@ -363,6 +375,8 @@ static void* pretty_node_object(struct obj_json_printer_t* this,
     pretty_object_start(this);
 
     for (p = node->args, e = p + n; p < e; p ++, n --) {
+        if (this->raw_strings)
+            this->ast_delim = p->key->delim;
         pretty_object_key(this, p->key->buf.ptr, p->key->buf.size);
         ast_visit_node(this, p->val);
         if (n > 1)
@@ -470,7 +484,7 @@ static void ast_node_str_prop(struct obj_json_printer_t* this,
     print_indent(this);
     print_fmt(".%s = ", name);
     this->printed_out = true;
-    print_str_val(this, str, len);
+    print_str_val(this, str, len, false);
 }
 
 static void ast_node_size_prop(struct obj_json_printer_t* this,
@@ -766,6 +780,21 @@ static void ast_print(struct obj_json_printer_t* this)
     ast_visit_node(this, n);
 }
 
+static const uchar_t* obj_json_printer_get_json_delim(
+    struct obj_json_printer_t* this)
+{
+    ASSERT(this->raw_strings);
+    return obj_json_base_get_token_delim(
+        JSON_BASE(this));
+}
+
+static const uchar_t* obj_json_printer_get_ast_delim(
+    struct obj_json_printer_t* this)
+{
+    ASSERT(this->raw_strings);
+    return this->ast_delim;
+}
+
 static void obj_json_printer_init(
     struct obj_json_printer_t* this, const struct options_t* opts)
 {
@@ -804,6 +833,10 @@ static void obj_json_printer_init(
         opts->print_type != options_terse_print_type;
     this->printed_out = false;
     this->skip_indent = false;
+    this->raw_strings =
+         opts->raw_strings &&
+        (opts->print_type == options_from_ast_print_type ||
+         opts->print_type == options_pretty_print_type);
     this->print_dots = opts->print_dots;
     this->newline_sep = opts->newline_sep;
 #ifdef DEBUG
@@ -813,6 +846,13 @@ static void obj_json_printer_init(
         (opts->surrogate_pairs ? pretty_print_repr_surrogate_pairs : 0) |
         (opts->escape_utf8 ? pretty_print_repr_escape_utf8 : 0);
     this->indent_level = 0;
+    this->ast_delim = NULL;
+
+    this->get_delim =
+        !this->raw_strings ? NULL
+        : opts->print_type == options_pretty_print_type
+        ? obj_json_printer_get_json_delim
+        : obj_json_printer_get_ast_delim;
 }
 
 static void obj_json_printer_done(struct obj_json_printer_t* this)

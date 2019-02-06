@@ -69,5 +69,14 @@ JSON_API void mem_buf_shift_fit(
         *(buf->ptr + buf->len ++) = ch;     \
     } while (0)
 
+#define MEM_BUF_REMOVE(buf, n)              \
+    do {                                    \
+        STATIC(MEM_BUF_TYPEOF_IS_BUF(buf)); \
+        STATIC(TYPEOF_IS_SIZET(n));         \
+        ASSERT(buf->len <= buf->size);      \
+        ASSERT(buf->len >= (n));            \
+        buf->len -= (n);                    \
+    } while (0)
+
 #endif/*__MEM_BUF_H*/
 

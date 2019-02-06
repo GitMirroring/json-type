@@ -84,6 +84,9 @@ int obj_json_base_run(struct obj_json_base_t* this);
 
 bool obj_json_base_check_error(struct obj_json_base_t* this);
 
+const uchar_t* obj_json_base_get_token_delim(
+    struct obj_json_base_t* this);
+
 struct json_obj_t* obj_json_base_get_obj(
     struct obj_json_base_t* this);
 

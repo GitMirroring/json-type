@@ -127,6 +127,7 @@ JSON_API void json_obj_destroy(struct json_obj_t* obj);
 
 enum json_config_param_t {
     json_allow_empty_input_config,
+    json_allow_raw_strings_config,
     json_allow_literal_value_config,
     json_allow_multi_objects_config,
     json_allow_surrogate_pairs_config,
@@ -169,6 +170,8 @@ struct json_error_pos_t
 #define json_text_pos_t json_error_pos_t
 
 JSON_API struct json_text_pos_t json_get_token_pos(
+    struct json_obj_t*);
+JSON_API const uchar_t* json_get_token_delim(
     struct json_obj_t*);
 
 struct json_file_info_t
@@ -213,6 +216,7 @@ struct json_ast_number_node_t
 struct json_ast_string_node_t
 {
     struct json_ast_buf_t buf;
+    const uchar_t* delim;
 };
 
 struct json_ast_object_arg_t
@@ -344,6 +348,9 @@ JSON_API enum json_parse_status_t json_type_parse(
     struct json_type_t* type, const uchar_t* buf, size_t len);
 
 JSON_API enum json_parse_status_t json_type_parse_done(
+    struct json_type_t* type);
+
+JSON_API const uchar_t* json_type_get_token_delim(
     struct json_type_t* type);
 
 JSON_API bool json_type_get_is_error(

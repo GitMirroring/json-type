@@ -631,6 +631,12 @@ static void usage(void)
         "  -r|--[no-]trim-spaces        trim out heading and trailing space chars in the\n"
         "                                 input text when action is `-S|--escape-json'\n"
         "                                 or otherwise do not (default not)\n"
+        "  -w|--[no-]raw-strings        allow C++11-like raw string literals when JSON\n"
+        "                                 text expected or otherwise do not (default not);\n"
+        "                                 also produce raw string literals if action is\n"
+        "                                 `-P|--pretty-print' or `-M|--from-ast-print';\n"
+        "                                 note that in case of the other 'json-printer'\n"
+        "                                 actions no such literals get produced at all\n"
         "  -y|--[no-]empty-input        allow empty input when JSON text expected or\n"
         "                                 otherwise do not (default not)\n"
         "     --[no-]newline-sep        separate the top values on terse JSON print outs\n"
@@ -753,6 +759,7 @@ static void dump_options(const struct options_t* opts)
         "type-name:                     %s\n"
         "sigpipe-act:                   %s\n"
         "empty-input:                   %s\n"
+        "raw-strings:                   %s\n"
         "liter-value:                   %s\n"
         "surrogate-pairs:               %s\n"
         "valid-utf8:                    %s\n"
@@ -800,6 +807,7 @@ static void dump_options(const struct options_t* opts)
         NNUL(type_name),
         NAME(sigpipe_act),
         NOYES(empty_input),
+        NOYES(raw_strings),
         NOYES(liter_value),
         NOYES(surrogate_pairs),
         NOYES(valid_utf8),
@@ -1197,6 +1205,7 @@ const struct options_t* options(int argc, char* argv[])
         .type_name        = NULL,
         .sigpipe_act      = options_sigpipe_act_error,
         .empty_input      = false,
+        .raw_strings      = false,
         .liter_value      = false,
         .surrogate_pairs  = false,
         .valid_utf8       = false,
@@ -1249,6 +1258,7 @@ const struct options_t* options(int argc, char* argv[])
         input_file_opt       = 'i',
         sigpipe_act_opt      = 'p',
         empty_input_opt      = 'y',
+        raw_strings_opt      = 'w',
         liter_value_opt      = 'l',
         surrogate_pairs_opt  = 's',
         valid_utf8_opt       = 'u',
@@ -1279,6 +1289,7 @@ const struct options_t* options(int argc, char* argv[])
 
         no_type_check_opt,
         no_empty_input_opt,
+        no_raw_strings_opt,
         no_liter_value_opt,
         no_surrogate_pairs_opt,
         no_valid_utf8_opt,
@@ -1334,6 +1345,8 @@ const struct options_t* options(int argc, char* argv[])
         { "sigpipe-action",         1,       0, sigpipe_act_opt },
         { "empty-input",            0,       0, empty_input_opt },
         { "no-empty-input",         0,       0, no_empty_input_opt },
+        { "raw-strings",            0,       0, raw_strings_opt },
+        { "no-raw-strings",         0,       0, no_raw_strings_opt },
         { "liter-value",            0,       0, liter_value_opt },
         { "no-liter-value",         0,       0, no_liter_value_opt },
         { "literal-value",          0,       0, liter_value_opt },
@@ -1395,7 +1408,7 @@ const struct options_t* options(int argc, char* argv[])
 #define CASE(type, id, name, pad, letter, desc, help, min, max, def) \
         ARG_LETTER(letter)
 #include "opt-sizes.def"
-        "acd:i:lmn::opqrst:uvVy";
+        "acd:i:lmn::opqrst:uvVwy";
 
     struct bits_opts_t {
         bits_t dump: 1;
@@ -1464,6 +1477,12 @@ const struct options_t* options(int argc, char* argv[])
             break;
         case no_empty_input_opt:
             opts.empty_input = false;
+            break;
+        case raw_strings_opt:
+            opts.raw_strings = true;
+            break;
+        case no_raw_strings_opt:
+            opts.raw_strings = false;
             break;
         case liter_value_opt:
             opts.liter_value = true;

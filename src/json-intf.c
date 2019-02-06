@@ -50,6 +50,7 @@ struct json_intf_t
         const uchar_t*, size_t);
     enum json_parse_status_t (*parse_done)(struct json_intf_t*);
     bool (*get_is_error)(struct json_intf_t*);
+    const uchar_t* (*get_token_delim)(struct json_intf_t*);
     struct json_error_pos_t (*get_error_pos)(struct json_intf_t*);
     const struct json_file_info_t* (*get_error_file)(
         struct json_intf_t*);
@@ -59,6 +60,12 @@ struct json_intf_t
 #endif
     void (*destroy)(struct json_intf_t*);
 };
+
+#define JSON_INTF_OP_ERROR(r)                    \
+    ({                                           \
+        UNEXPECT_ERR("operation not appliable"); \
+        r;                                       \
+    })
 
 #define JSON_INTF_OBJ_IS(n)          \
     (                                \
@@ -195,6 +202,36 @@ static bool json_intf_get_is_error_esc(
     struct json_intf_t* intf)
 {
     return json_esc_get_is_error(JSON_INTF_OBJ(esc));
+}
+
+static const uchar_t* json_intf_get_token_delim_obj(
+    struct json_intf_t* intf)
+{
+    return json_get_token_delim(JSON_INTF_OBJ(obj));
+}
+
+static const uchar_t* json_intf_get_token_delim_ast(
+    struct json_intf_t* intf UNUSED)
+{
+    return JSON_INTF_OP_ERROR(NULL);
+}
+
+static const uchar_t* json_intf_get_token_delim_type(
+    struct json_intf_t* intf)
+{
+    return json_type_get_token_delim(JSON_INTF_OBJ(type));
+}
+
+static const uchar_t* json_intf_get_token_delim_type_lib(
+    struct json_intf_t* intf UNUSED)
+{
+    return JSON_INTF_OP_ERROR(NULL);
+}
+
+static const uchar_t* json_intf_get_token_delim_esc(
+    struct json_intf_t* intf UNUSED)
+{
+    return JSON_INTF_OP_ERROR(NULL);
 }
 
 static struct json_error_pos_t json_intf_get_error_pos_obj(
@@ -360,6 +397,7 @@ static void json_intf_destroy_esc(struct json_intf_t* intf)
         intf->config_set_param = json_intf_config_set_param_ ## n; \
         intf->parse = json_intf_parse_ ## n;                       \
         intf->parse_done = json_intf_parse_done_ ## n;             \
+        intf->get_token_delim = json_intf_get_token_delim_ ## n;   \
         intf->get_is_error = json_intf_get_is_error_ ## n;         \
         intf->get_error_pos = json_intf_get_error_pos_ ## n;       \
         intf->get_error_file = json_intf_get_error_file_ ## n;     \
@@ -488,6 +526,9 @@ enum json_parse_status_t json_intf_parse(struct json_intf_t* intf,
 
 enum json_parse_status_t json_intf_parse_done(struct json_intf_t* intf)
 { return intf->parse_done(intf); }
+
+const uchar_t* json_intf_get_token_delim(struct json_intf_t* intf)
+{ return intf->get_token_delim(intf); }
 
 bool json_intf_get_is_error(struct json_intf_t* intf)
 { return intf->get_is_error(intf); }

@@ -30,6 +30,7 @@ enum json_lex_error_t {
     json_lex_error_invalid_literal,
     json_lex_error_invalid_number_literal,
     json_lex_error_invalid_string_literal,
+    json_lex_error_invalid_rstring_literal,
     json_lex_error_invalid_utf8_encoding,
 };
 

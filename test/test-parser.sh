@@ -78,6 +78,12 @@ for t in \
     string-surrogate-pairs-escape2 \
     string3 \
     string4 \
+    raw-string \
+    raw-string2 \
+    raw-string3 \
+    raw-string4 \
+    raw-string5 \
+    raw-string6 \
     number \
     number2 \
     number3 \

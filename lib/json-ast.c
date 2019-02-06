@@ -34,6 +34,12 @@
 #include "debug.h"
 #endif
 
+#define strulen(a)                           \
+    (                                        \
+        STATIC(TYPEOF_IS_CHAR_UCHAR_PTR(a)), \
+        strlen((const char*) (a))            \
+    )
+
 // stev: important TODO: review all paired invocations of
 // 'POP(?!_N)|TOP(?:_N)?' with 'ENSURE' as to replace them
 // with new macro calls '(?:POP(?!_N)|TOP(?:_N)?)_AS'
@@ -131,6 +137,32 @@ static void* json_ast_allocate(
     return n;
 }
 
+#define JSON_AST_ALLOCATE_ARRAY(t, n)                \
+    ({                                               \
+        STATIC(TYPEOF_IS_SIZET(n));                  \
+        ASSERT_SIZE_MUL_NO_OVERFLOW((n), sizeof(t)); \
+        json_ast_allocate(ast, (n) * sizeof(t),      \
+            MEM_ALIGNOF(t[0]));                      \
+    })
+
+static const uchar_t* json_ast_new_delim(
+    struct json_ast_t* ast, const uchar_t* delim)
+{
+    uchar_t* d;
+    size_t n;
+
+    ASSERT(delim != NULL);
+    if (*delim == 0)
+        return (const uchar_t*) "";
+
+    n = strulen(delim);
+    ASSERT_SIZE_INC_NO_OVERFLOW(n);
+    d = JSON_AST_ALLOCATE_ARRAY(uchar_t, n + 1);
+
+    memcpy(d, delim, n + 1);
+    return d;
+}
+
 static struct json_ast_node_t* json_ast_new_node(
     struct json_ast_t* ast)
 {
@@ -191,12 +223,17 @@ static struct json_ast_node_t* json_ast_new_string_node(
     const struct json_text_pos_t* pos)
 {
     struct json_ast_node_t* n;
+    const uchar_t* d;
 
     n = json_ast_new_node(ast);
     ASSERT(n != NULL);
 
+    if ((d = json_get_token_delim(ast->json_obj)))
+         d = json_ast_new_delim(ast, d);
+
     n->type = json_ast_string_node_type;
     n->string.buf = *buf;
+    n->string.delim = d;
     n->pos = *pos;
 
     return n;
@@ -258,14 +295,6 @@ static bool json_ast_boolean(struct json_ast_t* ast,
     JSON_AST_STACK_PUSH_NODE(n);
     return true;
 }
-
-#define JSON_AST_ALLOCATE_ARRAY(t, n)                \
-    ({                                               \
-        STATIC(TYPEOF_IS_SIZET(n));                  \
-        ASSERT_SIZE_MUL_NO_OVERFLOW((n), sizeof(t)); \
-        json_ast_allocate(ast, (n) * sizeof(t),      \
-            MEM_ALIGNOF(t[0]));                      \
-    })
 
 #define JSON_AST_MAKE_BUF(s, n)         \
     ({                                  \

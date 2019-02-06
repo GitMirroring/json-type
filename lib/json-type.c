@@ -878,6 +878,9 @@ static void json_type_ruler_dict_expr_init(
 
     ASSERT(node != NULL);
     ASSERT(node->buf.ptr != NULL);
+    // stev: currently accepting
+    // only non-raw strings only
+    ASSERT(node->delim == NULL);
 
     memset(expr, 0, sizeof(*expr));
 
@@ -12510,6 +12513,12 @@ enum json_parse_status_t json_type_parse_done(
     type->done = true;
 
     return r;
+}
+
+const uchar_t* json_type_get_token_delim(
+    struct json_type_t* type)
+{
+    return json_get_token_delim(type->json_obj);
 }
 
 static const char* json_type_error_type_get_desc(

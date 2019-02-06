@@ -120,6 +120,7 @@ static void obj_json_base_init_json(
     };
     static const size_t types[] = {
         CONF_DEF(allow_empty_input, obj),
+        CONF_DEF(allow_raw_strings, obj),
         CONF_DEF(allow_literal_value, obj),
         CONF_DEF(allow_surrogate_pairs, obj|esc),
         CONF_DEF(disallow_non_ascii, obj),
@@ -130,6 +131,7 @@ static void obj_json_base_init_json(
     };
 
     CONF_SET(allow_empty_input, empty_input);
+    CONF_SET(allow_raw_strings, raw_strings);
     CONF_SET(allow_literal_value, liter_value);
     CONF_SET(allow_surrogate_pairs, surrogate_pairs);
     CONF_SET(disallow_non_ascii, ascii_only);
@@ -995,6 +997,12 @@ bool obj_json_base_check_error(struct obj_json_base_t* this)
             false, false);
 
     return true;
+}
+
+const uchar_t* obj_json_base_get_token_delim(
+    struct obj_json_base_t* this)
+{
+    return json_intf_get_token_delim(this->json);
 }
 
 struct json_obj_t* obj_json_base_get_obj(

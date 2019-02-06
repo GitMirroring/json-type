@@ -206,6 +206,7 @@ struct options_t
                       sigpipe_act;
 
     bits_t            empty_input: 1;
+    bits_t            raw_strings: 1;
     bits_t            liter_value: 1;
     bits_t            surrogate_pairs: 1;
     bits_t            valid_utf8: 1;
