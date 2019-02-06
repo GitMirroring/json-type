@@ -189,7 +189,7 @@ size_t json_timeval_to_usecs(
 
 #ifndef JSON_NO_LIB_MAIN
 
-const char json_interp[]
+JSON_API const char json_interp[]
     __attribute__((section(".interp"))) =
     CONFIG_DYNAMIC_LINKER;
 

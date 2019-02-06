@@ -22,8 +22,9 @@ CFLAGS := -Wall -Wextra \
           -std=${GCC_STD} -g -I. -I.. \
           -fPIC -fvisibility=hidden \
           -DPROGRAM=${PROGRAM}
-LDFLAGS := -Wl,-L${LD_LIBRARY_PATH} \
-           -Wl,--rpath-link=${LD_LIBRARY_PATH} \
+LDFLAGS := -fdata-sections \
+           -ffunction-sections \
+           -Wl,--gc-sections \
            -Wl,--entry=json_main \
            -Wl,--export-dynamic \
            -shared

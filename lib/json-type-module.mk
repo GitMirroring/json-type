@@ -30,6 +30,7 @@ GCC_STD := gnu99
 CFLAGS := -Wall -Wextra -std=${GCC_STD} \
           -I${JSON_TYPE_HOME} -I${JSON_TYPE_HOME}/lib \
           -fPIC -fvisibility=hidden -g -shared \
+          -fdata-sections -ffunction-sections -Wl,--gc-sections \
           -Wl,--entry=${subst -,_,${MODULE}}_main \
           -DMODULE=${subst -,_,${MODULE}} \
           -DMODULE_DEF=\"${MODULE}.def\" \

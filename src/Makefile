@@ -25,7 +25,10 @@ CFLAGS := -Wall -Wextra \
           -std=${GCC_STD} -g -I.. -I. \
           -DPROGRAM=${PROGRAM} \
           -DLIBRARY=${LIBRARY}
-LDFLAGS := -Wl,-L=${LIB_HOME} \
+LDFLAGS := -fdata-sections \
+           -ffunction-sections \
+           -Wl,--gc-sections \
+           -Wl,-L=${LIB_HOME} \
            -Wl,-rpath=. \
            -Wl,-rpath-link=${LIB_HOME} \
            -l:${LIBRARY} \

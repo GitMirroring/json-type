@@ -50,7 +50,7 @@ JSON_API const struct json_type_def_t* MODULE_GET_TYPE_DEF(void)
 
 #ifdef CONFIG_DYNAMIC_LINKER
 
-const char MODULE_INTERP[]
+JSON_API const char MODULE_INTERP[]
     __attribute__((section(".interp"))) =
     CONFIG_DYNAMIC_LINKER;
 

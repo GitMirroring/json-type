@@ -20,6 +20,7 @@ PROGRAM := bit-set
 GCC_STD := gnu99
 CFLAGS := -Wall -Wextra \
           -std=${GCC_STD} -g -I. -I.. \
+          -fdata-sections -ffunction-sections -Wl,--gc-sections \
           -fPIC -fvisibility=hidden \
           -DPROGRAM=${PROGRAM} \
           -DMAIN
