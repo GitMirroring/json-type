@@ -24,6 +24,28 @@
 --------------------------------------------------------------------------------
 
 $ date
+Tue Nov 27 20:06:07 EET 2018
+
+# stev: BUG: the expected error position is 1:70:
+$ json -V -Tc <<< '{"type":"dict","args":[{"name":"\tfoo","type":"null"}],"expr":"`\tfoo"}'
+json: error: <stdin>:1:69: meta error: invalid dict expression: unexpected end of expression
+json: error: <stdin>:1:69: o","type":"null"}],"expr":"`\\tfoo"}
+json: error: <stdin>:1:69:                                  ^
+# stev: BUG: the expected error position is 1:74:
+$ json -V -Tc <<< '{"type":"dict","args":[{"name":"\t\tfoo","type":"null"}],"expr":"`\t\tfoo"}'
+json: error: <stdin>:1:72: meta error: invalid dict expression: unexpected end of expression
+json: error: <stdin>:1:72: ","type":"null"}],"expr":"`\\t\\tfoo"}
+json: error: <stdin>:1:72:                                   ^
+# stev: BUG: the expected error position is 1:78:
+$ json -V -Tc <<< '{"type":"dict","args":[{"name":"\t\t\tfoo","type":"null"}],"expr":"`\t\t\tfoo"}'
+json: error: <stdin>:1:75: meta error: invalid dict expression: unexpected end of expression
+json: error: <stdin>:1:75: ,"type":"null"}],"expr":"`\\t\\t\\tfoo"}
+json: error: <stdin>:1:75:                                    ^
+$
+
+--------------------------------------------------------------------------------
+
+$ date
 Thu Apr 26 10:52:44 EEST 2018
 
 # stev: note that this entry is a refined version of that above which is dated
