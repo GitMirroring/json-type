@@ -637,6 +637,8 @@ static void usage(void)
         "                                 otherwise do not (default not)\n"
         "     --[no-]newline-sep        separate the top values on terse JSON print outs\n"
         "                                 by newline or otherwise do not (default not)\n"
+        "     --[no-]warning            print out warning reports on stderr or otherwise\n"
+        "                                 do not (default do)\n"
         "     --[no-]error              print out error reports on stderr or otherwise\n"
         "                                 do not (default do); note that reporting the\n"
         "                                 fatal errors on stderr is never suppressed\n"
@@ -932,6 +934,7 @@ static void dump_options(const struct options_t* opts)
         "quote-text:                    %s\n"
         "trim-spaces:                   %s\n"
         "newline-sep:                   %s\n"
+        "no-warning:                    %s\n"
         "no-error:                      %s\n"
         "verbose:                       %s\n"
 #undef  CASE
@@ -978,6 +981,7 @@ static void dump_options(const struct options_t* opts)
         NOYES(quote_text),
         NOYES(trim_spaces),
         NOYES(newline_sep),
+        NOYES(no_warning),
         NOYES(no_error),
         NOYES(verbose),
 #undef  CASE
@@ -1456,6 +1460,7 @@ const struct options_t* options(int argc, char* argv[])
         .quote_text       = false,
         .trim_spaces      = false,
         .newline_sep      = false,
+        .no_warning       = false,
         .no_error         = false,
         .verbose          = false,
 #undef  CASE
@@ -1516,6 +1521,7 @@ const struct options_t* options(int argc, char* argv[])
 #include "opt-sizes.def"
 
         newline_sep_opt      = 128,
+        no_warning_opt,
         no_error_opt,
         dump_opts_opt,
 
@@ -1536,6 +1542,7 @@ const struct options_t* options(int argc, char* argv[])
         no_quote_text_opt,
         no_trim_spaces_opt,
         no_newline_sep_opt,
+        no_no_warning_opt,
         no_no_error_opt,
         no_verbose_opt,
 
@@ -1608,6 +1615,8 @@ const struct options_t* options(int argc, char* argv[])
         { "no-newline-sep",         0,       0, no_newline_sep_opt },
         { "dump-options",           0,       0, dump_opts_opt },
         { "version",                0,       0, version_opt },
+        { "warning",                0,       0, no_no_warning_opt },
+        { "no-warning",             0,       0, no_warning_opt },
         { "error",                  0,       0, no_no_error_opt },
         { "no-error",               0,       0, no_error_opt },
         { "verbose",                0,       0, verbose_opt },
@@ -1819,6 +1828,12 @@ const struct options_t* options(int argc, char* argv[])
         case version_opt:
             bits.version = true;
             break;
+        case no_warning_opt:
+            opts.no_warning = true;
+            break;
+        case no_no_warning_opt:
+            opts.no_warning = false;
+            break;
         case no_error_opt:
             opts.no_error = true;
             break;
@@ -1950,7 +1965,7 @@ const struct options_t* options(int argc, char* argv[])
             opts.sizes_error_buf_max);
 
     if (opts.object == OBJ_JSON_TYPELIB &&
-        opts.multi_obj)
+        opts.multi_obj && !opts.no_warning)
         warning("`-m|--multi-object' is ignored when "
             "given along with `-T|--typelib-func'");
 

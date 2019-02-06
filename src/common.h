@@ -214,6 +214,7 @@ struct options_t
     bits_t            quote_text: 1;
     bits_t            trim_spaces: 1;
     bits_t            newline_sep: 1;
+    bits_t            no_warning: 1;
     bits_t            no_error: 1;
     bits_t            verbose: 1;
 
