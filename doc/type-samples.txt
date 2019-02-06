@@ -374,7 +374,7 @@ which 'json' validates the input.
 
 The second invocation of 'json' does give the name of the respective definition:
 that is 'commits'. Note that instead of using `-t doc/github.json:commits', the
-initial command line can be made to work by only adding the option `-Ncommits'.
+initial command line can be made to work by only adding the option `-ncommits'.
 
 Next, let's see the list of the most recent 100 commit messages obtained using
 the action option `-J|--json2':

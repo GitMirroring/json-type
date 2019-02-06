@@ -28,15 +28,15 @@ u=""
 
 diff -u$u -L 88.old <(echo \
 '$ json() { LD_LIBRARY_PATH=../lib ../src/json --verbose "$@" <<< '\'''\''; }
-$ json -d '\''"boolean"'\'' -Nfoo
+$ json -d '\''"boolean"'\'' -nfoo
 json: error: <text>: type lib error: library error: type name '\''foo'\'' not available
-command failed: json -d '\''"boolean"'\'' -Nfoo
-$ json -d '\''[{"name":"foo","type":"boolean"}]'\'' -Nbar
+command failed: json -d '\''"boolean"'\'' -nfoo
+$ json -d '\''[{"name":"foo","type":"boolean"}]'\'' -nbar
 json: error: <text>: type lib error: library error: type def '\''bar'\'' not found
-command failed: json -d '\''[{"name":"foo","type":"boolean"}]'\'' -Nbar
-$ json -d '\''[{"name":"foo","type":"boolean"}]'\'' -N
+command failed: json -d '\''[{"name":"foo","type":"boolean"}]'\'' -nbar
+$ json -d '\''[{"name":"foo","type":"boolean"}]'\'' -n
 json: error: <text>: type lib error: library error: type name not specified
-command failed: json -d '\''[{"name":"foo","type":"boolean"}]'\'' -N
+command failed: json -d '\''[{"name":"foo","type":"boolean"}]'\'' -n
 $ json -d '\''[{"name":"foo","type":"boolean"}]'\''
 json: error: <text>: type lib error: library error: type name not specified
 command failed: json -d '\''[{"name":"foo","type":"boolean"}]'\'''
@@ -45,17 +45,17 @@ echo '$ json() { LD_LIBRARY_PATH=../lib ../src/json --verbose "$@" <<< '\'''\'';
 json() { LD_LIBRARY_PATH=../lib ../src/json --verbose "$@" <<< ''; } 2>&1 ||
 echo 'command failed: json() { LD_LIBRARY_PATH=../lib ../src/json --verbose "$@" <<< '\'''\''; }'
 
-echo '$ json -d '\''"boolean"'\'' -Nfoo'
-json -d '"boolean"' -Nfoo 2>&1 ||
-echo 'command failed: json -d '\''"boolean"'\'' -Nfoo'
+echo '$ json -d '\''"boolean"'\'' -nfoo'
+json -d '"boolean"' -nfoo 2>&1 ||
+echo 'command failed: json -d '\''"boolean"'\'' -nfoo'
 
-echo '$ json -d '\''[{"name":"foo","type":"boolean"}]'\'' -Nbar'
-json -d '[{"name":"foo","type":"boolean"}]' -Nbar 2>&1 ||
-echo 'command failed: json -d '\''[{"name":"foo","type":"boolean"}]'\'' -Nbar'
+echo '$ json -d '\''[{"name":"foo","type":"boolean"}]'\'' -nbar'
+json -d '[{"name":"foo","type":"boolean"}]' -nbar 2>&1 ||
+echo 'command failed: json -d '\''[{"name":"foo","type":"boolean"}]'\'' -nbar'
 
-echo '$ json -d '\''[{"name":"foo","type":"boolean"}]'\'' -N'
-json -d '[{"name":"foo","type":"boolean"}]' -N 2>&1 ||
-echo 'command failed: json -d '\''[{"name":"foo","type":"boolean"}]'\'' -N'
+echo '$ json -d '\''[{"name":"foo","type":"boolean"}]'\'' -n'
+json -d '[{"name":"foo","type":"boolean"}]' -n 2>&1 ||
+echo 'command failed: json -d '\''[{"name":"foo","type":"boolean"}]'\'' -n'
 
 echo '$ json -d '\''[{"name":"foo","type":"boolean"}]'\'''
 json -d '[{"name":"foo","type":"boolean"}]' 2>&1 ||

@@ -558,7 +558,7 @@ static void usage(void)
         "  -R|--terse-print               tersely the input JSON objects; otherwise\n"
         "  -Y|--type-print                build the AST of the JSON input and print\n"
         "  -A|--ast-print                 out either its type object or the AST or\n"
-        "  -F|--from-ast-print            reprint prettily from AST the JSON input\n"
+        "  -M|--from-ast-print            reprint prettily from AST the JSON input\n"
         "  -T|--typelib-func [NAME]     run 'json-typelib' on the input typelib for\n"
         "                                 the named function:\n"
         "                                   v|validate    check the validity of input;\n"
@@ -583,13 +583,13 @@ static void usage(void)
         "the options are:\n"
         "  -d|--type-def TYPE           use the specified type definition or library for\n"
         "  -t|--type-lib FILE[:NAME]      type checking the JSON input or, otherwise, do\n"
-        "  -N|--type-name [NAME]          not check the input for types at all (default);\n"
+        "  -n|--type-name [NAME]          not check the input for types at all (default);\n"
         "     --no-type-check             the optional name specifies which type to use\n"
         "                                 in case the def/library is made of an array\n"
         "                                 of named types instead of just a sole type;\n"
         "                                 type checking doesn't apply yet to the AST\n"
         "                                 options `-Y|--type-print', `-A|--ast-print'\n"
-        "                                 and `-F|--from-ast-print'\n"
+        "                                 and `-M|--from-ast-print'\n"
         "  -i|--input-file FILE         take input from the named file (default: '-')\n"
 #undef  CASE
 #define CASE(type, id, name, pad, letter, desc, help, min, max, def) \
@@ -605,7 +605,7 @@ static void usage(void)
         "                                 with `-c|--escape-utf8', generates surrogate pairs\n"
         "                                 in the strings produced by `-P|--pretty-print',\n"
         "                                 `-R|--terse-print', `Y|--type-print',\n"
-        "                                 `-A|--ast-print' or `F|--from-ast-print'\n"
+        "                                 `-A|--ast-print' or `M|--from-ast-print'\n"
         "  -u|--[no-]valid[ate]-utf8    validate for UTF8 encoding the non-ascii chars\n"
         "                                 in JSON strings (when the action given is any but\n"
         "                                 `-S|--escape-json') or in whole text (when given\n"
@@ -613,7 +613,7 @@ static void usage(void)
         "  -c|--[no-]escape-utf8        escape UTF8 byte sequences or do not (default not)\n"
         "                                 in the strings produced by `-P|--pretty-print',\n"
         "                                 `-R|--terse-print', `Y|--type-print',\n"
-        "                                 `-A|--ast-print' or `F|--from-ast-print'\n"
+        "                                 `-A|--ast-print' or `M|--from-ast-print'\n"
         "  -a|--[no-]ascii-only         enforce JSON strings to contain ASCII chars\n"
         "                                 only or otherwise do not (default not)\n"
         "  -m|--[no-]multi-object       allow multiple JSON objects on input or\n"
@@ -626,7 +626,7 @@ static void usage(void)
         "                                 or 'ignore' for ignoring the signal altogether\n"
         "                                 (the default is 'error'); option `-p' cuts short\n"
         "                                 the long option `--sigpipe-action=no-error'\n"
-        "  -Q|--[no-]quote-text         print out double quote chars surrounding the\n"
+        "  -q|--[no-]quote-text         print out double quote chars surrounding the\n"
         "                                 text produced by action `-S|--escape-json'\n"
         "                                 or otherwise do not (default not)\n"
         "  -r|--[no-]trim-spaces        trim out heading and trailing space chars in the\n"
@@ -1476,7 +1476,7 @@ const struct options_t* options(int argc, char* argv[])
         // stev: actions:
         quiet_parser_act     = 'O',
         echo_parser_act      = 'E',
-        from_ast_printer_act = 'F',
+        from_ast_printer_act = 'M',
         pretty_printer_act   = 'P',
         terse_printer_act    = 'R',
         type_printer_act     = 'Y',
@@ -1489,7 +1489,7 @@ const struct options_t* options(int argc, char* argv[])
         // stev: options:
         type_def_opt         = 'd',
         type_lib_opt         = 't',
-        type_name_opt        = 'N',
+        type_name_opt        = 'n',
         input_file_opt       = 'i',
         sigpipe_act_opt      = 'p',
         empty_input_opt      = 'y',
@@ -1500,7 +1500,7 @@ const struct options_t* options(int argc, char* argv[])
         ascii_only_opt       = 'a',
         multi_obj_opt        = 'm',
         print_dots_opt       = 'o',
-        quote_text_opt       = 'Q',
+        quote_text_opt       = 'q',
         trim_spaces_opt      = 'r',
         version_opt          = 'v',
         verbose_opt          = 'V',
@@ -1630,12 +1630,12 @@ const struct options_t* options(int argc, char* argv[])
     };
     static const char short_opts[] =
         ":"
-        "AEFJOPRST::Y"
+        "AEJMOPRST::Y"
 #undef  CASE
 #define CASE(type, id, name, pad, letter, desc, help, min, max, def) \
         ARG_LETTER(letter)
 #include "opt-sizes.def"
-        "acd:i:lmN::oprQst:uvVy";
+        "acd:i:lmn::opqrst:uvVy";
 
     struct bits_opts_t {
         bits_t dump: 1;
