@@ -430,6 +430,12 @@ static void lib_version_check(void)
 #error "JSON_VERSION has an invalid value"
 #endif
 
+#ifndef JSON_DEBUG
+#define JSON_DEBUG_STATE "disabled"
+#else
+#define JSON_DEBUG_STATE "enabled"
+#endif
+
 static void version(void)
 {
     struct lib_version_t v;
@@ -441,18 +447,13 @@ static void version(void)
         "%s: %s: version: %u.%u.%u\n"
         "%s: %s: build: %s\n"
         "%s: %s: path: %s\n"
-        "%s: %s: JSON_DEBUG is %sabled\n\n%s",
+        "%s: %s: JSON_DEBUG is " JSON_DEBUG_STATE "\n\n%s",
         program, verdate,
         program, library, v.major, v.minor, v.patch,
         program, library, v.build,
         program, library, v.rpath
             ? v.rpath : "???",
         program, library,
-#ifdef JSON_DEBUG
-        "en",
-#else
-        "dis",
-#endif
         license
     );
 

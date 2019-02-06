@@ -193,6 +193,12 @@ JSON_API const char json_interp[]
     __attribute__((section(".interp"))) =
     CONFIG_DYNAMIC_LINKER;
 
+#ifndef JSON_DEBUG
+#define JSON_DEBUG_STATE "disabled"
+#else
+#define JSON_DEBUG_STATE "enabled"
+#endif
+
 void json_main(void)
     NORETURN;
 
@@ -208,17 +214,11 @@ void json_main(void)
     fprintf(stdout,
         "%s: version: %u.%u.%u\n"
         "%s: build: %s\n"
-        "%s: JSON_DEBUG is %sabled\n\n%s",
+        "%s: JSON_DEBUG is " JSON_DEBUG_STATE "\n\n%s",
         program, v.major, v.minor, v.patch,
         program, b,
         program,
-#ifdef JSON_DEBUG
-        "en",
-#else
-        "dis",
-#endif
-        license
-    );
+        license);
     fflush(stdout);
 
     _exit(0);
