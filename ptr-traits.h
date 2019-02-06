@@ -107,6 +107,34 @@
         TYPEOF_IS(x, uchar_t)   \
     )
 
+#define PTR_XCHAR_TO_YCHAR_CAST_(x, y, p, q) \
+    (                                        \
+        STATIC(                              \
+            TYPEOF_IS(p, q x*) ||            \
+            TYPEOF_IS(p, q x[])),            \
+        (q y*) (p)                           \
+    )
+#define PTR_CHAR_CAST_(p, q) \
+    PTR_XCHAR_TO_YCHAR_CAST_(uchar_t, char, p, q)
+#define PTR_UCHAR_CAST_(p, q) \
+    PTR_XCHAR_TO_YCHAR_CAST_(char, uchar_t, p, q)
+
+// stev: cast 'uchar_t const*' to 'char const*'
+#define PTR_CHAR_CAST_CONST(x) \
+    PTR_CHAR_CAST_(x, const)
+
+// stev: cast 'uchar_t*' to 'char*'
+#define PTR_CHAR_CAST(x) \
+    PTR_CHAR_CAST_(x, )
+
+// stev: cast 'char const*' to 'uchar_t const*'
+#define PTR_UCHAR_CAST_CONST(x) \
+    PTR_UCHAR_CAST_(x, const)
+
+// stev: cast 'char*' to 'uchar_t*'
+#define PTR_UCHAR_CAST(x) \
+    PTR_UCHAR_CAST_(x, )
+
 #define ARRAY_SIZE(a) (sizeof(a) / sizeof((a)[0]))
 
 #define ARRAY_INDEX(a, i)                  \
