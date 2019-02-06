@@ -1722,7 +1722,7 @@ enum json_parse_status_t json_parse_done(struct json_obj_t* obj)
     if (JSON_STATUS_IS(ok))
         return JSON_PARSE_RETURN(json_do_parse(obj, NULL, 0, true));
     else
-         return JSON_PARSE_RETURN(JSON_CURRENT_STATUS());
+        return JSON_PARSE_RETURN(JSON_CURRENT_STATUS());
 }
 
 struct json_obj_t* json_obj_create(
