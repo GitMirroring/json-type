@@ -171,5 +171,18 @@ size_t json_timeval_subtract(
 size_t json_timeval_to_usecs(
     const struct timeval*);
 
+size_t json_text_count(
+    const uchar_t* buf, size_t len,
+    uchar_t ch);
+
+#define json_text_pos_t json_error_pos_t
+
+struct json_text_pos_t;
+
+size_t json_text_update_pos(
+    struct json_text_pos_t* pos,
+    const uchar_t* buf,
+    size_t len);
+
 #endif/*__COMMON_H*/
 

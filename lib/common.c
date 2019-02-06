@@ -17,9 +17,11 @@
 
 #include "config.h"
 
+#define _GNU_SOURCE
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdarg.h>
+#include <string.h>
 
 #if !defined(CONFIG_DYNAMIC_LINKER) && \
     !defined(JSON_NO_LIB_MAIN)
@@ -28,10 +30,12 @@
 
 #ifndef JSON_NO_LIB_MAIN
 #include <unistd.h>
-#include "json.h"
 #endif
 
+#include "json.h"
+
 #include "int-traits.h"
+#include "ptr-traits.h"
 #include "common.h"
 
 static const char program[] = STRINGIFY(PROGRAM);
@@ -185,6 +189,54 @@ size_t json_timeval_to_usecs(
 
     ASSERT_SIZE_ADD_NO_OVERFLOW(s, u);
     return s + u;
+}
+
+size_t json_text_count(
+    const uchar_t* buf, size_t len,
+    uchar_t ch)
+{
+    const uchar_t *b = buf, *p;
+    size_t l = len, n = 0, d;
+
+    while ((p = memchr(b, ch, l))) {
+        d = PTR_DIFF(p + 1, b);
+        SIZE_SUB_EQ(l, d);
+        b = p + 1;
+        n ++;
+    }
+
+    return n;
+}
+
+size_t json_text_update_pos(
+    struct json_text_pos_t* pos,
+    const uchar_t* buf,
+    size_t len)
+{
+    const uchar_t* p;
+    size_t n;
+
+    if (!(n = json_text_count(
+                buf, len, '\n'))) {
+        ASSERT_SIZE_ADD_NO_OVERFLOW(
+            pos->col, len);
+        pos->col += len;
+    }
+    else {
+        ASSERT_SIZE_ADD_NO_OVERFLOW(
+            pos->line, n);
+        pos->line += n;
+
+        p = memrchr(buf, '\n', len);
+        ASSERT(p != NULL);
+
+        n = PTR_DIFF(p, buf);
+        ASSERT(n < len);
+
+        pos->col = len - n;
+    }
+
+    return n;
 }
 
 #ifndef JSON_NO_LIB_MAIN
