@@ -17,7 +17,7 @@
 # 
 --- lib/Makefile
 +++ lib/Makefile
-@@ -19,6 +19,8 @@
+@@ -21,6 +21,8 @@
  
  GCC_STD := gnu99
  CFLAGS := -Wall -Wextra \
@@ -55,8 +55,8 @@
 +          -Wno-gnu-designator \
 +          -Wno-tautological-constant-out-of-range-compare \
            -std=${GCC_STD} -g -I. -I.. \
+           -fdata-sections -ffunction-sections -Wl,--gc-sections \
            -fPIC -fvisibility=hidden \
-           -DPROGRAM=${PROGRAM} \
 --- lib/common.h
 +++ lib/common.h
 @@ -111,17 +111,16 @@
@@ -108,8 +108,8 @@
 +          -Wno-gnu-designator \
 +          -Wno-tautological-constant-out-of-range-compare \
            -std=${GCC_STD} -g -I. -I.. \
+           -fdata-sections -ffunction-sections -Wl,--gc-sections \
            -fPIC -fvisibility=hidden \
-           -DPROGRAM=${PROGRAM} \
 --- src/Makefile
 +++ src/Makefile
 @@ -22,6 +22,8 @@
@@ -123,7 +123,7 @@
            -DLIBRARY=${LIBRARY}
 --- src/common.c
 +++ src/common.c
-@@ -189,11 +189,14 @@
+@@ -192,11 +192,14 @@
  void pos_error_header(
      const char* file, size_t line, size_t col)
  {
@@ -140,7 +140,7 @@
  void pos_error(
 --- src/common.h
 +++ src/common.h
-@@ -86,17 +86,16 @@
+@@ -88,17 +88,16 @@
      do {} while (0)
  #endif
  
