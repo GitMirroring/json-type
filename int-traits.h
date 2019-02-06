@@ -130,12 +130,14 @@
         (size_t) (x);                                         \
     })
 
-#define INT_AS_SIZE(x)                                      \
+#define INT_AS_SIZE_(m, x)                                  \
     ({                                                      \
         STATIC(TYPE_SIGNED_INT_MAX(TYPEOF(x)) <= SIZE_MAX); \
-        ASSERT((x) >= 0);                                   \
+        m((x) >= 0);                                        \
         (size_t) (x);                                       \
     })
+#define VERIFY_INT_AS_SIZE(x) INT_AS_SIZE_(VERIFY, x)
+#define INT_AS_SIZE(x)        INT_AS_SIZE_(ASSERT, x)
 
 #define SIZE_AS_INT(x)               \
     ({                               \
