@@ -29,6 +29,7 @@ enum json_intf_type_t
     json_ast_intf_type,
     json_type_intf_type,
     json_type_lib_intf_type,
+    json_filter_lib_intf_type,
     json_esc_intf_type
 };
 
@@ -37,15 +38,16 @@ struct json_intf_t
     enum json_intf_type_t type;
 
     union {
-        struct json_obj_t*      obj;
-        struct json_ast_t*      ast;
-        struct json_type_t*     type;
-        struct json_type_lib_t* type_lib;
-        struct json_esc_t*      esc;
+        struct json_obj_t*        obj;
+        struct json_ast_t*        ast;
+        struct json_type_t*       type;
+        struct json_type_lib_t*   type_lib;
+        struct json_filter_lib_t* filter_lib;
+        struct json_esc_t*        esc;
     } ptr;
 
     void (*config_set_param)(struct json_intf_t*,
-        enum json_config_param_t, bool);
+        enum json_intf_config_param_t, bool);
     enum json_parse_status_t (*parse)(struct json_intf_t*,
         const uchar_t*, size_t);
     enum json_parse_status_t (*parse_done)(struct json_intf_t*);
@@ -61,6 +63,41 @@ struct json_intf_t
 #endif
     void (*destroy)(struct json_intf_t*);
 };
+
+enum {
+    json_intf_basic_first_param = json_intf_allow_empty_input_config,
+    json_intf_basic_last_param = json_intf_quote_text_config,
+    json_intf_filter_first_param = json_intf_verbose_error_config,
+    json_intf_filter_last_param = json_intf_verbose_error_config,
+};
+
+#define JSON_INTF_ASSERT_PARAM_(c, p, w)           \
+    ASSERT(param c (enum json_intf_config_param_t) \
+        json_intf_ ## p ## _ ## w ## _param)
+
+#define JSON_INTF_ASSERT_LAST_(p) \
+    JSON_INTF_ASSERT_PARAM_(<=, p, last)
+#define JSON_INTF_ASSERT_FIRST_(p) \
+    JSON_INTF_ASSERT_PARAM_(>=, p, first)
+
+#define JSON_INTF_ASSERT_FIRST_BASIC_()          \
+    (                                            \
+        STATIC(TYPEOF_IS_UNSIGNED_INT(param)),   \
+        STATIC(json_intf_basic_first_param == 0) \
+    )
+#define JSON_INTF_ASSERT_FIRST_FILTER_() \
+    JSON_INTF_ASSERT_FIRST_(filter)
+
+#define JSON_INTF_PARAM_(m, p)                   \
+    ({                                           \
+        JSON_INTF_ASSERT_LAST_(p);               \
+        JSON_INTF_ASSERT_FIRST_ ## m();          \
+        param - json_intf_ ## p ## _first_param; \
+    })
+#define JSON_INTF_BASIC_PARAM() \
+    JSON_INTF_PARAM_(BASIC_, basic)
+#define JSON_INTF_FILTER_PARAM() \
+    JSON_INTF_PARAM_(FILTER_, filter)
 
 #define JSON_INTF_OP_ERROR(r)                    \
     ({                                           \
@@ -81,38 +118,51 @@ struct json_intf_t
     })
 
 static void json_intf_config_set_param_obj(
-    struct json_intf_t* intf, enum json_config_param_t param,
+    struct json_intf_t* intf, enum json_intf_config_param_t param,
     bool val)
 {
-    json_config_set_param(JSON_INTF_OBJ(obj), param, val);
+    json_config_set_param(
+        JSON_INTF_OBJ(obj), JSON_INTF_BASIC_PARAM(), val);
 }
 
 static void json_intf_config_set_param_ast(
-    struct json_intf_t* intf, enum json_config_param_t param,
+    struct json_intf_t* intf, enum json_intf_config_param_t param,
     bool val)
 {
-    json_ast_config_set_param(JSON_INTF_OBJ(ast), param, val);
+    json_ast_config_set_param(
+        JSON_INTF_OBJ(ast), JSON_INTF_BASIC_PARAM(), val);
 }
 
 static void json_intf_config_set_param_type(
-    struct json_intf_t* intf, enum json_config_param_t param,
+    struct json_intf_t* intf, enum json_intf_config_param_t param,
     bool val)
 {
-    json_type_config_set_param(JSON_INTF_OBJ(type), param, val);
+    json_type_config_set_param(
+        JSON_INTF_OBJ(type), JSON_INTF_BASIC_PARAM(), val);
 }
 
 static void json_intf_config_set_param_type_lib(
-    struct json_intf_t* intf UNUSED, enum json_config_param_t param UNUSED,
+    struct json_intf_t* intf UNUSED,
+    enum json_intf_config_param_t param UNUSED,
     bool val UNUSED)
 {
     // stev: nop!
 }
 
-static void json_intf_config_set_param_esc(
-    struct json_intf_t* intf, enum json_config_param_t param,
+static void json_intf_config_set_param_filter_lib(
+    struct json_intf_t* intf, enum json_intf_config_param_t param,
     bool val)
 {
-    json_esc_config_set_param(JSON_INTF_OBJ(esc), param, val);
+    json_filter_lib_config_set_param(
+        JSON_INTF_OBJ(filter_lib), JSON_INTF_FILTER_PARAM(), val);
+}
+
+static void json_intf_config_set_param_esc(
+    struct json_intf_t* intf, enum json_intf_config_param_t param,
+    bool val)
+{
+    json_esc_config_set_param(
+        JSON_INTF_OBJ(esc), JSON_INTF_BASIC_PARAM(), val);
 }
 
 static enum json_parse_status_t json_intf_parse_obj(
@@ -137,6 +187,13 @@ static enum json_parse_status_t json_intf_parse_type_lib(
     struct json_intf_t* intf, const uchar_t* buf, size_t len)
 {
     return json_type_lib_parse(JSON_INTF_OBJ(type_lib), buf, len);
+}
+
+static enum json_parse_status_t json_intf_parse_filter_lib(
+    struct json_intf_t* intf UNUSED, const uchar_t* buf UNUSED,
+    size_t len UNUSED)
+{
+    return JSON_INTF_OP_ERROR(json_parse_status_ok);
 }
 
 static enum json_parse_status_t json_intf_parse_esc(
@@ -169,6 +226,12 @@ static enum json_parse_status_t json_intf_parse_done_type_lib(
     return json_type_lib_parse_done(JSON_INTF_OBJ(type_lib));
 }
 
+static enum json_parse_status_t json_intf_parse_done_filter_lib(
+    struct json_intf_t* intf UNUSED)
+{
+    return JSON_INTF_OP_ERROR(json_parse_status_ok);
+}
+
 static enum json_parse_status_t json_intf_parse_done_esc(
     struct json_intf_t* intf)
 {
@@ -199,6 +262,12 @@ static bool json_intf_get_is_error_type_lib(
     return json_type_lib_get_is_error(JSON_INTF_OBJ(type_lib));
 }
 
+static bool json_intf_get_is_error_filter_lib(
+    struct json_intf_t* intf)
+{
+    return json_filter_lib_get_is_error(JSON_INTF_OBJ(filter_lib));
+}
+
 static bool json_intf_get_is_error_esc(
     struct json_intf_t* intf)
 {
@@ -224,6 +293,12 @@ static struct json_text_pos_t json_intf_get_token_pos_type(
 }
 
 static struct json_text_pos_t json_intf_get_token_pos_type_lib(
+    struct json_intf_t* intf UNUSED)
+{
+    return JSON_INTF_OP_ERROR(((struct json_text_pos_t) {0, 0}));
+}
+
+static struct json_text_pos_t json_intf_get_token_pos_filter_lib(
     struct json_intf_t* intf UNUSED)
 {
     return JSON_INTF_OP_ERROR(((struct json_text_pos_t) {0, 0}));
@@ -259,6 +334,12 @@ static const uchar_t* json_intf_get_token_delim_type_lib(
     return JSON_INTF_OP_ERROR(NULL);
 }
 
+static const uchar_t* json_intf_get_token_delim_filter_lib(
+    struct json_intf_t* intf UNUSED)
+{
+    return JSON_INTF_OP_ERROR(NULL);
+}
+
 static const uchar_t* json_intf_get_token_delim_esc(
     struct json_intf_t* intf UNUSED)
 {
@@ -287,6 +368,12 @@ static struct json_error_pos_t json_intf_get_error_pos_type_lib(
     struct json_intf_t* intf)
 {
     return json_type_lib_get_error_pos(JSON_INTF_OBJ(type_lib));
+}
+
+static struct json_error_pos_t json_intf_get_error_pos_filter_lib(
+    struct json_intf_t* intf)
+{
+    return json_filter_lib_get_error_pos(JSON_INTF_OBJ(filter_lib));
 }
 
 static struct json_error_pos_t json_intf_get_error_pos_esc(
@@ -319,6 +406,12 @@ static const struct json_file_info_t* json_intf_get_error_file_type_lib(
     return json_type_lib_get_error_file(JSON_INTF_OBJ(type_lib));
 }
 
+static const struct json_file_info_t* json_intf_get_error_file_filter_lib(
+    struct json_intf_t* intf)
+{
+    return json_filter_lib_get_error_file(JSON_INTF_OBJ(filter_lib));
+}
+
 static const struct json_file_info_t* json_intf_get_error_file_esc(
     struct json_intf_t* intf)
 {
@@ -347,6 +440,12 @@ static void json_intf_print_error_desc_type_lib(
     struct json_intf_t* intf, FILE* file)
 {
     json_type_lib_print_error_desc(JSON_INTF_OBJ(type_lib), file);
+}
+
+static void json_intf_print_error_desc_filter_lib(
+    struct json_intf_t* intf, FILE* file)
+{
+    json_filter_lib_print_error_desc(JSON_INTF_OBJ(filter_lib), file);
 }
 
 static void json_intf_print_error_desc_esc(
@@ -381,6 +480,12 @@ static void json_intf_print_error_debug_type_lib(
     json_type_lib_print_error_debug(JSON_INTF_OBJ(type_lib), file);
 }
 
+static void json_intf_print_error_debug_filter_lib(
+    struct json_intf_t* intf UNUSED, FILE* file UNUSED)
+{
+    // stev: nop
+}
+
 static void json_intf_print_error_debug_esc(
     struct json_intf_t* intf, FILE* file)
 {
@@ -407,6 +512,11 @@ static void json_intf_destroy_type(struct json_intf_t* intf)
 static void json_intf_destroy_type_lib(struct json_intf_t* intf)
 {
     json_type_lib_destroy(JSON_INTF_OBJ(type_lib));
+}
+
+static void json_intf_destroy_filter_lib(struct json_intf_t* intf)
+{
+    json_filter_lib_destroy(JSON_INTF_OBJ(filter_lib));
 }
 
 static void json_intf_destroy_esc(struct json_intf_t* intf)
@@ -443,9 +553,36 @@ static void json_intf_destroy_esc(struct json_intf_t* intf)
 #define JSON_INTF_INIT_OBJ2(n, c, ...) \
     JSON_INTF_INIT_OBJ_(n, _ ## c, ## __VA_ARGS__)
 
+#define JSON_INTF_MAP_PARAM_(t, n, p)     \
+    (                                     \
+        json_intf_ ## p ## _config ==     \
+        json_intf_ ## t ## _first_param + \
+        json_ ## n ## p ## _config        \
+    )
+#define JSON_INTF_MAP_BASIC_PARAM(p) \
+    JSON_INTF_MAP_PARAM_(basic, , p)
+#define JSON_INTF_MAP_FILTER_PARAM(p) \
+    JSON_INTF_MAP_PARAM_(filter, filter_, p)
+
 static struct json_intf_t* json_intf_create(void)
 {
     struct json_intf_t* intf;
+
+    // stev: verify the mapping of config parameters
+    STATIC(
+        JSON_INTF_MAP_BASIC_PARAM(allow_empty_input) &&
+        JSON_INTF_MAP_BASIC_PARAM(allow_raw_strings) &&
+        JSON_INTF_MAP_BASIC_PARAM(allow_literal_value) &&
+        JSON_INTF_MAP_BASIC_PARAM(allow_multi_objects) &&
+        JSON_INTF_MAP_BASIC_PARAM(allow_surrogate_pairs) &&
+        JSON_INTF_MAP_BASIC_PARAM(disallow_unicode_esc) &&
+        JSON_INTF_MAP_BASIC_PARAM(disallow_non_ascii) &&
+        JSON_INTF_MAP_BASIC_PARAM(validate_utf8) &&
+        JSON_INTF_MAP_BASIC_PARAM(trim_spaces) &&
+        JSON_INTF_MAP_BASIC_PARAM(quote_text) &&
+
+        JSON_INTF_MAP_FILTER_PARAM(verbose_error)
+    );
 
     intf = malloc(sizeof(struct json_intf_t));
     if (intf == NULL)
@@ -531,6 +668,17 @@ struct json_intf_t* json_intf_create_sobj_type_lib(
     return intf;
 }
 
+struct json_intf_t* json_intf_create_filter_lib(
+    const struct options_filter_t* opts)
+{
+    struct json_intf_t* intf;
+
+    intf = json_intf_create();
+    JSON_INTF_INIT_OBJ(filter_lib, opts);
+
+    return intf;
+}
+
 struct json_intf_t* json_intf_create_esc(
     const struct json_esc_sizes_t* sizes)
 {
@@ -549,7 +697,7 @@ void json_intf_destroy(struct json_intf_t* intf)
 }
 
 void json_intf_config_set_param(struct json_intf_t* intf,
-    enum json_config_param_t param, bool val)
+    enum json_intf_config_param_t param, bool val)
 { intf->config_set_param(intf, param, val); }
 
 enum json_parse_status_t json_intf_parse(struct json_intf_t* intf,
@@ -608,6 +756,11 @@ struct json_type_t* json_intf_get_as_type(struct json_intf_t* intf)
 struct json_type_lib_t* json_intf_get_as_type_lib(struct json_intf_t* intf)
 {
     return JSON_INTF_OBJ_AS(type_lib);
+}
+
+struct json_filter_lib_t* json_intf_get_as_filter_lib(struct json_intf_t* intf)
+{
+    return JSON_INTF_OBJ_AS(filter_lib);
 }
 
 struct json_esc_t* json_intf_get_as_esc(struct json_intf_t* intf)

@@ -46,10 +46,11 @@ struct obj_type_t
     obj_run_func_t  run;
 };
 
-enum obj_name_t  {
+enum obj_name_t {
     OBJ_JSON_PARSER,
     OBJ_JSON_PRINTER,
     OBJ_JSON_TYPELIB,
+    OBJ_JSON_FILTERLIB,
     OBJ_JSON_ESCAPE,
     OBJ_JSON2,
 //!!!2JSON	OBJ_2JSON

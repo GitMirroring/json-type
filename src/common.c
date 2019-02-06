@@ -23,6 +23,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdarg.h>
+#include <alloca.h>
 #include <signal.h>
 #include <unistd.h>
 #include <errno.h>
@@ -34,6 +35,7 @@
 #include <link.h>
 
 #include "lib/json.h"
+#include "lib/json-filter.h"
 #include "lib/pretty-print.h"
 #include "lib/su-size.h"
 
@@ -437,6 +439,8 @@ static void lib_version_check(void)
 #define JSON_DEBUG_STATE "enabled"
 #endif
 
+#define FILTER_VERSION VERSION_ID(JSON_FILTER)
+
 static void version(void)
 {
     struct lib_version_t v;
@@ -448,13 +452,15 @@ static void version(void)
         "%s: %s: version: %u.%u.%u\n"
         "%s: %s: build: %s\n"
         "%s: %s: path: %s\n"
-        "%s: %s: JSON_DEBUG is " JSON_DEBUG_STATE "\n\n%s",
+        "%s: %s: JSON_DEBUG is " JSON_DEBUG_STATE "\n"
+        "%s: json filter version: %s\n\n%s",
         program, verdate,
         program, library, v.major, v.minor, v.patch,
         program, library, v.build,
         program, library, v.rpath
             ? v.rpath : "???",
-        program, library,
+        program, library, program,
+        STRINGIFY(FILTER_VERSION),
         license
     );
 
@@ -549,7 +555,7 @@ static void version(void)
 static void usage(void)
 {
     fprintf(stdout,
-        "usage: %s [ACTION|OPTION]... [FILE]\n"
+        "usage: %s [ACTION|OPTION]... [FILE] [-- FILTER_LIB [FILTER_ARG]...]...\n"
         "where actions are specified as:\n"
         "  -O|--parse-only              run 'json-parser': only parse the input or\n"
         "  -E|--echo-parse                parse and echo out verbatim the input\n"
@@ -573,6 +579,13 @@ static void usage(void)
         "                                   d|gen-def     generate the type def code for\n"
         "                                                 the constructed type\n"
         "                                 the default is validate\n"
+        "  -F|--filterlib-exec          run 'json-filterlib': execute the filter library\n"
+        "                                 specified by the first command line argument\n"
+        "                                 group of form `-- FILTER_LIB [FILTER_ARG]...';\n"
+        "                                 if the invoking command line specifies an input\n"
+        "                                 file name (prior to the first `--'), then take\n"
+        "                                 that to be library name and load the library by\n"
+        "                                 passing to it the argument `--help' only\n"
         "  -S|--escape-json             run 'json-escape': produce the JSON-escaped text\n"
         "                                 of the input UTF8 text given\n"
         "  -J|--json2                   run 'json2': flatten the hierarchical structure\n"
@@ -589,6 +602,14 @@ static void usage(void)
         "                                 type checking doesn't apply yet to the AST\n"
         "                                 options `-Y|--type-print', `-A|--ast-print'\n"
         "                                 and `-M|--from-ast-print'\n"
+        "  -f|--[no-]filter-libs        build a JSON input filtering chain using the\n"
+        "                                 specified filter libraries and arguments or,\n"
+        "                                 otherwise, do no filter the input at all;\n"
+        "                                 the filtering chain is specified as a series\n"
+        "                                 of one or more command line arguments groups\n"
+        "                                 of form `-- FILTER_LIB [FILTER_ARG]...'; the\n"
+        "                                 filtering series is placed immediately after\n"
+        "                                 the main program's command line arguments\n"
         "  -i|--input-file FILE         take input from the named file (default: '-')\n"
 #undef  CASE
 #define CASE(type, id, name, pad, letter, desc, help, min, max, def) \
@@ -684,14 +705,63 @@ static void usage_sizes(void)
     su_size_print_sizes(params, ARRAY_SIZE(params), stdout);
 }
 
+static char* dump_filters(
+    const struct options_filter_t* filters,
+    size_t n_filters, const char* name)
+{
+    const size_t m = TYPE_DIGITS10(size_t) + 1;
+    const struct options_filter_t* p;
+    size_t i, n = 0, l, s = 2;
+    const size_t w = 31;
+    char *b = NULL, *d;
+    FILE* f;
+
+    l = strlen(name);
+
+    f = open_memstream(&b, &n);
+    VERIFY(f != NULL);
+
+    if (n_filters == 0) {
+        fprintf(f, "%s:%*s-\n", name, w - 1  > l
+            ? SIZE_AS_INT((w - 1) - l) : 0, "");
+
+        goto done;
+    }
+
+    SIZE_ADD_EQ(s, l);
+    SIZE_ADD_EQ(s, m);
+    d = alloca(s);
+
+    for (i = 0,
+         p = filters;
+         i < n_filters;
+         i ++,
+         p ++) {
+        int c;
+
+        c = snprintf(d, s, "%s[%zu]", name, i);
+        n = VERIFY_INT_AS_SIZE(c);
+        ASSERT(n < s);
+
+        pretty_print_strings(
+            f, PTR_PTR_CAST(p->argv, char),
+            p->argc, d, w, 0);
+    }
+
+done:
+    fclose(f);
+    return b;
+}
+
 static void dump_options(const struct options_t* opts)
 {
     static const char* const objects[] = {
-        [OBJ_JSON_PARSER]  = "json-parser",
-        [OBJ_JSON_PRINTER] = "json-printer",
-        [OBJ_JSON_TYPELIB] = "json-typelib",
-        [OBJ_JSON_ESCAPE]  = "json-escape",
-        [OBJ_JSON2]        = "json2"
+        [OBJ_JSON_PARSER]    = "json-parser",
+        [OBJ_JSON_PRINTER]   = "json-printer",
+        [OBJ_JSON_TYPELIB]   = "json-typelib",
+        [OBJ_JSON_FILTERLIB] = "json-filterlib",
+        [OBJ_JSON_ESCAPE]    = "json-escape",
+        [OBJ_JSON2]          = "json2"
 //!!!2JSON		[OBJ_2JSON]        = "2json"
     };
 #undef  CASE
@@ -746,6 +816,15 @@ static void dump_options(const struct options_t* opts)
 #define CASE(type, id, name, pad, letter, desc, help, min, max, def) \
     SU_SIZE(id, type)
 #include "opt-sizes.def"
+    char* b;
+    bool f;
+
+    f = opts->filter_libs ||
+        opts->object == OBJ_JSON_FILTERLIB;
+    b = dump_filters(
+            f ? opts->filters : NULL,
+            f ? opts->n_filters : 0,
+            "filter-libs");
 
     fprintf(stdout,
         "input:                         %s\n"
@@ -756,7 +835,7 @@ static void dump_options(const struct options_t* opts)
         "type-check:                    %s\n"
         "type-def:                      %s\n"
         "type-lib:                      %s\n"
-        "type-name:                     %s\n"
+        "type-name:                     %s\n%s"
         "sigpipe-act:                   %s\n"
         "empty-input:                   %s\n"
         "raw-strings:                   %s\n"
@@ -805,6 +884,7 @@ static void dump_options(const struct options_t* opts)
         NNUL(type_def),
         NNUL(type_lib),
         NNUL(type_name),
+        b != NULL ? b : "",
         NAME(sigpipe_act),
         NOYES(empty_input),
         NOYES(raw_strings),
@@ -840,6 +920,8 @@ static void dump_options(const struct options_t* opts)
 #undef  NAME
 #undef  NAME0
         opts->argc);
+
+    free(b);
 
     pretty_print_strings(stdout,
         PTR_CONST_PTR_CAST(opts->argv, char),
@@ -897,6 +979,77 @@ static const char* parse_typelib_optarg(
     }
 
     return opt_arg;
+}
+
+static bool find_filter_sep(
+    const struct options_filter_t* base,
+    size_t* pos)
+{
+    char *const *p, *const* e;
+
+    for (p = base->argv,
+         e = p + base->argc;
+         p < e;
+         p ++) {
+        if (!strcmp(*p, "--")) {
+            *pos = PTR_DIFF(p, base->argv);
+            return true;
+        }
+    }
+    return false;
+}
+
+static bool update_filter_opt(
+    struct options_filter_t* base,
+    struct options_filter_t* prev)
+{
+    size_t k;
+
+    if (!find_filter_sep(base, &k))
+        return false;
+
+    ASSERT(k < base->argc);
+
+    prev->argv = base->argv;
+    prev->argv[k] = NULL;
+    prev->argc = k ++;
+
+    base->argc -= k;
+    base->argv += k;
+
+    return true;
+}
+
+
+static void parse_filters(
+    struct options_filter_t base,
+    struct options_filter_t* libs,
+    size_t* n_libs, size_t max)
+{
+    size_t n = 1;
+
+    ASSERT(max > 0);
+
+    while (true) {
+        if (base.argc == 0)
+        empty_args:
+            error("empty filter arguments "
+                "group #%zu", n);
+        if (n > max)
+            error("too many filter arguments "
+                "groups (max is %zu)", max);
+
+        if (!update_filter_opt(&base, libs)) {
+            *libs = base;
+            break;
+        }
+        if (libs->argc == 0)
+            goto empty_args;
+
+        libs ++;
+        n ++;
+    }
+    *n_libs = n;
 }
 
 // $ . ~/lookup-gen/commands.sh
@@ -1204,6 +1357,7 @@ const struct options_t* options(int argc, char* argv[])
         .type_lib         = NULL,
         .type_name        = NULL,
         .sigpipe_act      = options_sigpipe_act_error,
+        .filter_libs      = false,
         .empty_input      = false,
         .raw_strings      = false,
         .liter_value      = false,
@@ -1250,6 +1404,7 @@ const struct options_t* options(int argc, char* argv[])
         json2_act            = 'J',
         //!!!2JON two_json_act = '2',
         typelib_func_act     = 'T',
+        filterlib_exec_act   = 'F',
 
         // stev: options:
         type_def_opt         = 'd',
@@ -1257,6 +1412,7 @@ const struct options_t* options(int argc, char* argv[])
         type_name_opt        = 'n',
         input_file_opt       = 'i',
         sigpipe_act_opt      = 'p',
+        filter_libs_opt      = 'f',
         empty_input_opt      = 'y',
         raw_strings_opt      = 'w',
         liter_value_opt      = 'l',
@@ -1288,6 +1444,7 @@ const struct options_t* options(int argc, char* argv[])
 #include "opt-sizes.def"
 
         no_type_check_opt,
+        no_filter_libs_opt,
         no_empty_input_opt,
         no_raw_strings_opt,
         no_liter_value_opt,
@@ -1333,6 +1490,7 @@ const struct options_t* options(int argc, char* argv[])
         { "type-print",             0,       0, type_printer_act },
         { "ast-print",              0,       0, ast_printer_act },
         { "typelib-func",           2,       0, typelib_func_act },
+        { "filterlib-exec",         0,       0, filterlib_exec_act },
         { "escape-json",            0,       0, escape_json_act },
         { "json2",                  0,       0, json2_act },
 //!!!2JSON		{ "2json",                  0,       0, two_json_act },
@@ -1341,6 +1499,8 @@ const struct options_t* options(int argc, char* argv[])
         { "type-lib",               1,       0, type_lib_opt },
         { "type-name",              2,       0, type_name_opt },
         { "no-type-check",          0,       0, no_type_check_opt },
+        { "filter-libs",            0,       0, filter_libs_opt },
+        { "no-filter-libs",         0,       0, no_filter_libs_opt },
         { "input-file",             1,       0, input_file_opt },
         { "sigpipe-action",         1,       0, sigpipe_act_opt },
         { "empty-input",            0,       0, empty_input_opt },
@@ -1403,26 +1563,33 @@ const struct options_t* options(int argc, char* argv[])
     };
     static const char short_opts[] =
         ":"
-        "AEJMOPRST::Y"
+        "AEFJMOPRST::Y"
 #undef  CASE
 #define CASE(type, id, name, pad, letter, desc, help, min, max, def) \
         ARG_LETTER(letter)
 #include "opt-sizes.def"
-        "acd:i:lmn::opqrst:uvVwy";
+        "acd:fi:lmn::opqrst:uvVwy";
 
     struct bits_opts_t {
         bits_t dump: 1;
         bits_t usage: 1;
         bits_t usage_sizes: 1;
         bits_t version: 1;
+        bits_t has_filters: 1;
     };
     struct bits_opts_t bits = {
         .dump        = false,
         .usage       = false,
         .usage_sizes = false,
         .version     = false,
+        .has_filters = false,
     };
 
+    struct options_filter_t fopt = {
+        .argc = argc,
+        .argv = argv
+    };
+    struct options_filter_t popt;
     int opt;
 
 #define argv_optind()                      \
@@ -1438,6 +1605,12 @@ const struct options_t* options(int argc, char* argv[])
         ASSERT(ISASCII((char) optopt)); \
         (char) optopt;                  \
     })
+
+    if (update_filter_opt(&fopt, &popt)) {
+        bits.has_filters = true;
+        ASSERT(popt.argv == argv);
+        argc = popt.argc;
+    }
 
     opterr = 0;
     optind = 1;
@@ -1468,6 +1641,12 @@ const struct options_t* options(int argc, char* argv[])
         case type_name_opt:
             opts.type_name =
                 optarg && *optarg ? optarg : NULL;
+            break;
+        case filter_libs_opt:
+            opts.filter_libs = true;
+            break;
+        case no_filter_libs_opt:
+            opts.filter_libs = false;
             break;
         case sigpipe_act_opt:
             opts.sigpipe_act = parse_sigpipe_act_optarg(
@@ -1649,8 +1828,11 @@ const struct options_t* options(int argc, char* argv[])
 
         case typelib_func_act:
             opts.object = OBJ_JSON_TYPELIB;
-            opts.typelib_func = 
-                parse_typelib_func_optarg("typelib-func", optarg);
+            opts.typelib_func = parse_typelib_func_optarg(
+                "typelib-func", optarg);
+            break;
+        case filterlib_exec_act:
+            opts.object = OBJ_JSON_FILTERLIB;
             break;
         case help_sizes_opt:
             bits.usage_sizes = true;
@@ -1687,22 +1869,31 @@ const struct options_t* options(int argc, char* argv[])
         }
     }
 
-    ASSERT(argc >= optind);
+    ASSERT(optind > 0);
+    ASSERT(optind <= argc);
 
     argc -= optind;
     argv += optind;
 
     if (argc > 0) {
-        opts.input = *argv;
+        opts.input = *argv ++;
         argc --;
-        argv ++;
     }
 
-    opts.argc = argc;
+    opts.argc = INT_AS_SIZE(argc);
     opts.argv = argv;
 
-    if (opts.input && !strcmp(opts.input, "-"))
+    if (bits.has_filters &&
+        (opts.filter_libs ||
+         opts.object == OBJ_JSON_FILTERLIB))
+        parse_filters(fopt, opts.filters, &opts.n_filters,
+            ARRAY_SIZE(opts.filters));
+
+    if (opts.input && !strcmp(opts.input, "-")) {
+        if (opts.object == OBJ_JSON_FILTERLIB)
+            error("input filter library cannot be stdin");
         opts.input = NULL;
+    }
 
     if (bits.version)
         version();
@@ -1731,10 +1922,65 @@ const struct options_t* options(int argc, char* argv[])
             opts.sizes_error_ctxt_size,
             opts.sizes_error_buf_max);
 
-    if (opts.object == OBJ_JSON_TYPELIB &&
-        opts.multi_obj && !opts.no_warning)
-        warning("`-m|--multi-object' is ignored when "
-            "given along with `-T|--typelib-func'");
+    if (opts.object == OBJ_JSON_TYPELIB) {
+        if (!opts.no_warning && opts.multi_obj)
+            warning("`-m|--multi-object' is ignored when "
+                "given along with `-T|--typelib-func'");
+    }
+
+    if (opts.object == OBJ_JSON_FILTERLIB) {
+        if (!opts.no_warning &&
+             opts.n_filters > 1 && opts.input == NULL)
+            warning("action `-F|--filterlib-exec': "
+                "multiple filter command line "
+                "arguments groups given");
+
+        if (!opts.no_warning &&
+             opts.n_filters > 0 && opts.input != NULL)
+            warning("action `-F|--filterlib-exec': "
+                "ignoring the filter command line arguments "
+                "since input file was given");
+
+        if (opts.n_filters == 0 && opts.input == NULL)
+            error("action `-F|--filterlib-exec' requires "
+                "at least one filter command line "
+                "arguments group");
+
+        if (opts.input != NULL) {
+            static char* argv[3] = { [1] = "--help" };
+
+            argv[0] = CONST_CAST(opts.input, char);
+            opts.filters->argv = argv;
+            opts.filters->argc = 2;
+            opts.n_filters = 1;
+        }
+    }
+
+    if (!opts.no_warning &&
+         bits.has_filters &&
+        !opts.filter_libs &&
+         opts.object != OBJ_JSON_FILTERLIB)
+        warning("ignoring the filter command line arguments "
+            "since neither `-F|--filterlib-exec' nor "
+            "`-f|--filter-libs' were given");
+
+    if (!opts.no_warning &&
+         bits.has_filters &&
+         opts.filter_libs &&
+         opts.object != OBJ_JSON_PARSER &&
+         opts.object != OBJ_JSON_PRINTER &&
+         opts.object != OBJ_JSON2)
+        warning("ignoring the filter command line arguments "
+            "since none of JSON parser, printer or flattener "
+            "options were given");
+
+    if (opts.filter_libs &&
+        opts.n_filters == 0 &&
+        opts.object != OBJ_JSON_ESCAPE &&
+        opts.object != OBJ_JSON_TYPELIB &&
+        opts.object != OBJ_JSON_FILTERLIB)
+        error("option `-f|--filter-libs' requires at least "
+            "one filter command line arguments group");
 
     init_sigpipe_action(opts.sigpipe_act);
 

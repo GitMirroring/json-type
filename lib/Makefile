@@ -28,10 +28,12 @@ LDFLAGS := -fdata-sections \
            -Wl,--entry=json_main \
            -Wl,--export-dynamic \
            -shared
-MKFLAGS := --no-print-directory SILENT=yes
+MKFLAGS := --no-print-directory
 LIBS := -ldl
 
-EXCP := json-type-module.c \
+EXCP := debug-impl.c \
+        json-type-module.c \
+        test-filter.c \
         test-common.c \
         test-type.c \
         test-trie.c \
@@ -51,6 +53,10 @@ include common.mk
 
 # dependency rules
 
+ifeq (.depend-test-filter, $(wildcard .depend-test-filter))
+include .depend-test-filter
+endif
+
 ifeq (.depend-test-trie, $(wildcard .depend-test-trie))
 include .depend-test-trie
 endif
@@ -63,7 +69,7 @@ ifeq (.depend-bit-set, $(wildcard .depend-bit-set))
 include .depend-bit-set
 endif
 
-all:: test-trie test-gen
+all:: test-filter.so test-trie test-gen
 
 # main targets
 
@@ -74,7 +80,15 @@ else
 	@${MAKE} ${MKFLAGS} -f $@.mk
 endif
 
+test-filter.so:
+ifdef COVERAGE
+	@${MAKE} ${MKFLAGS} -f test-filter.mk COVERAGE=
+else
+	@${MAKE} ${MKFLAGS} -f test-filter.mk
+endif
+
 depend clean allclean::
+	@${MAKE} ${MKFLAGS} -f test-filter.mk $@
 	@${MAKE} ${MKFLAGS} -f test-trie.mk $@
 	@${MAKE} ${MKFLAGS} -f test-gen.mk $@
 	@${MAKE} ${MKFLAGS} -f bit-set.mk $@

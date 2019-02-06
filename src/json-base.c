@@ -39,7 +39,9 @@
 #endif
 
 static void obj_json_base_init_base(
-    struct obj_json_base_t* this, const struct options_t* opts)
+    struct obj_json_base_t* this, const struct options_t* opts,
+    const struct json_handler_t** hand_ptr, void** obj_ptr,
+    bool no_input)
 {
     VERIFY_SIZE_DEC_NO_OVERFLOW(opts->sizes_error_buf_max);
     VERIFY_SIZE_MUL_NO_OVERFLOW(opts->sizes_error_ctxt_size, SZ(2));
@@ -75,13 +77,55 @@ static void obj_json_base_init_base(
     this->echo_input =
         opts->object == OBJ_JSON_PARSER &&
         opts->parse_type == options_echo_parse_type;
+    this->no_input = no_input;
 
-    if (this->input) {
+    if (this->input && !this->no_input) {
         this->descr = open(this->input, O_RDONLY);
         if (this->descr <= 0)
             sys_error("failed opening file '%s'", this->input);
     }
 
+    // stev: hand_ptr != NULL => obj_ptr != NULL
+    ASSERT(hand_ptr == NULL || obj_ptr != NULL);
+
+    if (hand_ptr == NULL ||
+        !opts->filter_libs ||
+        !opts->n_filters) {
+        this->filter = NULL;
+        this->filter_err = false;
+    }
+    else {
+        struct json_handler_obj_t o = {
+            .handler = *hand_ptr,
+            .ptr = *obj_ptr
+        };
+
+        this->filter = json_filter_chain_create(
+            opts->filters, opts->n_filters, &o);
+        this->filter_err = json_filter_chain_get_is_error(
+            this->filter);
+
+        if (this->filter_err) {
+            const struct json_file_info_t* f =
+                json_filter_chain_get_error_file(this->filter);
+
+            json_filter_chain_config_set_param(
+                this->filter, json_filter_verbose_error_config,
+                this->verbose);
+
+            pos_error_header(
+                f != NULL ? f->name : "-", 0, 0);
+            json_filter_chain_print_error_desc(
+                this->filter, stderr);
+            fputc('\n', stderr);
+        }
+        else {
+            *hand_ptr = o.handler;
+            *obj_ptr = o.ptr;
+        }
+    }
+
+    this->json_err = false;
     this->json = NULL;
     this->buf = NULL;
 }
@@ -90,6 +134,7 @@ enum obj_json_base_config_type_t
 {
     obj_json_base_config_obj_type,
     obj_json_base_config_esc_type,
+    obj_json_base_config_ext_type,
 };
 
 static void obj_json_base_init_json(
@@ -98,25 +143,26 @@ static void obj_json_base_init_json(
 {
 #define CONF_BIT(t) (SZ(1) << t)
 
-#define CONF_DEF(n, t) [json_ ## n ## _config] = t
+#define CONF_DEF(n, t) [json_intf_ ## n ## _config] = t
 
-#define CONF_SET(n, v)                          \
-    do {                                        \
-        size_t __p =                            \
-            INT_AS_SIZE(json_ ## n ## _config); \
-        const size_t* __t =                     \
-            ARRAY_NULL_ELEM_REF(types, __p);    \
-        ASSERT(__t != NULL);                    \
-        if (*__t & CONF_BIT(type))              \
-            json_intf_config_set_param(         \
-                this->json,                     \
-                json_ ## n ## _config,          \
-                opts->v);                       \
+#define CONF_SET(n, v)                               \
+    do {                                             \
+        size_t __p =                                 \
+            INT_AS_SIZE(json_intf_ ## n ## _config); \
+        const size_t* __t =                          \
+            ARRAY_NULL_ELEM_REF(types, __p);         \
+        ASSERT(__t != NULL);                         \
+        if (*__t & CONF_BIT(type))                   \
+            json_intf_config_set_param(              \
+                this->json,                          \
+                json_intf_ ## n ## _config,          \
+                opts->v);                            \
     } while (0)
 
     enum {
         obj = CONF_BIT(obj_json_base_config_obj_type),
         esc = CONF_BIT(obj_json_base_config_esc_type),
+        ext = CONF_BIT(obj_json_base_config_ext_type),
     };
     static const size_t types[] = {
         CONF_DEF(allow_empty_input, obj),
@@ -128,6 +174,7 @@ static void obj_json_base_init_json(
         CONF_DEF(validate_utf8, obj|esc),
         CONF_DEF(trim_spaces, esc),
         CONF_DEF(quote_text, esc),
+        CONF_DEF(verbose_error, ext),
     };
 
     CONF_SET(allow_empty_input, empty_input);
@@ -139,6 +186,7 @@ static void obj_json_base_init_json(
     CONF_SET(validate_utf8, valid_utf8);
     CONF_SET(trim_spaces, trim_spaces);
     CONF_SET(quote_text, quote_text);
+    CONF_SET(verbose_error, verbose);
 
 #undef CONF_SET
 #undef CONF_DEF
@@ -187,6 +235,8 @@ static void obj_json_base_init_json(
     OBJ_JSON_BASE_INIT_OBJ_(obj, n, ## __VA_ARGS__)
 #define OBJ_JSON_BASE_INIT_ESC(...) \
     OBJ_JSON_BASE_INIT_OBJ_(esc, esc, ## __VA_ARGS__)
+#define OBJ_JSON_BASE_INIT_EXT(n, ...) \
+    OBJ_JSON_BASE_INIT_OBJ_(ext, n, ## __VA_ARGS__)
 
 void obj_json_base_init_obj(
     struct obj_json_base_t* this, const struct options_t* opts,
@@ -194,7 +244,7 @@ void obj_json_base_init_obj(
 {
     struct json_obj_sizes_t s = OBJ_JSON_OBJ_SIZES(obj);
 
-    obj_json_base_init_base(this, opts);
+    obj_json_base_init_base(this, opts, &handler, &obj, false);
 
     OBJ_JSON_BASE_INIT_OBJ(obj, handler, obj, &s);
 }
@@ -204,7 +254,7 @@ void obj_json_base_init_ast(
 {
     struct json_ast_sizes_t s = OBJ_JSON_AST_SIZES(ast);
 
-    obj_json_base_init_base(this, opts);
+    obj_json_base_init_base(this, opts, NULL, NULL, false);
 
     OBJ_JSON_BASE_INIT_OBJ(ast, &s);
 }
@@ -215,7 +265,7 @@ void obj_json_base_init_type(
 {
     struct json_type_sizes_t s = OBJ_JSON_TYPE_SIZES(type);
 
-    obj_json_base_init_base(this, opts);
+    obj_json_base_init_base(this, opts, &handler, &obj, false);
 
     switch (opts->type_check) {
 
@@ -246,7 +296,7 @@ void obj_json_base_init_text_type_lib(
 {
     struct json_type_lib_sizes_t s = OBJ_JSON_TYPE_LIB_SIZES(lib);
 
-    obj_json_base_init_base(this, opts);
+    obj_json_base_init_base(this, opts, NULL, NULL, false);
 
     OBJ_JSON_BASE_INIT_OBJ(text_type_lib, &s);
 
@@ -258,9 +308,18 @@ void obj_json_base_init_sobj_type_lib(
 {
     struct json_type_lib_sizes_t s = OBJ_JSON_TYPE_LIB_SIZES(lib);
 
-    obj_json_base_init_base(this, opts);
+    obj_json_base_init_base(this, opts, NULL, NULL, true);
 
     OBJ_JSON_BASE_INIT_OBJ(sobj_type_lib, opts->input, &s);
+}
+
+void obj_json_base_init_filter_lib(
+    struct obj_json_base_t* this, const struct options_t* opts)
+{
+    obj_json_base_init_base(this, opts, NULL, NULL, true);
+
+    ASSERT(opts->n_filters >= 1);
+    OBJ_JSON_BASE_INIT_EXT(filter_lib, opts->filters);
 }
 
 void obj_json_base_init_esc(
@@ -268,7 +327,7 @@ void obj_json_base_init_esc(
 {
     struct json_esc_sizes_t s = OBJ_JSON_ESC_SIZES(esc);
 
-    obj_json_base_init_base(this, opts);
+    obj_json_base_init_base(this, opts, NULL, NULL, false);
 
     OBJ_JSON_BASE_INIT_ESC(&s);
 }
@@ -277,8 +336,71 @@ void obj_json_base_done(struct obj_json_base_t* this)
 {
     if (this->buf != NULL)
         mem_buf_destroy(this->buf);
+    if (this->filter != NULL)
+        json_filter_chain_destroy(this->filter);
     json_intf_destroy(this->json);
     close(this->descr);
+}
+
+static bool obj_chain_get_is_error(struct obj_json_base_t* this)
+{
+    // stev: this->filter == NULL => !this->filter_err
+    ASSERT(this->filter != NULL || !this->filter_err);
+
+    if (this->json_err || this->filter_err)
+        return true;
+
+    ASSERT(this->json != NULL);
+    if ((this->json_err =
+            json_intf_get_is_error(this->json)))
+        return true;
+
+    if ((this->filter != NULL) && (this->filter_err =
+            json_filter_chain_get_is_error(this->filter)))
+        return true;
+
+    return false;
+}
+
+#define OBJ_CHAIN_CALL_OBJ(n, v, ...)           \
+    ({                                          \
+        /* stev: this->filter == NULL => */     \
+        /*       !this->filter_err       */     \
+        ASSERT(                                 \
+            this->filter != NULL ||             \
+            !this->filter_err);                 \
+          this->json_err                        \
+        ? json_intf_ ## n(this->json,           \
+            ## __VA_ARGS__)                     \
+        : this->filter_err                      \
+        ? json_filter_chain_ ## n(this->filter, \
+            ## __VA_ARGS__)                     \
+        : (v);                                  \
+    })
+
+static struct json_error_pos_t obj_chain_get_error_pos(
+    struct obj_json_base_t* this)
+{
+    struct json_error_pos_t r;
+
+    r = OBJ_CHAIN_CALL_OBJ(get_error_pos,
+            ((struct json_error_pos_t) {0, 0}));
+
+    return r.line == SIZE_MAX || r.col == SIZE_MAX
+        ? json_intf_get_token_pos(this->json)
+        : r;
+}
+
+static const struct json_file_info_t* obj_chain_get_error_file(
+    struct obj_json_base_t* this)
+{
+    return OBJ_CHAIN_CALL_OBJ(get_error_file, NULL);
+}
+
+static void obj_chain_print_error_desc(struct obj_json_base_t* this,
+    FILE* file)
+{
+    OBJ_CHAIN_CALL_OBJ(print_error_desc, (void) 0, file);
 }
 
 static void pos_error_verbose(
@@ -294,7 +416,7 @@ static void pos_error_verbose(
         return;
 
     pos_error_header(file, pos->line, pos->col);
-    json_intf_print_error_desc(this->json, stderr);
+    obj_chain_print_error_desc(this, stderr);
     fputc('\n', stderr);
 
 #ifdef DEBUG
@@ -309,14 +431,16 @@ static void pos_error_verbose(
     PRINT_DEBUG_END();
 #endif
 
-    if (!verbose || pos->line == 0 || pos->col == 0)
+    if (!verbose ||
+        buf == NULL ||
+        pos->line == 0 ||
+        pos->col == 0)
         return;
 
     ASSERT(this->err_ctxt > 0);
     ASSERT(offset <= len);
 
     if (len > 0  &&
-        buf != NULL &&
         buf[len - 1] == '\n' &&
         at_eof) {
         if (offset == len)
@@ -503,7 +627,9 @@ static bool text_address_get_offset(
     ASSERT(pos->line > 0);
     ASSERT(pos->col > 0);
 
-    if (pos->line < addr->line
+    if (pos->line == SIZE_MAX
+        || pos->col == SIZE_MAX
+        || pos->line < addr->line
         || (pos->line == addr->line
             && pos->col < addr->col))
         return false;
@@ -609,13 +735,22 @@ int obj_json_base_run(struct obj_json_base_t* this)
     ASSERT_SIZE_MUL_NO_OVERFLOW(this->err_ctxt, SZ(2));
     ASSERT(2 * this->err_ctxt <= this->err_max - 1);
 
+    if (this->filter_err) {
+        if (!this->echo_input)
+            return true;
+
+        p = true;
+        s = json_parse_status_error;
+        goto input_loop;
+    }
+
     s = json_parse_status_ok;
-    e = json_intf_get_is_error(this->json);
-    w = json_intf_get_error_pos(this->json);
+    e = obj_chain_get_is_error(this);
+    w = obj_chain_get_error_pos(this);
 
     if (e) {
         const struct json_file_info_t* f =
-            json_intf_get_error_file(this->json);
+            obj_chain_get_error_file(this);
         size_t k = f && f->buf
             ? mem_get_offset(f->buf, f->size, &w)
             : 0;
@@ -697,6 +832,8 @@ input_loop:
         size_t r;
         bool f;
 
+        ASSERT(!this->no_input);
+
         f = file_read(
                 this->descr, b, this->buf_size, &r);
         if (this->echo_input) {
@@ -713,8 +850,8 @@ input_loop:
 #endif
         if (s == json_parse_status_ok) {
             s = json_intf_parse(this->json, b, r);
-            e = json_intf_get_is_error(this->json);
-            w = json_intf_get_error_pos(this->json);
+            e = obj_chain_get_is_error(this);
+            w = obj_chain_get_error_pos(this);
 
 #ifdef DEBUG
             n ++;
@@ -891,8 +1028,8 @@ input_loop:
     }
 
     s = json_intf_parse_done(this->json);
-    e = json_intf_get_is_error(this->json);
-    w = json_intf_get_error_pos(this->json);
+    e = obj_chain_get_is_error(this);
+    w = obj_chain_get_error_pos(this);
 
     if (this->buf != NULL &&
         e && t == before_error) {
@@ -944,7 +1081,8 @@ input_loop:
             &w, 0, NULL, 0,
             false, false);
 
-    if (c && !this->no_error)
+    if (c && !this->no_error &&
+        w.line != SIZE_MAX && w.col != SIZE_MAX)
         pos_error(this->input, 0, 0,
             "'error-context-size' is too small for "
             "printing out input error context");
@@ -962,10 +1100,10 @@ bool obj_json_base_check_error(struct obj_json_base_t* this)
 {
     struct json_error_pos_t w;
 
-    if (!json_intf_get_is_error(this->json))
+    if (!obj_chain_get_is_error(this))
         return false;
 
-    w = json_intf_get_error_pos(this->json);
+    w = obj_chain_get_error_pos(this);
 
     if (this->buf != NULL &&
         !this->fixed_size_buf &&
@@ -973,12 +1111,16 @@ bool obj_json_base_check_error(struct obj_json_base_t* this)
         w.col > 0) {
         size_t k;
 
-        k = mem_get_offset(
-            this->buf->ptr, this->buf->len, &w);
+        k = this->verbose
+            ? mem_get_offset(
+                this->buf->ptr, this->buf->len, &w)
+            : 0;
 
         PRINT_DEBUG(
             "w={%zu,%zu} buf.len=%zu k=%zu",
             w.line, w.col, this->buf->len, k);
+
+        ASSERT(!this->no_input);
 
         pos_error_verbose(
             this,
@@ -989,12 +1131,27 @@ bool obj_json_base_check_error(struct obj_json_base_t* this)
             this->verbose,
             true);
     }
-    else
+    else {
+        const struct json_file_info_t* f;
+        size_t k;
+
+        f = this->no_input
+            ? obj_chain_get_error_file(this)
+            : NULL;
+        k = f && f->buf && this->verbose
+            ? mem_get_offset(f->buf, f->size, &w)
+            : 0;
+
         pos_error_verbose(
             this,
-            this->input,
-            &w, 0, NULL, 0,
-            false, false);
+            f ? f->name : this->input,
+            &w, k,
+            f ? f->buf : NULL,
+            f ? f->size : 0,
+            f && f->buf &&
+            this->verbose,
+            true);
+    }
 
     return true;
 }
@@ -1027,6 +1184,12 @@ struct json_type_lib_t* obj_json_base_get_type_lib(
     struct obj_json_base_t* this)
 {
     return json_intf_get_as_type_lib(this->json);
+}
+
+struct json_filter_lib_t* obj_json_base_get_filter_lib(
+    struct obj_json_base_t* this)
+{
+    return json_intf_get_as_filter_lib(this->json);
 }
 
 struct json_esc_t* obj_json_base_get_esc(

@@ -186,6 +186,12 @@ enum options_sigpipe_act_t
     options_sigpipe_act_ignore
 };
 
+struct options_filter_t
+{
+    char** argv;
+    size_t argc;
+};
+
 struct options_t
 {
     const char       *input;
@@ -201,10 +207,14 @@ struct options_t
     const char       *type_def;
     const char       *type_lib;
     const char       *type_name;
+    struct options_filter_t
+                      filters[16];
+    size_t            n_filters;
 
     enum options_sigpipe_act_t
                       sigpipe_act;
 
+    bits_t            filter_libs: 1;
     bits_t            empty_input: 1;
     bits_t            raw_strings: 1;
     bits_t            liter_value: 1;
