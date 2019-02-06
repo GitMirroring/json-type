@@ -2565,10 +2565,6 @@ static void json_type_object_sym_print_debug(
 
 #endif // JSON_DEBUG
 
-#define JSON_TYPE_AST_IS(n)    JSON_AST_NODE_IS(node, n)
-#define JSON_TYPE_AST_AS(n)    JSON_AST_NODE_AS(node, n)
-#define JSON_TYPE_AST_AS_IF(n) JSON_AST_NODE_AS_IF(node, n)
-
 enum json_type_print_repr_opts_t
 {
     json_type_print_repr_opts_quotes    = SZ(1) << 0,
@@ -5912,6 +5908,12 @@ struct json_type_lib_t
     struct json_type_lib_error_info_t error;
 };
 
+#define JSON_TYPE_LIB_ERROR_IS(n) \
+    (                             \
+        lib->error.type ==        \
+        json_type_lib_error_ ## n \
+    )
+
 #define JSON_TYPE_LIB_SYS_BUF_ERROR(b)                  \
     do {                                                \
         ASSERT(b.error_info.type > 0);                  \
@@ -6311,7 +6313,7 @@ done:
     return JSON_CURRENT_STATUS();
 }
 
-enum json_parse_status_t json_type_lib_text_parse_done(
+static enum json_parse_status_t json_type_lib_text_parse_done(
     struct json_type_lib_t* lib,
     struct json_type_lib_text_impl_t* impl)
 {
@@ -7543,7 +7545,7 @@ static void json_type_lib_error_info_print_error_debug(
 
 bool json_type_lib_get_is_error(struct json_type_lib_t* lib)
 {
-    return lib->error.type != json_type_lib_error_none;
+    return !JSON_TYPE_LIB_ERROR_IS(none);
 }
 
 struct json_error_pos_t json_type_lib_get_error_pos(
@@ -8982,7 +8984,7 @@ static const struct json_type_def_t*
     struct json_type_lib_obj_t o;
     size_t s;
 
-    if (lib->error.type != json_type_lib_error_none)
+    if (!JSON_TYPE_LIB_ERROR_IS(none))
         return NULL;
 
     if (impl->done_build)
@@ -9036,8 +9038,7 @@ static const struct json_type_def_t*
         struct json_type_lib_t* lib,
         struct json_type_lib_sobj_impl_t* impl UNUSED)
 {
-    return lib->error.type == json_type_lib_error_none
-        ? lib->def : NULL;
+    return JSON_TYPE_LIB_ERROR_IS(none) ? lib->def : NULL;
 }
 
 static const struct json_type_def_t*
@@ -9348,8 +9349,8 @@ static const struct json_type_node_t*
 #ifdef JSON_DEBUG
     struct timeval t0, t1;
 #endif
-    const char* l = NULL;
     bool e = false;
+    const char* l;
 
     if (spec->type == json_type_lib_text_spec_type)
         l = json_type_text_name;
@@ -9358,7 +9359,7 @@ static const struct json_type_node_t*
         l = spec->file.name;
 
         e = json_type_lib_is_shared_obj(lib, l);
-        if (lib->error.type != json_type_lib_error_none)
+        if (!JSON_TYPE_LIB_ERROR_IS(none))
             return NULL;
     }
     else
