@@ -1977,7 +1977,7 @@ const char* json_error_info_get_desc(
     }
 }
 
-struct json_text_pos_t json_get_current_tok_pos(
+struct json_text_pos_t json_get_token_pos(
     struct json_obj_t* obj)
 {
     return obj->current_tok.pos;

@@ -168,6 +168,9 @@ struct json_error_pos_t
 
 #define json_text_pos_t json_error_pos_t
 
+JSON_API struct json_text_pos_t json_get_token_pos(
+    struct json_obj_t*);
+
 struct json_file_info_t
 {
     const char* name;

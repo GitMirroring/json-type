@@ -241,7 +241,7 @@ static bool json_ast_null(struct json_ast_t* ast)
     struct json_text_pos_t w;
     struct json_ast_node_t* n;
 
-    w = json_get_current_tok_pos(ast->json_obj);
+    w = json_get_token_pos(ast->json_obj);
     n = json_ast_new_null_node(ast, &w);
     JSON_AST_STACK_PUSH_NODE(n);
     return true;
@@ -253,7 +253,7 @@ static bool json_ast_boolean(struct json_ast_t* ast,
     struct json_text_pos_t w;
     struct json_ast_node_t* n;
 
-    w = json_get_current_tok_pos(ast->json_obj);
+    w = json_get_token_pos(ast->json_obj);
     n = json_ast_new_boolean_node(ast, val, &w);
     JSON_AST_STACK_PUSH_NODE(n);
     return true;
@@ -288,7 +288,7 @@ static bool json_ast_number(
 
     JSON_AST_INIT_BUF(b, len);
 
-    w = json_get_current_tok_pos(ast->json_obj);
+    w = json_get_token_pos(ast->json_obj);
     n = json_ast_new_number_node(ast, &b, &w);
     JSON_AST_STACK_PUSH_NODE(n);
 
@@ -304,7 +304,7 @@ static bool json_ast_string(
 
     JSON_AST_INIT_BUF(b, len);
 
-    w = json_get_current_tok_pos(ast->json_obj);
+    w = json_get_token_pos(ast->json_obj);
     n = json_ast_new_string_node(ast, &b, &w);
     JSON_AST_STACK_PUSH_NODE(n);
 
@@ -315,7 +315,7 @@ static bool json_ast_object_start(struct json_ast_t* ast)
 {
     struct json_text_pos_t w;
 
-    w = json_get_current_tok_pos(ast->json_obj);
+    w = json_get_token_pos(ast->json_obj);
     JSON_AST_STACK_PUSH_MARK(w);
     return true;
 }
@@ -386,7 +386,7 @@ static bool json_ast_array_start(struct json_ast_t* ast)
 {
     struct json_text_pos_t w;
 
-    w = json_get_current_tok_pos(ast->json_obj);
+    w = json_get_token_pos(ast->json_obj);
     JSON_AST_STACK_PUSH_MARK(w);
     return true;
 }

@@ -11815,10 +11815,10 @@ static bool json_type_object_trie_is_name_sym(
         UNEXPECT_VAR("%d", node->sym.type);
 }
 
-#define JSON_TYPE_GET_CURRENT_TOK_POS(e)  \
-    do {                                  \
-        e.pos = json_get_current_tok_pos( \
-            type->json_obj);              \
+#define JSON_TYPE_GET_CURRENT_TOK_POS(e) \
+    do {                                 \
+        e.pos = json_get_token_pos(      \
+            type->json_obj);             \
     } while (0)
 
 #define JSON_TYPE_CHECK_PLAIN_DECL__(n, t, v)       \
