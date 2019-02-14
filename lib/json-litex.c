@@ -12902,6 +12902,8 @@ struct json_litex_filter_error_t
 #define json_litex_filter_obj_impl_t json_litex_obj_t
 #define json_litex_filter_lib_impl_t json_litex_lib_t
 
+typedef void
+    (*json_litex_filter_impl_done_func_t)(void*);
 typedef bool
     (*json_litex_filter_impl_get_is_error_func_t)(void*);
 typedef struct json_error_pos_t
@@ -12919,16 +12921,11 @@ struct json_litex_filter_impl_t
         struct json_litex_filter_lib_impl_t lib;
     };
 
+    json_litex_filter_impl_done_func_t             done;
     json_litex_filter_impl_get_is_error_func_t     get_is_error;
     json_litex_filter_impl_get_error_pos_func_t    get_error_pos;
     json_litex_filter_impl_get_error_file_func_t   get_error_file;
     json_litex_filter_impl_print_error_desc_func_t print_error_desc;
-};
-
-union json_litex_filter_impl_pack_t
-{
-    struct json_litex_filter_obj_impl_t* obj;
-    struct json_litex_filter_lib_impl_t* lib;
 };
 
 struct json_litex_filter_t
@@ -13144,6 +13141,7 @@ static void json_litex_filter_obj_impl_init(
 
 #define JSON_LITEX_FILTER_INIT_IMPL(n, ...)                    \
     do {                                                       \
+        JSON_LITEX_FILTER_IMPL_FUNC_INIT(done, n);             \
         JSON_LITEX_FILTER_IMPL_FUNC_INIT(get_is_error, n);     \
         JSON_LITEX_FILTER_IMPL_FUNC_INIT(get_error_pos, n);    \
         JSON_LITEX_FILTER_IMPL_FUNC_INIT(get_error_file, n);   \
@@ -13254,16 +13252,9 @@ struct json_litex_filter_t* json_litex_filter_create_exec(
 void json_litex_filter_destroy(
     struct json_litex_filter_t* filter)
 {
-    union json_litex_filter_impl_pack_t p;
-
-    if ((p.obj = JSON_LITEX_FILTER_IMPL_AS_IF(obj)))
-        json_litex_obj_done(p.obj);
-    else
-    if ((p.lib = JSON_LITEX_FILTER_IMPL_AS_IF(lib)))
-        json_litex_lib_done(p.lib);
-    else
-        UNEXPECT_VAR("%d", filter->impl.type);
-
+    if (filter->impl.done != NULL)
+        filter->impl.done(
+            JSON_LITEX_FILTER_IMPL_PTR());
     free(filter);
 }
 
