@@ -149,24 +149,19 @@ void mem_buf_update(
 
         s = SIZE_SUB(buf->size, len);
 
-        // (0) buf->size >= n:
-        //     buf->size >= buf->size - buf->len = n
+        // (1) len > n:
+        //     by the nearest 'if' above
+        // (2) len <= buf->size:
+        //     by the second nearest 'if' above
 
-        // (1) len >= n:
-        //     prior the assignment 'len = buf->size' above, len > n;
-        //     in case len is assigned, len = buf->size >= n, by (0)
-
-        // (2) len <= buf->size
         // (3) s = buf->size - len >= 0     [by (2)]
 
-        // (4) buf->len >= s:
-        //     buf->len >= buf->size - len  [by (1)]
+        // (4) buf->len > s:
+        //     buf->len > buf->size - len   [by (1)]
         //              = s                 [by (3)]
         // (5) buf->len - s <= buf->size:
-        //     buf->len - s <= buf->len     [by s >= 0]
+        //     buf->len - s <= buf->len     [by (3)]
         //                  <= buf->size,   [by the main invariant]
-        // (6) buf->size - s >= len:
-        //     buf->size - s = len          [by (3)]
 
         // stev: (4) and (5) from above show that the expression
         // 'buf->ptr + (buf->len - s)' is valid: no underflow on
@@ -174,6 +169,10 @@ void mem_buf_update(
         // in the valid range [buf->ptr, buf->ptr + buf->size].
         memmove(buf->ptr, buf->ptr + (buf->len - s), s);
         buf->len = s;
+
+        // (6) len = buf->size - buf->len: 
+        //     len = buf->size - s          [by (3)]
+        //         = buf->size - buf->len   [by: buf->len = s]
 
         // stev: (6) from above shows that the ASSERT
         // immediately below succeeds with equality
