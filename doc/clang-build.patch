@@ -86,6 +86,76 @@
  
  void fatal_error(const char* fmt, ...)
      PRINTF(1)
+--- lib/json-litex.c
++++ lib/json-litex.c
+@@ -2783,9 +2783,12 @@
+         t = bin->right;
+         bin->right = bin->left;
+         bin->left = t;
++#pragma GCC diagnostic push
++#pragma GCC diagnostic ignored "-Wenum-conversion"
+         bin->op =
+             JSON_LITEX_EXPR_CMP_OP_REVERSE(
+                 bin->op);
++#pragma GCC diagnostic pop
+     }
+ 
+     a = json_litex_expr_ast_gen_code_visit(
+@@ -2800,7 +2803,10 @@
+ 
+     n = json_litex_expr_new_node(expr);
+     n->type = json_litex_expr_node_cmp_op;
++#pragma GCC diagnostic push
++#pragma GCC diagnostic ignored "-Wenum-conversion"
+     n->node.cmp_op = bin->op;
++#pragma GCC diagnostic pop
+ 
+     return JSON_LITEX_EXPR_AST_ATTR(
+         true, 0, 0);
+@@ -3314,7 +3320,10 @@
+     n->type = json_litex_expr_ast_node_bin_op;
+     n->bin_op.right = r;
+     n->bin_op.left = *l;
++#pragma GCC diagnostic push
++#pragma GCC diagnostic ignored "-Wenum-conversion"
+     n->bin_op.op = val;
++#pragma GCC diagnostic pop
+     n->pos = *pos;
+ 
+     *l = n;
+@@ -7136,7 +7145,10 @@
+          json_litex_print_repr_opts_quotes + 0 ==
+             pretty_print_repr_print_quotes);
+ 
++#pragma GCC diagnostic push
++#pragma GCC diagnostic ignored "-Wenum-conversion"
+     pretty_print_repr(file, str, strulen(str), opts);
++#pragma GCC diagnostic pop
+ }
+ 
+ union json_litex_node_pack_t
+@@ -10351,8 +10363,11 @@
+         SHR_ERR(wrong_lib_version) ==
+         DYN_ERR(wrong_lib_version) + 1);
+ 
++#pragma GCC diagnostic push
++#pragma GCC diagnostic ignored "-Wenum-conversion"
+     enum json_litex_lib_shared_lib_error_type_t r =
+         error->type;
++#pragma GCC diagnostic pop
+ 
+     if (error->type == DYN_ERR(symbol_not_found)) {
+         ASSERT(error->sym < 2);
+--- lib/json-litex.mk
++++ lib/json-litex.mk
+@@ -37,6 +37,7 @@
+ 
+ GCC_STD := gnu99
+ CFLAGS := -Wall -Wextra \
++          -Wno-tautological-constant-out-of-range-compare \
+           -std=${GCC_STD} -g -I. -I.. -I${PCRE2_INCLUDE} \
+           -fPIC -fvisibility=hidden -shared -fdata-sections -ffunction-sections \
+           -Wl,--gc-sections -Wl,--entry=json_litex_filter_main \
 --- lib/json-type.c
 +++ lib/json-type.c
 @@ -6805,7 +6805,10 @@
@@ -99,6 +169,18 @@
  
      JSON_TYPE_LIB_STACK_PUSH_NODE(n);
  }
+@@ -9141,8 +9144,11 @@
+         SHR_ERR(wrong_lib_version) ==
+         DYN_ERR(wrong_lib_version) + 1);
+ 
++#pragma GCC diagnostic push
++#pragma GCC diagnostic ignored "-Wenum-conversion"
+     enum json_type_lib_shared_lib_error_type_t r =
+         error->type;
++#pragma GCC diagnostic pop
+ 
+     if (error->type == DYN_ERR(symbol_not_found)) {
+         ASSERT(error->sym < 2);
 --- lib/test-common.mk
 +++ lib/test-common.mk
 @@ -25,6 +25,8 @@
@@ -110,6 +192,16 @@
            -std=${GCC_STD} -g -I. -I.. \
            -fdata-sections -ffunction-sections -Wl,--gc-sections \
            -fPIC -fvisibility=hidden \
+--- lib/test-filter.mk
++++ lib/test-filter.mk
+@@ -19,6 +19,7 @@
+ 
+ GCC_STD := gnu99
+ CFLAGS := -Wall -Wextra \
++          -Wno-tautological-constant-out-of-range-compare \
+           -std=${GCC_STD} -g -I. -I.. \
+           -fPIC -fvisibility=hidden -shared \
+           -fdata-sections -ffunction-sections -Wl,--gc-sections \
 --- src/Makefile
 +++ src/Makefile
 @@ -22,6 +22,8 @@
