@@ -68,10 +68,10 @@ enum json_ast_obj_type_t
 
 struct json_ast_obj_t
 {
-    enum json_ast_obj_type_t type;
+    enum json_ast_obj_type_t    type;
     union {
-        struct json_ast_node_t*  node;
-        struct json_text_pos_t   mark;
+        struct json_ast_node_t* node;
+        struct json_text_pos_t  mark;
     };
 };
 
@@ -511,12 +511,14 @@ struct json_ast_t* json_ast_create(
         handler.object_key_func == 
         handler.string_func);
 
-    ast->json_obj = json_obj_create(&handler, ast, &sizes->obj);
+    ast->json_obj = 
+        json_obj_create(&handler, ast, &sizes->obj);
 
     pool_alloc_init(
         &ast->pool_alloc, sizes->pool_size);
     json_ast_stack_init(
-        &ast->obj_stack, sizes->obj.stack_max, sizes->obj.stack_init);
+        &ast->obj_stack, sizes->obj.stack_max,
+        sizes->obj.stack_init);
 
     return ast;
 }

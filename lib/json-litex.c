@@ -5074,7 +5074,7 @@ static bool json_litex_expr_vm_match_rex(
     }
 
     o = PCRE2_NO_UTF_CHECK;
-     if (end) o |= PCRE2_NOTEMPTY;
+    if (end) o |= PCRE2_NOTEMPTY;
 
     ASSERT(rex < vm->n_codes);
     c = vm->codes[rex];
