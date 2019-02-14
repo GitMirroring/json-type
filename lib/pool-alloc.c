@@ -82,7 +82,7 @@ void* pool_alloc_allocate(
     if (n_bytes == 0)
         n_bytes = 1;
 
-    // stev: the amount bytes of alignment
+    // stev: the amount of alignment bytes
     a = PTR_ALIGN_SIZE(alloc->ptr, align);
 
     // stev: the free space in the pool
