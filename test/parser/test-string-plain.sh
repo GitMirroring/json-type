@@ -28,7 +28,7 @@ u=""
 
 diff -u$u -L string-plain.old <(echo \
 '$ json0() { LD_LIBRARY_PATH=../lib ../src/json --pretty --verbose "$@"; }
-$ json() { json0 --literal-value "$@"; }
+$ json() { json0 --literal-value --escape-utf8 "$@"; }
 $ echo -e '\''"\x0"'\''|json -b 1
 json: error: <stdin>:1:2: lex error: invalid string literal
 json: error: <stdin>:1:2: "\0"
@@ -1815,38 +1815,23 @@ $ echo '\''"~"'\''|json -b 4
 $ echo '\''"~"'\''|json -b 5
 "~"
 $ echo -e '\''"\x7f"'\''|json -b 1
-json: error: <stdin>:1:2: lex error: invalid string literal
-json: error: <stdin>:1:2: "\x7f"
-json: error: <stdin>:1:2:  ^
-command failed: echo -e '\''"\x7f"'\''|json -b 1
+"\u007f"
 $ echo -e '\''"\x7f"'\''|json -b 2
-json: error: <stdin>:1:2: lex error: invalid string literal
-json: error: <stdin>:1:2: "\x7f"
-json: error: <stdin>:1:2:  ^
-command failed: echo -e '\''"\x7f"'\''|json -b 2
+"\u007f"
 $ echo -e '\''"\x7f"'\''|json -b 3
-json: error: <stdin>:1:2: lex error: invalid string literal
-json: error: <stdin>:1:2: "\x7f"
-json: error: <stdin>:1:2:  ^
-command failed: echo -e '\''"\x7f"'\''|json -b 3
+"\u007f"
 $ echo -e '\''"\x7f"'\''|json -b 4
-json: error: <stdin>:1:2: lex error: invalid string literal
-json: error: <stdin>:1:2: "\x7f"
-json: error: <stdin>:1:2:  ^
-command failed: echo -e '\''"\x7f"'\''|json -b 4
+"\u007f"
 $ echo -e '\''"\x7f"'\''|json -b 5
-json: error: <stdin>:1:2: lex error: invalid string literal
-json: error: <stdin>:1:2: "\x7f"
-json: error: <stdin>:1:2:  ^
-command failed: echo -e '\''"\x7f"'\''|json -b 5'
+"\u007f"'
 ) -L string-plain.new <(
 echo '$ json0() { LD_LIBRARY_PATH=../lib ../src/json --pretty --verbose "$@"; }'
 json0() { LD_LIBRARY_PATH=../lib ../src/json --pretty --verbose "$@"; } 2>&1 ||
 echo 'command failed: json0() { LD_LIBRARY_PATH=../lib ../src/json --pretty --verbose "$@"; }'
 
-echo '$ json() { json0 --literal-value "$@"; }'
-json() { json0 --literal-value "$@"; } 2>&1 ||
-echo 'command failed: json() { json0 --literal-value "$@"; }'
+echo '$ json() { json0 --literal-value --escape-utf8 "$@"; }'
+json() { json0 --literal-value --escape-utf8 "$@"; } 2>&1 ||
+echo 'command failed: json() { json0 --literal-value --escape-utf8 "$@"; }'
 
 echo '$ echo -e '\''"\x0"'\''|json -b 1'
 echo -e '"\x0"'|json -b 1 2>&1 ||

@@ -681,4 +681,11 @@ json: error: <stdin>:1:78:                                    ^
 command failed: json -V -Tc <<< '{"type":"dict","args":[{"name":"\t\t\tfoo","type":"null"}],"expr":"`\t\t\tfoo"}'
 $
 
+--[ 42 ]------------------------------------------------------------------------
+
+# [FIXED]
+# as per RFC7159, Section 7, strings must allow plain ASCII DEL chars
+$ echo -e '"\x7f"'|json -VOl
+$
+
 

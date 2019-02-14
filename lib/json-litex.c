@@ -9256,14 +9256,14 @@ static bool json_litex_lib_text_parse_text(
 
     // stev: TODO: for what concerns the restriction
     // imposed above, should remark that it prevents
-    // paths to use strings containing control chars
-    // -- the char '\x7f' and those within the range
-    // ['\x0'...'\x1f'], with the exception of '\b',
+    // paths to use strings containing JSON control
+    // chars -- the chars in range ['\x0'...'\x1f'],
+    // as per RFC7159 --, with the exception of '\b',
     // '\t', '\n', '\f', and '\r'; for allowing such
     // characters in path defs, the condition above
-    // must be inverted: require that all non-ascii
-    // and ascii control characters be represented
-    // by "\u...." escapes! This inverted condition
+    // must be inverted: require all non-ASCII chars
+    // and all JSON control chars be represented by
+    // "\u...." escapes! Fact is that this condition
     // facilitates the accurate computation of text
     // positions inside literal expressions -- but
     // with an extra amount of work.

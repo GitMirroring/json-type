@@ -50,12 +50,12 @@ json: error: <stdin>:1:3: "\xdf"
 json: error: <stdin>:1:3:      ^
 command failed: echo -ne '\''\xdf'\''|json
 $ echo -ne '\''\xc2\x7f'\''|json
-json: error: <stdin>:1:3: lex error: invalid string literal
+json: error: <stdin>:1:3: lex error: invalid utf-8 encoding
 json: error: <stdin>:1:3: "\xc2\x7f"
 json: error: <stdin>:1:3:      ^
 command failed: echo -ne '\''\xc2\x7f'\''|json
 $ echo -ne '\''\xdf\x7f'\''|json
-json: error: <stdin>:1:3: lex error: invalid string literal
+json: error: <stdin>:1:3: lex error: invalid utf-8 encoding
 json: error: <stdin>:1:3: "\xdf\x7f"
 json: error: <stdin>:1:3:      ^
 command failed: echo -ne '\''\xdf\x7f'\''|json
@@ -95,12 +95,12 @@ json: error: <stdin>:1:4: "\xe0\xbf"
 json: error: <stdin>:1:4:          ^
 command failed: echo -ne '\''\xe0\xbf'\''|json
 $ echo -ne '\''\xe0\xa0\x7f'\''|json
-json: error: <stdin>:1:4: lex error: invalid string literal
+json: error: <stdin>:1:4: lex error: invalid utf-8 encoding
 json: error: <stdin>:1:4: "\xe0\xa0\x7f"
 json: error: <stdin>:1:4:          ^
 command failed: echo -ne '\''\xe0\xa0\x7f'\''|json
 $ echo -ne '\''\xe0\xbf\x7f'\''|json
-json: error: <stdin>:1:4: lex error: invalid string literal
+json: error: <stdin>:1:4: lex error: invalid utf-8 encoding
 json: error: <stdin>:1:4: "\xe0\xbf\x7f"
 json: error: <stdin>:1:4:          ^
 command failed: echo -ne '\''\xe0\xbf\x7f'\''|json
@@ -120,7 +120,7 @@ json: error: <stdin>:1:3: "\xe1"
 json: error: <stdin>:1:3:      ^
 command failed: echo -ne '\''\xe1'\''|json
 $ echo -ne '\''\xe1\x7f'\''|json
-json: error: <stdin>:1:3: lex error: invalid string literal
+json: error: <stdin>:1:3: lex error: invalid utf-8 encoding
 json: error: <stdin>:1:3: "\xe1\x7f"
 json: error: <stdin>:1:3:      ^
 command failed: echo -ne '\''\xe1\x7f'\''|json
@@ -140,12 +140,12 @@ json: error: <stdin>:1:4: "\xe1\xbf"
 json: error: <stdin>:1:4:          ^
 command failed: echo -ne '\''\xe1\xbf'\''|json
 $ echo -ne '\''\xe1\x80\x7f'\''|json
-json: error: <stdin>:1:4: lex error: invalid string literal
+json: error: <stdin>:1:4: lex error: invalid utf-8 encoding
 json: error: <stdin>:1:4: "\xe1\x80\x7f"
 json: error: <stdin>:1:4:          ^
 command failed: echo -ne '\''\xe1\x80\x7f'\''|json
 $ echo -ne '\''\xe1\xbf\x7f'\''|json
-json: error: <stdin>:1:4: lex error: invalid string literal
+json: error: <stdin>:1:4: lex error: invalid utf-8 encoding
 json: error: <stdin>:1:4: "\xe1\xbf\x7f"
 json: error: <stdin>:1:4:          ^
 command failed: echo -ne '\''\xe1\xbf\x7f'\''|json
@@ -165,7 +165,7 @@ json: error: <stdin>:1:3: "\xec"
 json: error: <stdin>:1:3:      ^
 command failed: echo -ne '\''\xec'\''|json
 $ echo -ne '\''\xec\x7f'\''|json
-json: error: <stdin>:1:3: lex error: invalid string literal
+json: error: <stdin>:1:3: lex error: invalid utf-8 encoding
 json: error: <stdin>:1:3: "\xec\x7f"
 json: error: <stdin>:1:3:      ^
 command failed: echo -ne '\''\xec\x7f'\''|json
@@ -185,12 +185,12 @@ json: error: <stdin>:1:4: "\xec\xbf"
 json: error: <stdin>:1:4:          ^
 command failed: echo -ne '\''\xec\xbf'\''|json
 $ echo -ne '\''\xec\x80\x7f'\''|json
-json: error: <stdin>:1:4: lex error: invalid string literal
+json: error: <stdin>:1:4: lex error: invalid utf-8 encoding
 json: error: <stdin>:1:4: "\xec\x80\x7f"
 json: error: <stdin>:1:4:          ^
 command failed: echo -ne '\''\xec\x80\x7f'\''|json
 $ echo -ne '\''\xec\xbf\x7f'\''|json
-json: error: <stdin>:1:4: lex error: invalid string literal
+json: error: <stdin>:1:4: lex error: invalid utf-8 encoding
 json: error: <stdin>:1:4: "\xec\xbf\x7f"
 json: error: <stdin>:1:4:          ^
 command failed: echo -ne '\''\xec\xbf\x7f'\''|json
@@ -210,7 +210,7 @@ json: error: <stdin>:1:3: "\xed"
 json: error: <stdin>:1:3:      ^
 command failed: echo -ne '\''\xed'\''|json
 $ echo -ne '\''\xed\x7f'\''|json
-json: error: <stdin>:1:3: lex error: invalid string literal
+json: error: <stdin>:1:3: lex error: invalid utf-8 encoding
 json: error: <stdin>:1:3: "\xed\x7f"
 json: error: <stdin>:1:3:      ^
 command failed: echo -ne '\''\xed\x7f'\''|json
@@ -230,12 +230,12 @@ json: error: <stdin>:1:4: "\xed\x9f"
 json: error: <stdin>:1:4:          ^
 command failed: echo -ne '\''\xed\x9f'\''|json
 $ echo -ne '\''\xed\x80\x7f'\''|json
-json: error: <stdin>:1:4: lex error: invalid string literal
+json: error: <stdin>:1:4: lex error: invalid utf-8 encoding
 json: error: <stdin>:1:4: "\xed\x80\x7f"
 json: error: <stdin>:1:4:          ^
 command failed: echo -ne '\''\xed\x80\x7f'\''|json
 $ echo -ne '\''\xed\x9f\x7f'\''|json
-json: error: <stdin>:1:4: lex error: invalid string literal
+json: error: <stdin>:1:4: lex error: invalid utf-8 encoding
 json: error: <stdin>:1:4: "\xed\x9f\x7f"
 json: error: <stdin>:1:4:          ^
 command failed: echo -ne '\''\xed\x9f\x7f'\''|json
@@ -255,7 +255,7 @@ json: error: <stdin>:1:3: "\xee"
 json: error: <stdin>:1:3:      ^
 command failed: echo -ne '\''\xee'\''|json
 $ echo -ne '\''\xee\x7f'\''|json
-json: error: <stdin>:1:3: lex error: invalid string literal
+json: error: <stdin>:1:3: lex error: invalid utf-8 encoding
 json: error: <stdin>:1:3: "\xee\x7f"
 json: error: <stdin>:1:3:      ^
 command failed: echo -ne '\''\xee\x7f'\''|json
@@ -275,12 +275,12 @@ json: error: <stdin>:1:4: "\xee\xbf"
 json: error: <stdin>:1:4:          ^
 command failed: echo -ne '\''\xee\xbf'\''|json
 $ echo -ne '\''\xee\x80\x7f'\''|json
-json: error: <stdin>:1:4: lex error: invalid string literal
+json: error: <stdin>:1:4: lex error: invalid utf-8 encoding
 json: error: <stdin>:1:4: "\xee\x80\x7f"
 json: error: <stdin>:1:4:          ^
 command failed: echo -ne '\''\xee\x80\x7f'\''|json
 $ echo -ne '\''\xee\xbf\x7f'\''|json
-json: error: <stdin>:1:4: lex error: invalid string literal
+json: error: <stdin>:1:4: lex error: invalid utf-8 encoding
 json: error: <stdin>:1:4: "\xee\xbf\x7f"
 json: error: <stdin>:1:4:          ^
 command failed: echo -ne '\''\xee\xbf\x7f'\''|json
@@ -300,7 +300,7 @@ json: error: <stdin>:1:3: "\xef"
 json: error: <stdin>:1:3:      ^
 command failed: echo -ne '\''\xef'\''|json
 $ echo -ne '\''\xef\x7f'\''|json
-json: error: <stdin>:1:3: lex error: invalid string literal
+json: error: <stdin>:1:3: lex error: invalid utf-8 encoding
 json: error: <stdin>:1:3: "\xef\x7f"
 json: error: <stdin>:1:3:      ^
 command failed: echo -ne '\''\xef\x7f'\''|json
@@ -320,12 +320,12 @@ json: error: <stdin>:1:4: "\xef\xbf"
 json: error: <stdin>:1:4:          ^
 command failed: echo -ne '\''\xef\xbf'\''|json
 $ echo -ne '\''\xef\x80\x7f'\''|json
-json: error: <stdin>:1:4: lex error: invalid string literal
+json: error: <stdin>:1:4: lex error: invalid utf-8 encoding
 json: error: <stdin>:1:4: "\xef\x80\x7f"
 json: error: <stdin>:1:4:          ^
 command failed: echo -ne '\''\xef\x80\x7f'\''|json
 $ echo -ne '\''\xef\xbf\x7f'\''|json
-json: error: <stdin>:1:4: lex error: invalid string literal
+json: error: <stdin>:1:4: lex error: invalid utf-8 encoding
 json: error: <stdin>:1:4: "\xef\xbf\x7f"
 json: error: <stdin>:1:4:          ^
 command failed: echo -ne '\''\xef\xbf\x7f'\''|json
@@ -365,7 +365,7 @@ json: error: <stdin>:1:4: "\xf0\xbf"
 json: error: <stdin>:1:4:          ^
 command failed: echo -ne '\''\xf0\xbf'\''|json
 $ echo -ne '\''\xf0\x90\x7f'\''|json
-json: error: <stdin>:1:4: lex error: invalid string literal
+json: error: <stdin>:1:4: lex error: invalid utf-8 encoding
 json: error: <stdin>:1:4: "\xf0\x90\x7f"
 json: error: <stdin>:1:4:          ^
 command failed: echo -ne '\''\xf0\x90\x7f'\''|json
@@ -385,7 +385,7 @@ json: error: <stdin>:1:5: "\xf0\xbf\xbf"
 json: error: <stdin>:1:5:              ^
 command failed: echo -ne '\''\xf0\xbf\xbf'\''|json
 $ echo -ne '\''\xf0\x90\x80\x7f'\''|json
-json: error: <stdin>:1:5: lex error: invalid string literal
+json: error: <stdin>:1:5: lex error: invalid utf-8 encoding
 json: error: <stdin>:1:5: "\xf0\x90\x80\x7f"
 json: error: <stdin>:1:5:              ^
 command failed: echo -ne '\''\xf0\x90\x80\x7f'\''|json
@@ -400,7 +400,7 @@ json: error: <stdin>:1:3: "\xf1"
 json: error: <stdin>:1:3:      ^
 command failed: echo -ne '\''\xf1'\''|json
 $ echo -ne '\''\xf1\x7f'\''|json
-json: error: <stdin>:1:3: lex error: invalid string literal
+json: error: <stdin>:1:3: lex error: invalid utf-8 encoding
 json: error: <stdin>:1:3: "\xf1\x7f"
 json: error: <stdin>:1:3:      ^
 command failed: echo -ne '\''\xf1\x7f'\''|json
@@ -420,7 +420,7 @@ json: error: <stdin>:1:4: "\xf1\xbf"
 json: error: <stdin>:1:4:          ^
 command failed: echo -ne '\''\xf1\xbf'\''|json
 $ echo -ne '\''\xf1\x80\x7f'\''|json
-json: error: <stdin>:1:4: lex error: invalid string literal
+json: error: <stdin>:1:4: lex error: invalid utf-8 encoding
 json: error: <stdin>:1:4: "\xf1\x80\x7f"
 json: error: <stdin>:1:4:          ^
 command failed: echo -ne '\''\xf1\x80\x7f'\''|json
@@ -440,7 +440,7 @@ json: error: <stdin>:1:5: "\xf1\xbf\xbf"
 json: error: <stdin>:1:5:              ^
 command failed: echo -ne '\''\xf1\xbf\xbf'\''|json
 $ echo -ne '\''\xf1\x80\x80\x7f'\''|json
-json: error: <stdin>:1:5: lex error: invalid string literal
+json: error: <stdin>:1:5: lex error: invalid utf-8 encoding
 json: error: <stdin>:1:5: "\xf1\x80\x80\x7f"
 json: error: <stdin>:1:5:              ^
 command failed: echo -ne '\''\xf1\x80\x80\x7f'\''|json
@@ -455,7 +455,7 @@ json: error: <stdin>:1:3: "\xf3"
 json: error: <stdin>:1:3:      ^
 command failed: echo -ne '\''\xf3'\''|json
 $ echo -ne '\''\xf3\x7f'\''|json
-json: error: <stdin>:1:3: lex error: invalid string literal
+json: error: <stdin>:1:3: lex error: invalid utf-8 encoding
 json: error: <stdin>:1:3: "\xf3\x7f"
 json: error: <stdin>:1:3:      ^
 command failed: echo -ne '\''\xf3\x7f'\''|json
@@ -475,7 +475,7 @@ json: error: <stdin>:1:4: "\xf3\xbf"
 json: error: <stdin>:1:4:          ^
 command failed: echo -ne '\''\xf3\xbf'\''|json
 $ echo -ne '\''\xf3\x80\x7f'\''|json
-json: error: <stdin>:1:4: lex error: invalid string literal
+json: error: <stdin>:1:4: lex error: invalid utf-8 encoding
 json: error: <stdin>:1:4: "\xf3\x80\x7f"
 json: error: <stdin>:1:4:          ^
 command failed: echo -ne '\''\xf3\x80\x7f'\''|json
@@ -495,7 +495,7 @@ json: error: <stdin>:1:5: "\xf3\xbf\xbf"
 json: error: <stdin>:1:5:              ^
 command failed: echo -ne '\''\xf3\xbf\xbf'\''|json
 $ echo -ne '\''\xf3\x80\x80\x7f'\''|json
-json: error: <stdin>:1:5: lex error: invalid string literal
+json: error: <stdin>:1:5: lex error: invalid utf-8 encoding
 json: error: <stdin>:1:5: "\xf3\x80\x80\x7f"
 json: error: <stdin>:1:5:              ^
 command failed: echo -ne '\''\xf3\x80\x80\x7f'\''|json
@@ -510,7 +510,7 @@ json: error: <stdin>:1:3: "\xf4"
 json: error: <stdin>:1:3:      ^
 command failed: echo -ne '\''\xf4'\''|json
 $ echo -ne '\''\xf4\x7f'\''|json
-json: error: <stdin>:1:3: lex error: invalid string literal
+json: error: <stdin>:1:3: lex error: invalid utf-8 encoding
 json: error: <stdin>:1:3: "\xf4\x7f"
 json: error: <stdin>:1:3:      ^
 command failed: echo -ne '\''\xf4\x7f'\''|json
@@ -530,7 +530,7 @@ json: error: <stdin>:1:4: "\xf4\x8f"
 json: error: <stdin>:1:4:          ^
 command failed: echo -ne '\''\xf4\x8f'\''|json
 $ echo -ne '\''\xf4\x80\x7f'\''|json
-json: error: <stdin>:1:4: lex error: invalid string literal
+json: error: <stdin>:1:4: lex error: invalid utf-8 encoding
 json: error: <stdin>:1:4: "\xf4\x80\x7f"
 json: error: <stdin>:1:4:          ^
 command failed: echo -ne '\''\xf4\x80\x7f'\''|json
@@ -550,7 +550,7 @@ json: error: <stdin>:1:5: "\xf4\x8f\xbf"
 json: error: <stdin>:1:5:              ^
 command failed: echo -ne '\''\xf4\x8f\xbf'\''|json
 $ echo -ne '\''\xf4\x80\x80\x7f'\''|json
-json: error: <stdin>:1:5: lex error: invalid string literal
+json: error: <stdin>:1:5: lex error: invalid utf-8 encoding
 json: error: <stdin>:1:5: "\xf4\x80\x80\x7f"
 json: error: <stdin>:1:5:              ^
 command failed: echo -ne '\''\xf4\x80\x80\x7f'\''|json

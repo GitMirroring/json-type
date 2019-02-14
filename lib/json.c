@@ -764,15 +764,7 @@ static bool json_parse_literal_end_token(struct json_obj_t* obj)
     do {} while (0)
 #endif
 
-enum {
-    cntrl_mask = 0x1fu,
-    ascii_mask = 0x7fu,
-    ascii_size = ascii_mask + 1,
-    del_char = ascii_mask
-};
-
 #define CH(x)    ((char)(x))
-#define IS_CNTRL CHAR_IS_CNTRL
 #define IS_ASCII CHAR_IS_ASCII
 #define IS_DIGIT CHAR_IS_DIGIT
 
@@ -955,6 +947,19 @@ static bool json_parse_number_end_token(struct json_obj_t* obj)
 
     return JSON_LEX_ERROR(invalid_number_literal);
 }
+
+enum {
+    cntrl_mask = 0x1fu,
+    ascii_size = 0x80u,
+};
+
+// stev: as per RFC7159, Section 7, Strings,
+// the DEL char ('\x7f') *is not* considered
+// a control character; thus, cannot use the
+// macro CHAR_IS_CNTRL -- which is equivalent
+// to standard C language char classification
+// function 'iscntrl' taken in the "C" locale
+#define IS_CNTRL(c) (((c) & ~cntrl_mask) == 0)
 
 #define JSON_OBJECT_CONF(p) \
     ((obj->current_conf & (SZ(1) << json_ ## p ## _config)) != 0)
