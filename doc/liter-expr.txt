@@ -500,6 +500,19 @@ to verify that it accepts the freshly built path library:
   $ json -F -- json-litex.so -V ./jsonrpc-litex.so && echo OK
   OK
 
+Important note: similarly to the case of 'json.so' library and its compiled type
+libraries, it is imposed that the pair of major and minor version numbers of a
+'json-litex.so' library running a given compiled path library must match exactly
+the pair of major and minor version numbers of the 'json-litex.so' library that
+made that compiled path library.
+
+  $ json-litex.so
+  json-litex.so: version a.b.c ...
+  ...
+
+Therefore, for the above 'jsonrpc-litex.so' to match the above 'json-litex.so',
+the numbers obtained must be such that 'a' be equal with 'x' and 'b' with 'y'.
+
 
 5. Querying Github API at the Bash Command Line
 ===============================================
