@@ -12265,7 +12265,7 @@ static bool json_type_value_sep(struct json_type_t* type)
     return JSON_TYPE_CALL_HANDLER(value_sep);
 }
 
-static struct json_handler_t json_type_handler = {
+static const struct json_handler_t json_type_handler = {
     .null_func         = (json_null_func_t)         json_type_null,
     .boolean_func      = (json_boolean_func_t)      json_type_boolean,
     .number_func       = (json_number_func_t)       json_type_number,

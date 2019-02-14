@@ -468,7 +468,7 @@ static bool json_ast_array_end(struct json_ast_t* ast)
     return true;
 }
 
-static struct json_handler_t handler = {
+static const struct json_handler_t handler = {
     .null_func         = (json_null_func_t)         json_ast_null,
     .boolean_func      = (json_boolean_func_t)      json_ast_boolean,
     .number_func       = (json_number_func_t)       json_ast_number,
