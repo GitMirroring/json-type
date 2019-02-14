@@ -129,7 +129,7 @@ The meaning of each of the constructs above is defined as follows:
            specified by the type.
 
          When the given type specifies an expression `"$expr"', the keys of the
-         matched JSON value shall also satisfy the constrains defined by $expr
+         matched JSON value shall also satisfy the constraints defined by $expr
          in the following sense:
 
          The rules (F3.b.i) and (F3.b.ii) are defining a set of bit sets, or
@@ -169,7 +169,7 @@ The meaning of each of the constructs above is defined as follows:
              a set of cardinality n + 1 of bit sets, with the k-th bit set
              corresponding to $bits_k, for each k such that 0 <= k <= n;
 
-         The constrains imposed by an expression $expr are satisfied by the set
+         The constraints imposed by an expression $expr are satisfied by the set
          of keys $keys of the matching JSON value if and only if there is at
          least one bit set $bitset in the set of bit sets attached to $expr,
          such that $keys is including the *subset* $bitset of the set of keys
