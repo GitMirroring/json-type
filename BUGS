@@ -24,6 +24,18 @@
 --------------------------------------------------------------------------------
 
 $ date
+Fri Feb  8 08:38:33 EET 2019
+
+# stev: BUG: as per RFC7159, Section 7, strings must allow plain ASCII DEL chars:
+$ echo -e '"\x7f"'|json -VOl
+json: error: <stdin>:1:2: lex error: invalid string literal
+json: error: <stdin>:1:2: "\x7f"
+json: error: <stdin>:1:2:  ^
+$
+
+--------------------------------------------------------------------------------
+
+$ date
 Tue Nov 27 20:06:07 EET 2018
 
 # stev: BUG: the expected error position is 1:70:
