@@ -19,45 +19,45 @@
 
 libpcre2-version()
 {
-	set +o pipefail &&
-	"${2:-gcc}" -Xlinker --verbose -L "${1:-/usr/local/lib}" -lpcre2-8 2>/dev/null|
-	sed -nr '
-		/^-lpcre2-8\s*\((.*)\)\s*$/!b
-		s//\1/
-		s/^\s+//
-		s/\s+$//
-		p
-		q'|
-	xargs strings|
-	sed -nr '
-		/^([0-9]{2}\.[0-9]{2})\s+([0-9]{4}-[0-9]{2}-[0-9]{2})$/!b
-		s//\1 \2/
-		p'|
-	awk -F '\n' '{
-		if (match($0, /^([0-9]+)\.([0-9]+) ([0-9]+)-([0-9]+)-([0-9]+)$/, a) &&
-			mktime(a[3] " " a[4] " " a[5] " 00 00 00") != -1) {
-			printf("%d%02d\n", a[1], a[2])
-			exit 0
-		}
-	}'
+    set +o pipefail &&
+    "${2:-gcc}" -Xlinker --verbose -L "${1:-/usr/local/lib}" -lpcre2-8 2>/dev/null|
+    sed -nr '
+        /^-lpcre2-8\s*\((.*)\)\s*$/!b
+        s//\1/
+        s/^\s+//
+        s/\s+$//
+        p
+        q'|
+    xargs strings|
+    sed -nr '
+        /^([0-9]{2}\.[0-9]{2})\s+([0-9]{4}-[0-9]{2}-[0-9]{2})$/!b
+        s//\1 \2/
+        p'|
+    awk -F '\n' '{
+        if (match($0, /^([0-9]+)\.([0-9]+) ([0-9]+)-([0-9]+)-([0-9]+)$/, a) &&
+            mktime(a[3] " " a[4] " " a[5] " 00 00 00") != -1) {
+            printf("%d%02d\n", a[1], a[2])
+            exit 0
+        }
+    }'
 }
 
 libpcre2-version-check()
 {
-	local p="$1"
-	local v="$2"
-	local g="$3"
+    local p="$1"
+    local v="$2"
+    local g="$3"
 
-	local V
-	V="$(libpcre2-version "$p" ${g:+"$g"})" && [ -n "$V" ] || {
-		echo >&2 "error: cannot determine the version of PCRE2"
-		return 1
-	}
-	[ "$v" -gt "$V" ] && {
-		echo >&2 "error: expected PCRE2 version newer than $v: got $V"
-		return 1
-	}
+    local V
+    V="$(libpcre2-version "$p" ${g:+"$g"})" && [ -n "$V" ] || {
+        echo >&2 "error: cannot determine the version of PCRE2"
+        return 1
+    }
+    [ "$v" -gt "$V" ] && {
+        echo >&2 "error: expected PCRE2 version newer than $v: got $V"
+        return 1
+    }
 
-	return 0
+    return 0
 }
 
