@@ -467,6 +467,7 @@ static void json_ast_array_end_pos(struct json_ast_t* ast,
 
 static bool json_ast_array_end(struct json_ast_t* ast)
 {
+    struct json_text_pos_t w;
     struct json_ast_obj_t* o;
     size_t i;
 
@@ -474,8 +475,9 @@ static bool json_ast_array_end(struct json_ast_t* ast)
             &ast->obj_stack);
     o = JSON_AST_STACK_TOP_N_REF(i);
     ASSERT(JSON_AST_OBJ_IS(o, mark));
+    w = o->mark;
 
-    json_ast_array_end_pos(ast, i, &o->mark, true);
+    json_ast_array_end_pos(ast, i, &w, true);
     return true;
 }
 
