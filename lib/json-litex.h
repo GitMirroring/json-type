@@ -24,7 +24,7 @@
 
 #define JSON_LITEX_VERSION_MAJOR 0
 #define JSON_LITEX_VERSION_MINOR 1
-#define JSON_LITEX_VERSION_PATCH 1
+#define JSON_LITEX_VERSION_PATCH 2
 
 #define JSON_LITEX_VERSION                 \
     (                                      \
