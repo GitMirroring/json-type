@@ -677,7 +677,7 @@ $ diff-litex -1
          "codes": {
              "type": "patterns",
              "code": {}
-@@ -9,66 +9,6 @@
+@@ -9,71 +9,11 @@
              {
                  "text": "0",
                  "opts": ""
@@ -744,8 +744,27 @@ $ diff-litex -1
              }
          ]
      },
-@@ -112,7 +52,7 @@
-                         "id": 8,
+     "node": {
+-        "id": 54,
++        "id": 24,
+         "type": "object",
+         "node": {
+             "size": 16,
+@@ -99,7 +39,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 24,
+                         "path": 0
+                     }
+                 },
+@@ -109,10 +49,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 8,
++                        "id": 6,
                          "type": "string",
                          "node": {
 -                            "val": "/1/",
@@ -753,7 +772,7 @@ $ diff-litex -1
                              "delim": null
                          },
                          "attr": {
-@@ -120,7 +60,7 @@
+@@ -120,11 +60,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -762,8 +781,17 @@ $ diff-litex -1
                                  }
                              ]
                          },
-@@ -137,7 +77,7 @@
-                         "id": 11,
+-                        "parent": 54,
++                        "parent": 24,
+                         "path": 1
+                     }
+                 },
+@@ -134,10 +74,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 11,
++                        "id": 7,
                          "type": "string",
                          "node": {
 -                            "val": "/2/",
@@ -771,7 +799,7 @@ $ diff-litex -1
                              "delim": null
                          },
                          "attr": {
-@@ -145,7 +85,7 @@
+@@ -145,11 +85,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -780,8 +808,17 @@ $ diff-litex -1
                                  }
                              ]
                          },
-@@ -162,7 +102,7 @@
-                         "id": 14,
+-                        "parent": 54,
++                        "parent": 24,
+                         "path": 2
+                     }
+                 },
+@@ -159,10 +99,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 14,
++                        "id": 8,
                          "type": "string",
                          "node": {
 -                            "val": "/3/",
@@ -789,7 +826,7 @@ $ diff-litex -1
                              "delim": null
                          },
                          "attr": {
-@@ -170,7 +110,7 @@
+@@ -170,11 +110,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -798,8 +835,17 @@ $ diff-litex -1
                                  }
                              ]
                          },
-@@ -187,7 +127,7 @@
-                         "id": 17,
+-                        "parent": 54,
++                        "parent": 24,
+                         "path": 3
+                     }
+                 },
+@@ -184,10 +124,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 17,
++                        "id": 9,
                          "type": "string",
                          "node": {
 -                            "val": "/4/",
@@ -807,7 +853,7 @@ $ diff-litex -1
                              "delim": null
                          },
                          "attr": {
-@@ -195,7 +135,7 @@
+@@ -195,11 +135,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -816,8 +862,17 @@ $ diff-litex -1
                                  }
                              ]
                          },
-@@ -212,7 +152,7 @@
-                         "id": 20,
+-                        "parent": 54,
++                        "parent": 24,
+                         "path": 4
+                     }
+                 },
+@@ -209,10 +149,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 20,
++                        "id": 10,
                          "type": "string",
                          "node": {
 -                            "val": "/5/",
@@ -825,7 +880,7 @@ $ diff-litex -1
                              "delim": null
                          },
                          "attr": {
-@@ -220,7 +160,7 @@
+@@ -220,11 +160,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -834,8 +889,17 @@ $ diff-litex -1
                                  }
                              ]
                          },
-@@ -237,7 +177,7 @@
-                         "id": 23,
+-                        "parent": 54,
++                        "parent": 24,
+                         "path": 5
+                     }
+                 },
+@@ -234,10 +174,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 23,
++                        "id": 11,
                          "type": "string",
                          "node": {
 -                            "val": "/6/",
@@ -843,7 +907,7 @@ $ diff-litex -1
                              "delim": null
                          },
                          "attr": {
-@@ -245,7 +185,7 @@
+@@ -245,11 +185,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -852,8 +916,17 @@ $ diff-litex -1
                                  }
                              ]
                          },
-@@ -262,7 +202,7 @@
-                         "id": 26,
+-                        "parent": 54,
++                        "parent": 24,
+                         "path": 6
+                     }
+                 },
+@@ -259,10 +199,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 26,
++                        "id": 12,
                          "type": "string",
                          "node": {
 -                            "val": "/7/",
@@ -861,7 +934,7 @@ $ diff-litex -1
                              "delim": null
                          },
                          "attr": {
-@@ -270,7 +210,7 @@
+@@ -270,11 +210,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -870,8 +943,17 @@ $ diff-litex -1
                                  }
                              ]
                          },
-@@ -287,7 +227,7 @@
-                         "id": 29,
+-                        "parent": 54,
++                        "parent": 24,
+                         "path": 7
+                     }
+                 },
+@@ -284,10 +224,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 29,
++                        "id": 13,
                          "type": "string",
                          "node": {
 -                            "val": "/8/",
@@ -879,7 +961,7 @@ $ diff-litex -1
                              "delim": null
                          },
                          "attr": {
-@@ -295,7 +235,7 @@
+@@ -295,11 +235,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -888,8 +970,17 @@ $ diff-litex -1
                                  }
                              ]
                          },
-@@ -312,7 +252,7 @@
-                         "id": 32,
+-                        "parent": 54,
++                        "parent": 24,
+                         "path": 8
+                     }
+                 },
+@@ -309,10 +249,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 32,
++                        "id": 14,
                          "type": "string",
                          "node": {
 -                            "val": "/9/",
@@ -897,7 +988,7 @@ $ diff-litex -1
                              "delim": null
                          },
                          "attr": {
-@@ -320,7 +260,7 @@
+@@ -320,11 +260,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -906,8 +997,17 @@ $ diff-litex -1
                                  }
                              ]
                          },
-@@ -337,7 +277,7 @@
-                         "id": 35,
+-                        "parent": 54,
++                        "parent": 24,
+                         "path": 9
+                     }
+                 },
+@@ -334,10 +274,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 35,
++                        "id": 15,
                          "type": "string",
                          "node": {
 -                            "val": "/10/",
@@ -915,7 +1015,7 @@ $ diff-litex -1
                              "delim": null
                          },
                          "attr": {
-@@ -345,7 +285,7 @@
+@@ -345,11 +285,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -924,8 +1024,17 @@ $ diff-litex -1
                                  }
                              ]
                          },
-@@ -362,7 +302,7 @@
-                         "id": 38,
+-                        "parent": 54,
++                        "parent": 24,
+                         "path": 10
+                     }
+                 },
+@@ -359,10 +299,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 38,
++                        "id": 16,
                          "type": "string",
                          "node": {
 -                            "val": "/11/",
@@ -933,7 +1042,7 @@ $ diff-litex -1
                              "delim": null
                          },
                          "attr": {
-@@ -370,7 +310,7 @@
+@@ -370,11 +310,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -942,8 +1051,17 @@ $ diff-litex -1
                                  }
                              ]
                          },
-@@ -387,7 +327,7 @@
-                         "id": 41,
+-                        "parent": 54,
++                        "parent": 24,
+                         "path": 11
+                     }
+                 },
+@@ -384,10 +324,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 41,
++                        "id": 17,
                          "type": "string",
                          "node": {
 -                            "val": "/12/",
@@ -951,7 +1069,7 @@ $ diff-litex -1
                              "delim": null
                          },
                          "attr": {
-@@ -395,7 +335,7 @@
+@@ -395,11 +335,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -960,8 +1078,17 @@ $ diff-litex -1
                                  }
                              ]
                          },
-@@ -412,7 +352,7 @@
-                         "id": 44,
+-                        "parent": 54,
++                        "parent": 24,
+                         "path": 12
+                     }
+                 },
+@@ -409,10 +349,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 44,
++                        "id": 18,
                          "type": "string",
                          "node": {
 -                            "val": "/13/",
@@ -969,7 +1096,7 @@ $ diff-litex -1
                              "delim": null
                          },
                          "attr": {
-@@ -420,7 +360,7 @@
+@@ -420,11 +360,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -978,8 +1105,17 @@ $ diff-litex -1
                                  }
                              ]
                          },
-@@ -437,7 +377,7 @@
-                         "id": 47,
+-                        "parent": 54,
++                        "parent": 24,
+                         "path": 13
+                     }
+                 },
+@@ -434,10 +374,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 47,
++                        "id": 19,
                          "type": "string",
                          "node": {
 -                            "val": "/14/",
@@ -987,7 +1123,7 @@ $ diff-litex -1
                              "delim": null
                          },
                          "attr": {
-@@ -445,7 +385,7 @@
+@@ -445,11 +385,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -996,8 +1132,17 @@ $ diff-litex -1
                                  }
                              ]
                          },
-@@ -462,7 +402,7 @@
-                         "id": 50,
+-                        "parent": 54,
++                        "parent": 24,
+                         "path": 14
+                     }
+                 },
+@@ -459,10 +399,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 50,
++                        "id": 20,
                          "type": "string",
                          "node": {
 -                            "val": "/15/",
@@ -1005,7 +1150,7 @@ $ diff-litex -1
                              "delim": null
                          },
                          "attr": {
-@@ -470,7 +410,7 @@
+@@ -470,11 +410,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -1014,6 +1159,11 @@ $ diff-litex -1
                                  }
                              ]
                          },
+-                        "parent": 54,
++                        "parent": 24,
+                         "path": 15
+                     }
+                 }
 @@ -494,13 +434,13 @@
                      "sym": "1",
                      "lo": null,
@@ -1158,7 +1308,7 @@ $ diff-litex -2
          "codes": {
              "type": "patterns",
              "code": {}
-@@ -13,62 +13,6 @@
+@@ -13,67 +13,11 @@
              {
                  "text": "1",
                  "opts": ""
@@ -1221,8 +1371,36 @@ $ diff-litex -2
              }
          ]
      },
-@@ -137,7 +81,7 @@
-                         "id": 11,
+     "node": {
+-        "id": 54,
++        "id": 26,
+         "type": "object",
+         "node": {
+             "size": 16,
+@@ -99,7 +43,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 26,
+                         "path": 0
+                     }
+                 },
+@@ -124,7 +68,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 26,
+                         "path": 1
+                     }
+                 },
+@@ -134,10 +78,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 11,
++                        "id": 9,
                          "type": "string",
                          "node": {
 -                            "val": "/2/",
@@ -1230,7 +1408,7 @@ $ diff-litex -2
                              "delim": null
                          },
                          "attr": {
-@@ -145,7 +89,7 @@
+@@ -145,11 +89,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -1239,8 +1417,17 @@ $ diff-litex -2
                                  }
                              ]
                          },
-@@ -162,7 +106,7 @@
-                         "id": 14,
+-                        "parent": 54,
++                        "parent": 26,
+                         "path": 2
+                     }
+                 },
+@@ -159,10 +103,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 14,
++                        "id": 10,
                          "type": "string",
                          "node": {
 -                            "val": "/3/",
@@ -1248,7 +1435,7 @@ $ diff-litex -2
                              "delim": null
                          },
                          "attr": {
-@@ -170,7 +114,7 @@
+@@ -170,11 +114,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -1257,8 +1444,17 @@ $ diff-litex -2
                                  }
                              ]
                          },
-@@ -187,7 +131,7 @@
-                         "id": 17,
+-                        "parent": 54,
++                        "parent": 26,
+                         "path": 3
+                     }
+                 },
+@@ -184,10 +128,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 17,
++                        "id": 11,
                          "type": "string",
                          "node": {
 -                            "val": "/4/",
@@ -1266,7 +1462,7 @@ $ diff-litex -2
                              "delim": null
                          },
                          "attr": {
-@@ -195,7 +139,7 @@
+@@ -195,11 +139,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -1275,8 +1471,17 @@ $ diff-litex -2
                                  }
                              ]
                          },
-@@ -212,7 +156,7 @@
-                         "id": 20,
+-                        "parent": 54,
++                        "parent": 26,
+                         "path": 4
+                     }
+                 },
+@@ -209,10 +153,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 20,
++                        "id": 12,
                          "type": "string",
                          "node": {
 -                            "val": "/5/",
@@ -1284,7 +1489,7 @@ $ diff-litex -2
                              "delim": null
                          },
                          "attr": {
-@@ -220,7 +164,7 @@
+@@ -220,11 +164,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -1293,8 +1498,17 @@ $ diff-litex -2
                                  }
                              ]
                          },
-@@ -237,7 +181,7 @@
-                         "id": 23,
+-                        "parent": 54,
++                        "parent": 26,
+                         "path": 5
+                     }
+                 },
+@@ -234,10 +178,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 23,
++                        "id": 13,
                          "type": "string",
                          "node": {
 -                            "val": "/6/",
@@ -1302,7 +1516,7 @@ $ diff-litex -2
                              "delim": null
                          },
                          "attr": {
-@@ -245,7 +189,7 @@
+@@ -245,11 +189,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -1311,8 +1525,17 @@ $ diff-litex -2
                                  }
                              ]
                          },
-@@ -262,7 +206,7 @@
-                         "id": 26,
+-                        "parent": 54,
++                        "parent": 26,
+                         "path": 6
+                     }
+                 },
+@@ -259,10 +203,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 26,
++                        "id": 14,
                          "type": "string",
                          "node": {
 -                            "val": "/7/",
@@ -1320,7 +1543,7 @@ $ diff-litex -2
                              "delim": null
                          },
                          "attr": {
-@@ -270,7 +214,7 @@
+@@ -270,11 +214,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -1329,8 +1552,17 @@ $ diff-litex -2
                                  }
                              ]
                          },
-@@ -287,7 +231,7 @@
-                         "id": 29,
+-                        "parent": 54,
++                        "parent": 26,
+                         "path": 7
+                     }
+                 },
+@@ -284,10 +228,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 29,
++                        "id": 15,
                          "type": "string",
                          "node": {
 -                            "val": "/8/",
@@ -1338,7 +1570,7 @@ $ diff-litex -2
                              "delim": null
                          },
                          "attr": {
-@@ -295,7 +239,7 @@
+@@ -295,11 +239,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -1347,8 +1579,17 @@ $ diff-litex -2
                                  }
                              ]
                          },
-@@ -312,7 +256,7 @@
-                         "id": 32,
+-                        "parent": 54,
++                        "parent": 26,
+                         "path": 8
+                     }
+                 },
+@@ -309,10 +253,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 32,
++                        "id": 16,
                          "type": "string",
                          "node": {
 -                            "val": "/9/",
@@ -1356,7 +1597,7 @@ $ diff-litex -2
                              "delim": null
                          },
                          "attr": {
-@@ -320,7 +264,7 @@
+@@ -320,11 +264,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -1365,8 +1606,17 @@ $ diff-litex -2
                                  }
                              ]
                          },
-@@ -337,7 +281,7 @@
-                         "id": 35,
+-                        "parent": 54,
++                        "parent": 26,
+                         "path": 9
+                     }
+                 },
+@@ -334,10 +278,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 35,
++                        "id": 17,
                          "type": "string",
                          "node": {
 -                            "val": "/10/",
@@ -1374,7 +1624,7 @@ $ diff-litex -2
                              "delim": null
                          },
                          "attr": {
-@@ -345,7 +289,7 @@
+@@ -345,11 +289,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -1383,8 +1633,17 @@ $ diff-litex -2
                                  }
                              ]
                          },
-@@ -362,7 +306,7 @@
-                         "id": 38,
+-                        "parent": 54,
++                        "parent": 26,
+                         "path": 10
+                     }
+                 },
+@@ -359,10 +303,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 38,
++                        "id": 18,
                          "type": "string",
                          "node": {
 -                            "val": "/11/",
@@ -1392,7 +1651,7 @@ $ diff-litex -2
                              "delim": null
                          },
                          "attr": {
-@@ -370,7 +314,7 @@
+@@ -370,11 +314,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -1401,8 +1660,17 @@ $ diff-litex -2
                                  }
                              ]
                          },
-@@ -387,7 +331,7 @@
-                         "id": 41,
+-                        "parent": 54,
++                        "parent": 26,
+                         "path": 11
+                     }
+                 },
+@@ -384,10 +328,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 41,
++                        "id": 19,
                          "type": "string",
                          "node": {
 -                            "val": "/12/",
@@ -1410,7 +1678,7 @@ $ diff-litex -2
                              "delim": null
                          },
                          "attr": {
-@@ -395,7 +339,7 @@
+@@ -395,11 +339,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -1419,8 +1687,17 @@ $ diff-litex -2
                                  }
                              ]
                          },
-@@ -412,7 +356,7 @@
-                         "id": 44,
+-                        "parent": 54,
++                        "parent": 26,
+                         "path": 12
+                     }
+                 },
+@@ -409,10 +353,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 44,
++                        "id": 20,
                          "type": "string",
                          "node": {
 -                            "val": "/13/",
@@ -1428,7 +1705,7 @@ $ diff-litex -2
                              "delim": null
                          },
                          "attr": {
-@@ -420,7 +364,7 @@
+@@ -420,11 +364,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -1437,8 +1714,17 @@ $ diff-litex -2
                                  }
                              ]
                          },
-@@ -437,7 +381,7 @@
-                         "id": 47,
+-                        "parent": 54,
++                        "parent": 26,
+                         "path": 13
+                     }
+                 },
+@@ -434,10 +378,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 47,
++                        "id": 21,
                          "type": "string",
                          "node": {
 -                            "val": "/14/",
@@ -1446,7 +1732,7 @@ $ diff-litex -2
                              "delim": null
                          },
                          "attr": {
-@@ -445,7 +389,7 @@
+@@ -445,11 +389,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -1455,8 +1741,17 @@ $ diff-litex -2
                                  }
                              ]
                          },
-@@ -462,7 +406,7 @@
-                         "id": 50,
+-                        "parent": 54,
++                        "parent": 26,
+                         "path": 14
+                     }
+                 },
+@@ -459,10 +403,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 50,
++                        "id": 22,
                          "type": "string",
                          "node": {
 -                            "val": "/15/",
@@ -1464,7 +1759,7 @@ $ diff-litex -2
                              "delim": null
                          },
                          "attr": {
-@@ -470,7 +414,7 @@
+@@ -470,11 +414,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -1473,6 +1768,11 @@ $ diff-litex -2
                                  }
                              ]
                          },
+-                        "parent": 54,
++                        "parent": 26,
+                         "path": 15
+                     }
+                 }
 @@ -500,7 +444,7 @@
                              "sym": "0",
                              "lo": null,
@@ -1610,7 +1910,7 @@ $ diff-litex -3
          "codes": {
              "type": "patterns",
              "code": {}
-@@ -17,58 +17,6 @@
+@@ -17,63 +17,11 @@
              {
                  "text": "2",
                  "opts": ""
@@ -1669,8 +1969,45 @@ $ diff-litex -3
              }
          ]
      },
-@@ -162,7 +110,7 @@
-                         "id": 14,
+     "node": {
+-        "id": 54,
++        "id": 28,
+         "type": "object",
+         "node": {
+             "size": 16,
+@@ -99,7 +47,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 28,
+                         "path": 0
+                     }
+                 },
+@@ -124,7 +72,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 28,
+                         "path": 1
+                     }
+                 },
+@@ -149,7 +97,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 28,
+                         "path": 2
+                     }
+                 },
+@@ -159,10 +107,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 14,
++                        "id": 12,
                          "type": "string",
                          "node": {
 -                            "val": "/3/",
@@ -1678,7 +2015,7 @@ $ diff-litex -3
                              "delim": null
                          },
                          "attr": {
-@@ -170,7 +118,7 @@
+@@ -170,11 +118,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -1687,8 +2024,17 @@ $ diff-litex -3
                                  }
                              ]
                          },
-@@ -187,7 +135,7 @@
-                         "id": 17,
+-                        "parent": 54,
++                        "parent": 28,
+                         "path": 3
+                     }
+                 },
+@@ -184,10 +132,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 17,
++                        "id": 13,
                          "type": "string",
                          "node": {
 -                            "val": "/4/",
@@ -1696,7 +2042,7 @@ $ diff-litex -3
                              "delim": null
                          },
                          "attr": {
-@@ -195,7 +143,7 @@
+@@ -195,11 +143,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -1705,8 +2051,17 @@ $ diff-litex -3
                                  }
                              ]
                          },
-@@ -212,7 +160,7 @@
-                         "id": 20,
+-                        "parent": 54,
++                        "parent": 28,
+                         "path": 4
+                     }
+                 },
+@@ -209,10 +157,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 20,
++                        "id": 14,
                          "type": "string",
                          "node": {
 -                            "val": "/5/",
@@ -1714,7 +2069,7 @@ $ diff-litex -3
                              "delim": null
                          },
                          "attr": {
-@@ -220,7 +168,7 @@
+@@ -220,11 +168,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -1723,8 +2078,17 @@ $ diff-litex -3
                                  }
                              ]
                          },
-@@ -237,7 +185,7 @@
-                         "id": 23,
+-                        "parent": 54,
++                        "parent": 28,
+                         "path": 5
+                     }
+                 },
+@@ -234,10 +182,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 23,
++                        "id": 15,
                          "type": "string",
                          "node": {
 -                            "val": "/6/",
@@ -1732,7 +2096,7 @@ $ diff-litex -3
                              "delim": null
                          },
                          "attr": {
-@@ -245,7 +193,7 @@
+@@ -245,11 +193,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -1741,8 +2105,17 @@ $ diff-litex -3
                                  }
                              ]
                          },
-@@ -262,7 +210,7 @@
-                         "id": 26,
+-                        "parent": 54,
++                        "parent": 28,
+                         "path": 6
+                     }
+                 },
+@@ -259,10 +207,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 26,
++                        "id": 16,
                          "type": "string",
                          "node": {
 -                            "val": "/7/",
@@ -1750,7 +2123,7 @@ $ diff-litex -3
                              "delim": null
                          },
                          "attr": {
-@@ -270,7 +218,7 @@
+@@ -270,11 +218,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -1759,8 +2132,17 @@ $ diff-litex -3
                                  }
                              ]
                          },
-@@ -287,7 +235,7 @@
-                         "id": 29,
+-                        "parent": 54,
++                        "parent": 28,
+                         "path": 7
+                     }
+                 },
+@@ -284,10 +232,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 29,
++                        "id": 17,
                          "type": "string",
                          "node": {
 -                            "val": "/8/",
@@ -1768,7 +2150,7 @@ $ diff-litex -3
                              "delim": null
                          },
                          "attr": {
-@@ -295,7 +243,7 @@
+@@ -295,11 +243,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -1777,8 +2159,17 @@ $ diff-litex -3
                                  }
                              ]
                          },
-@@ -312,7 +260,7 @@
-                         "id": 32,
+-                        "parent": 54,
++                        "parent": 28,
+                         "path": 8
+                     }
+                 },
+@@ -309,10 +257,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 32,
++                        "id": 18,
                          "type": "string",
                          "node": {
 -                            "val": "/9/",
@@ -1786,7 +2177,7 @@ $ diff-litex -3
                              "delim": null
                          },
                          "attr": {
-@@ -320,7 +268,7 @@
+@@ -320,11 +268,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -1795,8 +2186,17 @@ $ diff-litex -3
                                  }
                              ]
                          },
-@@ -337,7 +285,7 @@
-                         "id": 35,
+-                        "parent": 54,
++                        "parent": 28,
+                         "path": 9
+                     }
+                 },
+@@ -334,10 +282,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 35,
++                        "id": 19,
                          "type": "string",
                          "node": {
 -                            "val": "/10/",
@@ -1804,7 +2204,7 @@ $ diff-litex -3
                              "delim": null
                          },
                          "attr": {
-@@ -345,7 +293,7 @@
+@@ -345,11 +293,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -1813,8 +2213,17 @@ $ diff-litex -3
                                  }
                              ]
                          },
-@@ -362,7 +310,7 @@
-                         "id": 38,
+-                        "parent": 54,
++                        "parent": 28,
+                         "path": 10
+                     }
+                 },
+@@ -359,10 +307,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 38,
++                        "id": 20,
                          "type": "string",
                          "node": {
 -                            "val": "/11/",
@@ -1822,7 +2231,7 @@ $ diff-litex -3
                              "delim": null
                          },
                          "attr": {
-@@ -370,7 +318,7 @@
+@@ -370,11 +318,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -1831,8 +2240,17 @@ $ diff-litex -3
                                  }
                              ]
                          },
-@@ -387,7 +335,7 @@
-                         "id": 41,
+-                        "parent": 54,
++                        "parent": 28,
+                         "path": 11
+                     }
+                 },
+@@ -384,10 +332,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 41,
++                        "id": 21,
                          "type": "string",
                          "node": {
 -                            "val": "/12/",
@@ -1840,7 +2258,7 @@ $ diff-litex -3
                              "delim": null
                          },
                          "attr": {
-@@ -395,7 +343,7 @@
+@@ -395,11 +343,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -1849,8 +2267,17 @@ $ diff-litex -3
                                  }
                              ]
                          },
-@@ -412,7 +360,7 @@
-                         "id": 44,
+-                        "parent": 54,
++                        "parent": 28,
+                         "path": 12
+                     }
+                 },
+@@ -409,10 +357,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 44,
++                        "id": 22,
                          "type": "string",
                          "node": {
 -                            "val": "/13/",
@@ -1858,7 +2285,7 @@ $ diff-litex -3
                              "delim": null
                          },
                          "attr": {
-@@ -420,7 +368,7 @@
+@@ -420,11 +368,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -1867,8 +2294,17 @@ $ diff-litex -3
                                  }
                              ]
                          },
-@@ -437,7 +385,7 @@
-                         "id": 47,
+-                        "parent": 54,
++                        "parent": 28,
+                         "path": 13
+                     }
+                 },
+@@ -434,10 +382,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 47,
++                        "id": 23,
                          "type": "string",
                          "node": {
 -                            "val": "/14/",
@@ -1876,7 +2312,7 @@ $ diff-litex -3
                              "delim": null
                          },
                          "attr": {
-@@ -445,7 +393,7 @@
+@@ -445,11 +393,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -1885,8 +2321,17 @@ $ diff-litex -3
                                  }
                              ]
                          },
-@@ -462,7 +410,7 @@
-                         "id": 50,
+-                        "parent": 54,
++                        "parent": 28,
+                         "path": 14
+                     }
+                 },
+@@ -459,10 +407,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 50,
++                        "id": 24,
                          "type": "string",
                          "node": {
 -                            "val": "/15/",
@@ -1894,7 +2339,7 @@ $ diff-litex -3
                              "delim": null
                          },
                          "attr": {
-@@ -470,7 +418,7 @@
+@@ -470,11 +418,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -1903,6 +2348,11 @@ $ diff-litex -3
                                  }
                              ]
                          },
+-                        "parent": 54,
++                        "parent": 28,
+                         "path": 15
+                     }
+                 }
 @@ -500,7 +448,7 @@
                              "sym": "0",
                              "lo": null,
@@ -2031,7 +2481,7 @@ $ diff-litex -4
          "codes": {
              "type": "patterns",
              "code": {}
-@@ -21,54 +21,6 @@
+@@ -21,59 +21,11 @@
              {
                  "text": "3",
                  "opts": ""
@@ -2086,8 +2536,54 @@ $ diff-litex -4
              }
          ]
      },
-@@ -187,7 +139,7 @@
-                         "id": 17,
+     "node": {
+-        "id": 54,
++        "id": 30,
+         "type": "object",
+         "node": {
+             "size": 16,
+@@ -99,7 +51,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 30,
+                         "path": 0
+                     }
+                 },
+@@ -124,7 +76,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 30,
+                         "path": 1
+                     }
+                 },
+@@ -149,7 +101,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 30,
+                         "path": 2
+                     }
+                 },
+@@ -174,7 +126,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 30,
+                         "path": 3
+                     }
+                 },
+@@ -184,10 +136,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 17,
++                        "id": 15,
                          "type": "string",
                          "node": {
 -                            "val": "/4/",
@@ -2095,7 +2591,7 @@ $ diff-litex -4
                              "delim": null
                          },
                          "attr": {
-@@ -195,7 +147,7 @@
+@@ -195,11 +147,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -2104,8 +2600,17 @@ $ diff-litex -4
                                  }
                              ]
                          },
-@@ -212,7 +164,7 @@
-                         "id": 20,
+-                        "parent": 54,
++                        "parent": 30,
+                         "path": 4
+                     }
+                 },
+@@ -209,10 +161,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 20,
++                        "id": 16,
                          "type": "string",
                          "node": {
 -                            "val": "/5/",
@@ -2113,7 +2618,7 @@ $ diff-litex -4
                              "delim": null
                          },
                          "attr": {
-@@ -220,7 +172,7 @@
+@@ -220,11 +172,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -2122,8 +2627,17 @@ $ diff-litex -4
                                  }
                              ]
                          },
-@@ -237,7 +189,7 @@
-                         "id": 23,
+-                        "parent": 54,
++                        "parent": 30,
+                         "path": 5
+                     }
+                 },
+@@ -234,10 +186,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 23,
++                        "id": 17,
                          "type": "string",
                          "node": {
 -                            "val": "/6/",
@@ -2131,7 +2645,7 @@ $ diff-litex -4
                              "delim": null
                          },
                          "attr": {
-@@ -245,7 +197,7 @@
+@@ -245,11 +197,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -2140,8 +2654,17 @@ $ diff-litex -4
                                  }
                              ]
                          },
-@@ -262,7 +214,7 @@
-                         "id": 26,
+-                        "parent": 54,
++                        "parent": 30,
+                         "path": 6
+                     }
+                 },
+@@ -259,10 +211,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 26,
++                        "id": 18,
                          "type": "string",
                          "node": {
 -                            "val": "/7/",
@@ -2149,7 +2672,7 @@ $ diff-litex -4
                              "delim": null
                          },
                          "attr": {
-@@ -270,7 +222,7 @@
+@@ -270,11 +222,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -2158,8 +2681,17 @@ $ diff-litex -4
                                  }
                              ]
                          },
-@@ -287,7 +239,7 @@
-                         "id": 29,
+-                        "parent": 54,
++                        "parent": 30,
+                         "path": 7
+                     }
+                 },
+@@ -284,10 +236,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 29,
++                        "id": 19,
                          "type": "string",
                          "node": {
 -                            "val": "/8/",
@@ -2167,7 +2699,7 @@ $ diff-litex -4
                              "delim": null
                          },
                          "attr": {
-@@ -295,7 +247,7 @@
+@@ -295,11 +247,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -2176,8 +2708,17 @@ $ diff-litex -4
                                  }
                              ]
                          },
-@@ -312,7 +264,7 @@
-                         "id": 32,
+-                        "parent": 54,
++                        "parent": 30,
+                         "path": 8
+                     }
+                 },
+@@ -309,10 +261,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 32,
++                        "id": 20,
                          "type": "string",
                          "node": {
 -                            "val": "/9/",
@@ -2185,7 +2726,7 @@ $ diff-litex -4
                              "delim": null
                          },
                          "attr": {
-@@ -320,7 +272,7 @@
+@@ -320,11 +272,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -2194,8 +2735,17 @@ $ diff-litex -4
                                  }
                              ]
                          },
-@@ -337,7 +289,7 @@
-                         "id": 35,
+-                        "parent": 54,
++                        "parent": 30,
+                         "path": 9
+                     }
+                 },
+@@ -334,10 +286,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 35,
++                        "id": 21,
                          "type": "string",
                          "node": {
 -                            "val": "/10/",
@@ -2203,7 +2753,7 @@ $ diff-litex -4
                              "delim": null
                          },
                          "attr": {
-@@ -345,7 +297,7 @@
+@@ -345,11 +297,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -2212,8 +2762,17 @@ $ diff-litex -4
                                  }
                              ]
                          },
-@@ -362,7 +314,7 @@
-                         "id": 38,
+-                        "parent": 54,
++                        "parent": 30,
+                         "path": 10
+                     }
+                 },
+@@ -359,10 +311,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 38,
++                        "id": 22,
                          "type": "string",
                          "node": {
 -                            "val": "/11/",
@@ -2221,7 +2780,7 @@ $ diff-litex -4
                              "delim": null
                          },
                          "attr": {
-@@ -370,7 +322,7 @@
+@@ -370,11 +322,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -2230,8 +2789,17 @@ $ diff-litex -4
                                  }
                              ]
                          },
-@@ -387,7 +339,7 @@
-                         "id": 41,
+-                        "parent": 54,
++                        "parent": 30,
+                         "path": 11
+                     }
+                 },
+@@ -384,10 +336,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 41,
++                        "id": 23,
                          "type": "string",
                          "node": {
 -                            "val": "/12/",
@@ -2239,7 +2807,7 @@ $ diff-litex -4
                              "delim": null
                          },
                          "attr": {
-@@ -395,7 +347,7 @@
+@@ -395,11 +347,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -2248,8 +2816,17 @@ $ diff-litex -4
                                  }
                              ]
                          },
-@@ -412,7 +364,7 @@
-                         "id": 44,
+-                        "parent": 54,
++                        "parent": 30,
+                         "path": 12
+                     }
+                 },
+@@ -409,10 +361,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 44,
++                        "id": 24,
                          "type": "string",
                          "node": {
 -                            "val": "/13/",
@@ -2257,7 +2834,7 @@ $ diff-litex -4
                              "delim": null
                          },
                          "attr": {
-@@ -420,7 +372,7 @@
+@@ -420,11 +372,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -2266,8 +2843,17 @@ $ diff-litex -4
                                  }
                              ]
                          },
-@@ -437,7 +389,7 @@
-                         "id": 47,
+-                        "parent": 54,
++                        "parent": 30,
+                         "path": 13
+                     }
+                 },
+@@ -434,10 +386,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 47,
++                        "id": 25,
                          "type": "string",
                          "node": {
 -                            "val": "/14/",
@@ -2275,7 +2861,7 @@ $ diff-litex -4
                              "delim": null
                          },
                          "attr": {
-@@ -445,7 +397,7 @@
+@@ -445,11 +397,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -2284,8 +2870,17 @@ $ diff-litex -4
                                  }
                              ]
                          },
-@@ -462,7 +414,7 @@
-                         "id": 50,
+-                        "parent": 54,
++                        "parent": 30,
+                         "path": 14
+                     }
+                 },
+@@ -459,10 +411,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 50,
++                        "id": 26,
                          "type": "string",
                          "node": {
 -                            "val": "/15/",
@@ -2293,7 +2888,7 @@ $ diff-litex -4
                              "delim": null
                          },
                          "attr": {
-@@ -470,7 +422,7 @@
+@@ -470,11 +422,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -2302,6 +2897,11 @@ $ diff-litex -4
                                  }
                              ]
                          },
+-                        "parent": 54,
++                        "parent": 30,
+                         "path": 15
+                     }
+                 }
 @@ -500,7 +452,7 @@
                              "sym": "0",
                              "lo": null,
@@ -2421,7 +3021,7 @@ $ diff-litex -5
          "codes": {
              "type": "patterns",
              "code": {}
-@@ -25,50 +25,6 @@
+@@ -25,55 +25,11 @@
              {
                  "text": "4",
                  "opts": ""
@@ -2472,8 +3072,63 @@ $ diff-litex -5
              }
          ]
      },
-@@ -212,7 +168,7 @@
-                         "id": 20,
+     "node": {
+-        "id": 54,
++        "id": 32,
+         "type": "object",
+         "node": {
+             "size": 16,
+@@ -99,7 +55,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 32,
+                         "path": 0
+                     }
+                 },
+@@ -124,7 +80,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 32,
+                         "path": 1
+                     }
+                 },
+@@ -149,7 +105,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 32,
+                         "path": 2
+                     }
+                 },
+@@ -174,7 +130,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 32,
+                         "path": 3
+                     }
+                 },
+@@ -199,7 +155,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 32,
+                         "path": 4
+                     }
+                 },
+@@ -209,10 +165,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 20,
++                        "id": 18,
                          "type": "string",
                          "node": {
 -                            "val": "/5/",
@@ -2481,7 +3136,7 @@ $ diff-litex -5
                              "delim": null
                          },
                          "attr": {
-@@ -220,7 +176,7 @@
+@@ -220,11 +176,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -2490,8 +3145,17 @@ $ diff-litex -5
                                  }
                              ]
                          },
-@@ -237,7 +193,7 @@
-                         "id": 23,
+-                        "parent": 54,
++                        "parent": 32,
+                         "path": 5
+                     }
+                 },
+@@ -234,10 +190,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 23,
++                        "id": 19,
                          "type": "string",
                          "node": {
 -                            "val": "/6/",
@@ -2499,7 +3163,7 @@ $ diff-litex -5
                              "delim": null
                          },
                          "attr": {
-@@ -245,7 +201,7 @@
+@@ -245,11 +201,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -2508,8 +3172,17 @@ $ diff-litex -5
                                  }
                              ]
                          },
-@@ -262,7 +218,7 @@
-                         "id": 26,
+-                        "parent": 54,
++                        "parent": 32,
+                         "path": 6
+                     }
+                 },
+@@ -259,10 +215,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 26,
++                        "id": 20,
                          "type": "string",
                          "node": {
 -                            "val": "/7/",
@@ -2517,7 +3190,7 @@ $ diff-litex -5
                              "delim": null
                          },
                          "attr": {
-@@ -270,7 +226,7 @@
+@@ -270,11 +226,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -2526,8 +3199,17 @@ $ diff-litex -5
                                  }
                              ]
                          },
-@@ -287,7 +243,7 @@
-                         "id": 29,
+-                        "parent": 54,
++                        "parent": 32,
+                         "path": 7
+                     }
+                 },
+@@ -284,10 +240,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 29,
++                        "id": 21,
                          "type": "string",
                          "node": {
 -                            "val": "/8/",
@@ -2535,7 +3217,7 @@ $ diff-litex -5
                              "delim": null
                          },
                          "attr": {
-@@ -295,7 +251,7 @@
+@@ -295,11 +251,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -2544,8 +3226,17 @@ $ diff-litex -5
                                  }
                              ]
                          },
-@@ -312,7 +268,7 @@
-                         "id": 32,
+-                        "parent": 54,
++                        "parent": 32,
+                         "path": 8
+                     }
+                 },
+@@ -309,10 +265,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 32,
++                        "id": 22,
                          "type": "string",
                          "node": {
 -                            "val": "/9/",
@@ -2553,7 +3244,7 @@ $ diff-litex -5
                              "delim": null
                          },
                          "attr": {
-@@ -320,7 +276,7 @@
+@@ -320,11 +276,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -2562,8 +3253,17 @@ $ diff-litex -5
                                  }
                              ]
                          },
-@@ -337,7 +293,7 @@
-                         "id": 35,
+-                        "parent": 54,
++                        "parent": 32,
+                         "path": 9
+                     }
+                 },
+@@ -334,10 +290,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 35,
++                        "id": 23,
                          "type": "string",
                          "node": {
 -                            "val": "/10/",
@@ -2571,7 +3271,7 @@ $ diff-litex -5
                              "delim": null
                          },
                          "attr": {
-@@ -345,7 +301,7 @@
+@@ -345,11 +301,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -2580,8 +3280,17 @@ $ diff-litex -5
                                  }
                              ]
                          },
-@@ -362,7 +318,7 @@
-                         "id": 38,
+-                        "parent": 54,
++                        "parent": 32,
+                         "path": 10
+                     }
+                 },
+@@ -359,10 +315,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 38,
++                        "id": 24,
                          "type": "string",
                          "node": {
 -                            "val": "/11/",
@@ -2589,7 +3298,7 @@ $ diff-litex -5
                              "delim": null
                          },
                          "attr": {
-@@ -370,7 +326,7 @@
+@@ -370,11 +326,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -2598,8 +3307,17 @@ $ diff-litex -5
                                  }
                              ]
                          },
-@@ -387,7 +343,7 @@
-                         "id": 41,
+-                        "parent": 54,
++                        "parent": 32,
+                         "path": 11
+                     }
+                 },
+@@ -384,10 +340,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 41,
++                        "id": 25,
                          "type": "string",
                          "node": {
 -                            "val": "/12/",
@@ -2607,7 +3325,7 @@ $ diff-litex -5
                              "delim": null
                          },
                          "attr": {
-@@ -395,7 +351,7 @@
+@@ -395,11 +351,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -2616,8 +3334,17 @@ $ diff-litex -5
                                  }
                              ]
                          },
-@@ -412,7 +368,7 @@
-                         "id": 44,
+-                        "parent": 54,
++                        "parent": 32,
+                         "path": 12
+                     }
+                 },
+@@ -409,10 +365,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 44,
++                        "id": 26,
                          "type": "string",
                          "node": {
 -                            "val": "/13/",
@@ -2625,7 +3352,7 @@ $ diff-litex -5
                              "delim": null
                          },
                          "attr": {
-@@ -420,7 +376,7 @@
+@@ -420,11 +376,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -2634,8 +3361,17 @@ $ diff-litex -5
                                  }
                              ]
                          },
-@@ -437,7 +393,7 @@
-                         "id": 47,
+-                        "parent": 54,
++                        "parent": 32,
+                         "path": 13
+                     }
+                 },
+@@ -434,10 +390,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 47,
++                        "id": 27,
                          "type": "string",
                          "node": {
 -                            "val": "/14/",
@@ -2643,7 +3379,7 @@ $ diff-litex -5
                              "delim": null
                          },
                          "attr": {
-@@ -445,7 +401,7 @@
+@@ -445,11 +401,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -2652,8 +3388,17 @@ $ diff-litex -5
                                  }
                              ]
                          },
-@@ -462,7 +418,7 @@
-                         "id": 50,
+-                        "parent": 54,
++                        "parent": 32,
+                         "path": 14
+                     }
+                 },
+@@ -459,10 +415,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 50,
++                        "id": 28,
                          "type": "string",
                          "node": {
 -                            "val": "/15/",
@@ -2661,7 +3406,7 @@ $ diff-litex -5
                              "delim": null
                          },
                          "attr": {
-@@ -470,7 +426,7 @@
+@@ -470,11 +426,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -2670,6 +3415,11 @@ $ diff-litex -5
                                  }
                              ]
                          },
+-                        "parent": 54,
++                        "parent": 32,
+                         "path": 15
+                     }
+                 }
 @@ -500,7 +456,7 @@
                              "sym": "0",
                              "lo": null,
@@ -2780,7 +3530,7 @@ $ diff-litex -6
          "codes": {
              "type": "patterns",
              "code": {}
-@@ -29,46 +29,6 @@
+@@ -29,51 +29,11 @@
              {
                  "text": "5",
                  "opts": ""
@@ -2827,8 +3577,72 @@ $ diff-litex -6
              }
          ]
      },
-@@ -237,7 +197,7 @@
-                         "id": 23,
+     "node": {
+-        "id": 54,
++        "id": 34,
+         "type": "object",
+         "node": {
+             "size": 16,
+@@ -99,7 +59,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 34,
+                         "path": 0
+                     }
+                 },
+@@ -124,7 +84,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 34,
+                         "path": 1
+                     }
+                 },
+@@ -149,7 +109,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 34,
+                         "path": 2
+                     }
+                 },
+@@ -174,7 +134,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 34,
+                         "path": 3
+                     }
+                 },
+@@ -199,7 +159,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 34,
+                         "path": 4
+                     }
+                 },
+@@ -224,7 +184,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 34,
+                         "path": 5
+                     }
+                 },
+@@ -234,10 +194,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 23,
++                        "id": 21,
                          "type": "string",
                          "node": {
 -                            "val": "/6/",
@@ -2836,7 +3650,7 @@ $ diff-litex -6
                              "delim": null
                          },
                          "attr": {
-@@ -245,7 +205,7 @@
+@@ -245,11 +205,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -2845,8 +3659,17 @@ $ diff-litex -6
                                  }
                              ]
                          },
-@@ -262,7 +222,7 @@
-                         "id": 26,
+-                        "parent": 54,
++                        "parent": 34,
+                         "path": 6
+                     }
+                 },
+@@ -259,10 +219,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 26,
++                        "id": 22,
                          "type": "string",
                          "node": {
 -                            "val": "/7/",
@@ -2854,7 +3677,7 @@ $ diff-litex -6
                              "delim": null
                          },
                          "attr": {
-@@ -270,7 +230,7 @@
+@@ -270,11 +230,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -2863,8 +3686,17 @@ $ diff-litex -6
                                  }
                              ]
                          },
-@@ -287,7 +247,7 @@
-                         "id": 29,
+-                        "parent": 54,
++                        "parent": 34,
+                         "path": 7
+                     }
+                 },
+@@ -284,10 +244,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 29,
++                        "id": 23,
                          "type": "string",
                          "node": {
 -                            "val": "/8/",
@@ -2872,7 +3704,7 @@ $ diff-litex -6
                              "delim": null
                          },
                          "attr": {
-@@ -295,7 +255,7 @@
+@@ -295,11 +255,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -2881,8 +3713,17 @@ $ diff-litex -6
                                  }
                              ]
                          },
-@@ -312,7 +272,7 @@
-                         "id": 32,
+-                        "parent": 54,
++                        "parent": 34,
+                         "path": 8
+                     }
+                 },
+@@ -309,10 +269,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 32,
++                        "id": 24,
                          "type": "string",
                          "node": {
 -                            "val": "/9/",
@@ -2890,7 +3731,7 @@ $ diff-litex -6
                              "delim": null
                          },
                          "attr": {
-@@ -320,7 +280,7 @@
+@@ -320,11 +280,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -2899,8 +3740,17 @@ $ diff-litex -6
                                  }
                              ]
                          },
-@@ -337,7 +297,7 @@
-                         "id": 35,
+-                        "parent": 54,
++                        "parent": 34,
+                         "path": 9
+                     }
+                 },
+@@ -334,10 +294,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 35,
++                        "id": 25,
                          "type": "string",
                          "node": {
 -                            "val": "/10/",
@@ -2908,7 +3758,7 @@ $ diff-litex -6
                              "delim": null
                          },
                          "attr": {
-@@ -345,7 +305,7 @@
+@@ -345,11 +305,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -2917,8 +3767,17 @@ $ diff-litex -6
                                  }
                              ]
                          },
-@@ -362,7 +322,7 @@
-                         "id": 38,
+-                        "parent": 54,
++                        "parent": 34,
+                         "path": 10
+                     }
+                 },
+@@ -359,10 +319,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 38,
++                        "id": 26,
                          "type": "string",
                          "node": {
 -                            "val": "/11/",
@@ -2926,7 +3785,7 @@ $ diff-litex -6
                              "delim": null
                          },
                          "attr": {
-@@ -370,7 +330,7 @@
+@@ -370,11 +330,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -2935,8 +3794,17 @@ $ diff-litex -6
                                  }
                              ]
                          },
-@@ -387,7 +347,7 @@
-                         "id": 41,
+-                        "parent": 54,
++                        "parent": 34,
+                         "path": 11
+                     }
+                 },
+@@ -384,10 +344,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 41,
++                        "id": 27,
                          "type": "string",
                          "node": {
 -                            "val": "/12/",
@@ -2944,7 +3812,7 @@ $ diff-litex -6
                              "delim": null
                          },
                          "attr": {
-@@ -395,7 +355,7 @@
+@@ -395,11 +355,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -2953,8 +3821,17 @@ $ diff-litex -6
                                  }
                              ]
                          },
-@@ -412,7 +372,7 @@
-                         "id": 44,
+-                        "parent": 54,
++                        "parent": 34,
+                         "path": 12
+                     }
+                 },
+@@ -409,10 +369,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 44,
++                        "id": 28,
                          "type": "string",
                          "node": {
 -                            "val": "/13/",
@@ -2962,7 +3839,7 @@ $ diff-litex -6
                              "delim": null
                          },
                          "attr": {
-@@ -420,7 +380,7 @@
+@@ -420,11 +380,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -2971,8 +3848,17 @@ $ diff-litex -6
                                  }
                              ]
                          },
-@@ -437,7 +397,7 @@
-                         "id": 47,
+-                        "parent": 54,
++                        "parent": 34,
+                         "path": 13
+                     }
+                 },
+@@ -434,10 +394,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 47,
++                        "id": 29,
                          "type": "string",
                          "node": {
 -                            "val": "/14/",
@@ -2980,7 +3866,7 @@ $ diff-litex -6
                              "delim": null
                          },
                          "attr": {
-@@ -445,7 +405,7 @@
+@@ -445,11 +405,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -2989,8 +3875,17 @@ $ diff-litex -6
                                  }
                              ]
                          },
-@@ -462,7 +422,7 @@
-                         "id": 50,
+-                        "parent": 54,
++                        "parent": 34,
+                         "path": 14
+                     }
+                 },
+@@ -459,10 +419,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 50,
++                        "id": 30,
                          "type": "string",
                          "node": {
 -                            "val": "/15/",
@@ -2998,7 +3893,7 @@ $ diff-litex -6
                              "delim": null
                          },
                          "attr": {
-@@ -470,7 +430,7 @@
+@@ -470,11 +430,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -3007,6 +3902,11 @@ $ diff-litex -6
                                  }
                              ]
                          },
+-                        "parent": 54,
++                        "parent": 34,
+                         "path": 15
+                     }
+                 }
 @@ -500,7 +460,7 @@
                              "sym": "0",
                              "lo": null,
@@ -3108,7 +4008,7 @@ $ diff-litex -7
          "codes": {
              "type": "patterns",
              "code": {}
-@@ -33,42 +33,6 @@
+@@ -33,47 +33,11 @@
              {
                  "text": "6",
                  "opts": ""
@@ -3151,8 +4051,81 @@ $ diff-litex -7
              }
          ]
      },
-@@ -262,7 +226,7 @@
-                         "id": 26,
+     "node": {
+-        "id": 54,
++        "id": 36,
+         "type": "object",
+         "node": {
+             "size": 16,
+@@ -99,7 +63,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 36,
+                         "path": 0
+                     }
+                 },
+@@ -124,7 +88,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 36,
+                         "path": 1
+                     }
+                 },
+@@ -149,7 +113,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 36,
+                         "path": 2
+                     }
+                 },
+@@ -174,7 +138,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 36,
+                         "path": 3
+                     }
+                 },
+@@ -199,7 +163,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 36,
+                         "path": 4
+                     }
+                 },
+@@ -224,7 +188,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 36,
+                         "path": 5
+                     }
+                 },
+@@ -249,7 +213,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 36,
+                         "path": 6
+                     }
+                 },
+@@ -259,10 +223,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 26,
++                        "id": 24,
                          "type": "string",
                          "node": {
 -                            "val": "/7/",
@@ -3160,7 +4133,7 @@ $ diff-litex -7
                              "delim": null
                          },
                          "attr": {
-@@ -270,7 +234,7 @@
+@@ -270,11 +234,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -3169,8 +4142,17 @@ $ diff-litex -7
                                  }
                              ]
                          },
-@@ -287,7 +251,7 @@
-                         "id": 29,
+-                        "parent": 54,
++                        "parent": 36,
+                         "path": 7
+                     }
+                 },
+@@ -284,10 +248,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 29,
++                        "id": 25,
                          "type": "string",
                          "node": {
 -                            "val": "/8/",
@@ -3178,7 +4160,7 @@ $ diff-litex -7
                              "delim": null
                          },
                          "attr": {
-@@ -295,7 +259,7 @@
+@@ -295,11 +259,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -3187,8 +4169,17 @@ $ diff-litex -7
                                  }
                              ]
                          },
-@@ -312,7 +276,7 @@
-                         "id": 32,
+-                        "parent": 54,
++                        "parent": 36,
+                         "path": 8
+                     }
+                 },
+@@ -309,10 +273,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 32,
++                        "id": 26,
                          "type": "string",
                          "node": {
 -                            "val": "/9/",
@@ -3196,7 +4187,7 @@ $ diff-litex -7
                              "delim": null
                          },
                          "attr": {
-@@ -320,7 +284,7 @@
+@@ -320,11 +284,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -3205,8 +4196,17 @@ $ diff-litex -7
                                  }
                              ]
                          },
-@@ -337,7 +301,7 @@
-                         "id": 35,
+-                        "parent": 54,
++                        "parent": 36,
+                         "path": 9
+                     }
+                 },
+@@ -334,10 +298,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 35,
++                        "id": 27,
                          "type": "string",
                          "node": {
 -                            "val": "/10/",
@@ -3214,7 +4214,7 @@ $ diff-litex -7
                              "delim": null
                          },
                          "attr": {
-@@ -345,7 +309,7 @@
+@@ -345,11 +309,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -3223,8 +4223,17 @@ $ diff-litex -7
                                  }
                              ]
                          },
-@@ -362,7 +326,7 @@
-                         "id": 38,
+-                        "parent": 54,
++                        "parent": 36,
+                         "path": 10
+                     }
+                 },
+@@ -359,10 +323,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 38,
++                        "id": 28,
                          "type": "string",
                          "node": {
 -                            "val": "/11/",
@@ -3232,7 +4241,7 @@ $ diff-litex -7
                              "delim": null
                          },
                          "attr": {
-@@ -370,7 +334,7 @@
+@@ -370,11 +334,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -3241,8 +4250,17 @@ $ diff-litex -7
                                  }
                              ]
                          },
-@@ -387,7 +351,7 @@
-                         "id": 41,
+-                        "parent": 54,
++                        "parent": 36,
+                         "path": 11
+                     }
+                 },
+@@ -384,10 +348,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 41,
++                        "id": 29,
                          "type": "string",
                          "node": {
 -                            "val": "/12/",
@@ -3250,7 +4268,7 @@ $ diff-litex -7
                              "delim": null
                          },
                          "attr": {
-@@ -395,7 +359,7 @@
+@@ -395,11 +359,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -3259,8 +4277,17 @@ $ diff-litex -7
                                  }
                              ]
                          },
-@@ -412,7 +376,7 @@
-                         "id": 44,
+-                        "parent": 54,
++                        "parent": 36,
+                         "path": 12
+                     }
+                 },
+@@ -409,10 +373,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 44,
++                        "id": 30,
                          "type": "string",
                          "node": {
 -                            "val": "/13/",
@@ -3268,7 +4295,7 @@ $ diff-litex -7
                              "delim": null
                          },
                          "attr": {
-@@ -420,7 +384,7 @@
+@@ -420,11 +384,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -3277,8 +4304,17 @@ $ diff-litex -7
                                  }
                              ]
                          },
-@@ -437,7 +401,7 @@
-                         "id": 47,
+-                        "parent": 54,
++                        "parent": 36,
+                         "path": 13
+                     }
+                 },
+@@ -434,10 +398,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 47,
++                        "id": 31,
                          "type": "string",
                          "node": {
 -                            "val": "/14/",
@@ -3286,7 +4322,7 @@ $ diff-litex -7
                              "delim": null
                          },
                          "attr": {
-@@ -445,7 +409,7 @@
+@@ -445,11 +409,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -3295,8 +4331,17 @@ $ diff-litex -7
                                  }
                              ]
                          },
-@@ -462,7 +426,7 @@
-                         "id": 50,
+-                        "parent": 54,
++                        "parent": 36,
+                         "path": 14
+                     }
+                 },
+@@ -459,10 +423,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 50,
++                        "id": 32,
                          "type": "string",
                          "node": {
 -                            "val": "/15/",
@@ -3304,7 +4349,7 @@ $ diff-litex -7
                              "delim": null
                          },
                          "attr": {
-@@ -470,7 +434,7 @@
+@@ -470,11 +434,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -3313,6 +4358,11 @@ $ diff-litex -7
                                  }
                              ]
                          },
+-                        "parent": 54,
++                        "parent": 36,
+                         "path": 15
+                     }
+                 }
 @@ -500,7 +464,7 @@
                              "sym": "0",
                              "lo": null,
@@ -3405,7 +4455,7 @@ $ diff-litex -8
          "codes": {
              "type": "patterns",
              "code": {}
-@@ -37,38 +37,6 @@
+@@ -37,43 +37,11 @@
              {
                  "text": "7",
                  "opts": ""
@@ -3444,8 +4494,90 @@ $ diff-litex -8
              }
          ]
      },
-@@ -287,7 +255,7 @@
-                         "id": 29,
+     "node": {
+-        "id": 54,
++        "id": 38,
+         "type": "object",
+         "node": {
+             "size": 16,
+@@ -99,7 +67,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 38,
+                         "path": 0
+                     }
+                 },
+@@ -124,7 +92,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 38,
+                         "path": 1
+                     }
+                 },
+@@ -149,7 +117,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 38,
+                         "path": 2
+                     }
+                 },
+@@ -174,7 +142,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 38,
+                         "path": 3
+                     }
+                 },
+@@ -199,7 +167,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 38,
+                         "path": 4
+                     }
+                 },
+@@ -224,7 +192,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 38,
+                         "path": 5
+                     }
+                 },
+@@ -249,7 +217,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 38,
+                         "path": 6
+                     }
+                 },
+@@ -274,7 +242,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 38,
+                         "path": 7
+                     }
+                 },
+@@ -284,10 +252,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 29,
++                        "id": 27,
                          "type": "string",
                          "node": {
 -                            "val": "/8/",
@@ -3453,7 +4585,7 @@ $ diff-litex -8
                              "delim": null
                          },
                          "attr": {
-@@ -295,7 +263,7 @@
+@@ -295,11 +263,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -3462,8 +4594,17 @@ $ diff-litex -8
                                  }
                              ]
                          },
-@@ -312,7 +280,7 @@
-                         "id": 32,
+-                        "parent": 54,
++                        "parent": 38,
+                         "path": 8
+                     }
+                 },
+@@ -309,10 +277,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 32,
++                        "id": 28,
                          "type": "string",
                          "node": {
 -                            "val": "/9/",
@@ -3471,7 +4612,7 @@ $ diff-litex -8
                              "delim": null
                          },
                          "attr": {
-@@ -320,7 +288,7 @@
+@@ -320,11 +288,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -3480,8 +4621,17 @@ $ diff-litex -8
                                  }
                              ]
                          },
-@@ -337,7 +305,7 @@
-                         "id": 35,
+-                        "parent": 54,
++                        "parent": 38,
+                         "path": 9
+                     }
+                 },
+@@ -334,10 +302,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 35,
++                        "id": 29,
                          "type": "string",
                          "node": {
 -                            "val": "/10/",
@@ -3489,7 +4639,7 @@ $ diff-litex -8
                              "delim": null
                          },
                          "attr": {
-@@ -345,7 +313,7 @@
+@@ -345,11 +313,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -3498,8 +4648,17 @@ $ diff-litex -8
                                  }
                              ]
                          },
-@@ -362,7 +330,7 @@
-                         "id": 38,
+-                        "parent": 54,
++                        "parent": 38,
+                         "path": 10
+                     }
+                 },
+@@ -359,10 +327,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 38,
++                        "id": 30,
                          "type": "string",
                          "node": {
 -                            "val": "/11/",
@@ -3507,7 +4666,7 @@ $ diff-litex -8
                              "delim": null
                          },
                          "attr": {
-@@ -370,7 +338,7 @@
+@@ -370,11 +338,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -3516,8 +4675,17 @@ $ diff-litex -8
                                  }
                              ]
                          },
-@@ -387,7 +355,7 @@
-                         "id": 41,
+-                        "parent": 54,
++                        "parent": 38,
+                         "path": 11
+                     }
+                 },
+@@ -384,10 +352,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 41,
++                        "id": 31,
                          "type": "string",
                          "node": {
 -                            "val": "/12/",
@@ -3525,7 +4693,7 @@ $ diff-litex -8
                              "delim": null
                          },
                          "attr": {
-@@ -395,7 +363,7 @@
+@@ -395,11 +363,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -3534,8 +4702,17 @@ $ diff-litex -8
                                  }
                              ]
                          },
-@@ -412,7 +380,7 @@
-                         "id": 44,
+-                        "parent": 54,
++                        "parent": 38,
+                         "path": 12
+                     }
+                 },
+@@ -409,10 +377,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 44,
++                        "id": 32,
                          "type": "string",
                          "node": {
 -                            "val": "/13/",
@@ -3543,7 +4720,7 @@ $ diff-litex -8
                              "delim": null
                          },
                          "attr": {
-@@ -420,7 +388,7 @@
+@@ -420,11 +388,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -3552,8 +4729,17 @@ $ diff-litex -8
                                  }
                              ]
                          },
-@@ -437,7 +405,7 @@
-                         "id": 47,
+-                        "parent": 54,
++                        "parent": 38,
+                         "path": 13
+                     }
+                 },
+@@ -434,10 +402,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 47,
++                        "id": 33,
                          "type": "string",
                          "node": {
 -                            "val": "/14/",
@@ -3561,7 +4747,7 @@ $ diff-litex -8
                              "delim": null
                          },
                          "attr": {
-@@ -445,7 +413,7 @@
+@@ -445,11 +413,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -3570,8 +4756,17 @@ $ diff-litex -8
                                  }
                              ]
                          },
-@@ -462,7 +430,7 @@
-                         "id": 50,
+-                        "parent": 54,
++                        "parent": 38,
+                         "path": 14
+                     }
+                 },
+@@ -459,10 +427,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 50,
++                        "id": 34,
                          "type": "string",
                          "node": {
 -                            "val": "/15/",
@@ -3579,7 +4774,7 @@ $ diff-litex -8
                              "delim": null
                          },
                          "attr": {
-@@ -470,7 +438,7 @@
+@@ -470,11 +438,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -3588,6 +4783,11 @@ $ diff-litex -8
                                  }
                              ]
                          },
+-                        "parent": 54,
++                        "parent": 38,
+                         "path": 15
+                     }
+                 }
 @@ -500,7 +468,7 @@
                              "sym": "0",
                              "lo": null,
@@ -3671,7 +4871,7 @@ $ diff-litex -9
          "codes": {
              "type": "patterns",
              "code": {}
-@@ -41,34 +41,6 @@
+@@ -41,39 +41,11 @@
              {
                  "text": "8",
                  "opts": ""
@@ -3706,8 +4906,99 @@ $ diff-litex -9
              }
          ]
      },
-@@ -312,7 +284,7 @@
-                         "id": 32,
+     "node": {
+-        "id": 54,
++        "id": 40,
+         "type": "object",
+         "node": {
+             "size": 16,
+@@ -99,7 +71,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 40,
+                         "path": 0
+                     }
+                 },
+@@ -124,7 +96,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 40,
+                         "path": 1
+                     }
+                 },
+@@ -149,7 +121,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 40,
+                         "path": 2
+                     }
+                 },
+@@ -174,7 +146,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 40,
+                         "path": 3
+                     }
+                 },
+@@ -199,7 +171,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 40,
+                         "path": 4
+                     }
+                 },
+@@ -224,7 +196,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 40,
+                         "path": 5
+                     }
+                 },
+@@ -249,7 +221,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 40,
+                         "path": 6
+                     }
+                 },
+@@ -274,7 +246,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 40,
+                         "path": 7
+                     }
+                 },
+@@ -299,7 +271,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 40,
+                         "path": 8
+                     }
+                 },
+@@ -309,10 +281,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 32,
++                        "id": 30,
                          "type": "string",
                          "node": {
 -                            "val": "/9/",
@@ -3715,7 +5006,7 @@ $ diff-litex -9
                              "delim": null
                          },
                          "attr": {
-@@ -320,7 +292,7 @@
+@@ -320,11 +292,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -3724,8 +5015,17 @@ $ diff-litex -9
                                  }
                              ]
                          },
-@@ -337,7 +309,7 @@
-                         "id": 35,
+-                        "parent": 54,
++                        "parent": 40,
+                         "path": 9
+                     }
+                 },
+@@ -334,10 +306,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 35,
++                        "id": 31,
                          "type": "string",
                          "node": {
 -                            "val": "/10/",
@@ -3733,7 +5033,7 @@ $ diff-litex -9
                              "delim": null
                          },
                          "attr": {
-@@ -345,7 +317,7 @@
+@@ -345,11 +317,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -3742,8 +5042,17 @@ $ diff-litex -9
                                  }
                              ]
                          },
-@@ -362,7 +334,7 @@
-                         "id": 38,
+-                        "parent": 54,
++                        "parent": 40,
+                         "path": 10
+                     }
+                 },
+@@ -359,10 +331,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 38,
++                        "id": 32,
                          "type": "string",
                          "node": {
 -                            "val": "/11/",
@@ -3751,7 +5060,7 @@ $ diff-litex -9
                              "delim": null
                          },
                          "attr": {
-@@ -370,7 +342,7 @@
+@@ -370,11 +342,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -3760,8 +5069,17 @@ $ diff-litex -9
                                  }
                              ]
                          },
-@@ -387,7 +359,7 @@
-                         "id": 41,
+-                        "parent": 54,
++                        "parent": 40,
+                         "path": 11
+                     }
+                 },
+@@ -384,10 +356,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 41,
++                        "id": 33,
                          "type": "string",
                          "node": {
 -                            "val": "/12/",
@@ -3769,7 +5087,7 @@ $ diff-litex -9
                              "delim": null
                          },
                          "attr": {
-@@ -395,7 +367,7 @@
+@@ -395,11 +367,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -3778,8 +5096,17 @@ $ diff-litex -9
                                  }
                              ]
                          },
-@@ -412,7 +384,7 @@
-                         "id": 44,
+-                        "parent": 54,
++                        "parent": 40,
+                         "path": 12
+                     }
+                 },
+@@ -409,10 +381,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 44,
++                        "id": 34,
                          "type": "string",
                          "node": {
 -                            "val": "/13/",
@@ -3787,7 +5114,7 @@ $ diff-litex -9
                              "delim": null
                          },
                          "attr": {
-@@ -420,7 +392,7 @@
+@@ -420,11 +392,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -3796,8 +5123,17 @@ $ diff-litex -9
                                  }
                              ]
                          },
-@@ -437,7 +409,7 @@
-                         "id": 47,
+-                        "parent": 54,
++                        "parent": 40,
+                         "path": 13
+                     }
+                 },
+@@ -434,10 +406,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 47,
++                        "id": 35,
                          "type": "string",
                          "node": {
 -                            "val": "/14/",
@@ -3805,7 +5141,7 @@ $ diff-litex -9
                              "delim": null
                          },
                          "attr": {
-@@ -445,7 +417,7 @@
+@@ -445,11 +417,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -3814,8 +5150,17 @@ $ diff-litex -9
                                  }
                              ]
                          },
-@@ -462,7 +434,7 @@
-                         "id": 50,
+-                        "parent": 54,
++                        "parent": 40,
+                         "path": 14
+                     }
+                 },
+@@ -459,10 +431,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 50,
++                        "id": 36,
                          "type": "string",
                          "node": {
 -                            "val": "/15/",
@@ -3823,7 +5168,7 @@ $ diff-litex -9
                              "delim": null
                          },
                          "attr": {
-@@ -470,7 +442,7 @@
+@@ -470,11 +442,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -3832,6 +5177,11 @@ $ diff-litex -9
                                  }
                              ]
                          },
+-                        "parent": 54,
++                        "parent": 40,
+                         "path": 15
+                     }
+                 }
 @@ -500,7 +472,7 @@
                              "sym": "0",
                              "lo": null,
@@ -3906,7 +5256,7 @@ $ diff-litex -10
          "codes": {
              "type": "patterns",
              "code": {}
-@@ -45,30 +45,6 @@
+@@ -45,35 +45,11 @@
              {
                  "text": "9",
                  "opts": ""
@@ -3937,8 +5287,108 @@ $ diff-litex -10
              }
          ]
      },
-@@ -337,7 +313,7 @@
-                         "id": 35,
+     "node": {
+-        "id": 54,
++        "id": 42,
+         "type": "object",
+         "node": {
+             "size": 16,
+@@ -99,7 +75,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 42,
+                         "path": 0
+                     }
+                 },
+@@ -124,7 +100,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 42,
+                         "path": 1
+                     }
+                 },
+@@ -149,7 +125,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 42,
+                         "path": 2
+                     }
+                 },
+@@ -174,7 +150,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 42,
+                         "path": 3
+                     }
+                 },
+@@ -199,7 +175,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 42,
+                         "path": 4
+                     }
+                 },
+@@ -224,7 +200,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 42,
+                         "path": 5
+                     }
+                 },
+@@ -249,7 +225,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 42,
+                         "path": 6
+                     }
+                 },
+@@ -274,7 +250,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 42,
+                         "path": 7
+                     }
+                 },
+@@ -299,7 +275,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 42,
+                         "path": 8
+                     }
+                 },
+@@ -324,7 +300,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 42,
+                         "path": 9
+                     }
+                 },
+@@ -334,10 +310,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 35,
++                        "id": 33,
                          "type": "string",
                          "node": {
 -                            "val": "/10/",
@@ -3946,7 +5396,7 @@ $ diff-litex -10
                              "delim": null
                          },
                          "attr": {
-@@ -345,7 +321,7 @@
+@@ -345,11 +321,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -3955,8 +5405,17 @@ $ diff-litex -10
                                  }
                              ]
                          },
-@@ -362,7 +338,7 @@
-                         "id": 38,
+-                        "parent": 54,
++                        "parent": 42,
+                         "path": 10
+                     }
+                 },
+@@ -359,10 +335,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 38,
++                        "id": 34,
                          "type": "string",
                          "node": {
 -                            "val": "/11/",
@@ -3964,7 +5423,7 @@ $ diff-litex -10
                              "delim": null
                          },
                          "attr": {
-@@ -370,7 +346,7 @@
+@@ -370,11 +346,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -3973,8 +5432,17 @@ $ diff-litex -10
                                  }
                              ]
                          },
-@@ -387,7 +363,7 @@
-                         "id": 41,
+-                        "parent": 54,
++                        "parent": 42,
+                         "path": 11
+                     }
+                 },
+@@ -384,10 +360,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 41,
++                        "id": 35,
                          "type": "string",
                          "node": {
 -                            "val": "/12/",
@@ -3982,7 +5450,7 @@ $ diff-litex -10
                              "delim": null
                          },
                          "attr": {
-@@ -395,7 +371,7 @@
+@@ -395,11 +371,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -3991,8 +5459,17 @@ $ diff-litex -10
                                  }
                              ]
                          },
-@@ -412,7 +388,7 @@
-                         "id": 44,
+-                        "parent": 54,
++                        "parent": 42,
+                         "path": 12
+                     }
+                 },
+@@ -409,10 +385,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 44,
++                        "id": 36,
                          "type": "string",
                          "node": {
 -                            "val": "/13/",
@@ -4000,7 +5477,7 @@ $ diff-litex -10
                              "delim": null
                          },
                          "attr": {
-@@ -420,7 +396,7 @@
+@@ -420,11 +396,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -4009,8 +5486,17 @@ $ diff-litex -10
                                  }
                              ]
                          },
-@@ -437,7 +413,7 @@
-                         "id": 47,
+-                        "parent": 54,
++                        "parent": 42,
+                         "path": 13
+                     }
+                 },
+@@ -434,10 +410,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 47,
++                        "id": 37,
                          "type": "string",
                          "node": {
 -                            "val": "/14/",
@@ -4018,7 +5504,7 @@ $ diff-litex -10
                              "delim": null
                          },
                          "attr": {
-@@ -445,7 +421,7 @@
+@@ -445,11 +421,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -4027,8 +5513,17 @@ $ diff-litex -10
                                  }
                              ]
                          },
-@@ -462,7 +438,7 @@
-                         "id": 50,
+-                        "parent": 54,
++                        "parent": 42,
+                         "path": 14
+                     }
+                 },
+@@ -459,10 +435,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 50,
++                        "id": 38,
                          "type": "string",
                          "node": {
 -                            "val": "/15/",
@@ -4036,7 +5531,7 @@ $ diff-litex -10
                              "delim": null
                          },
                          "attr": {
-@@ -470,7 +446,7 @@
+@@ -470,11 +446,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -4045,6 +5540,11 @@ $ diff-litex -10
                                  }
                              ]
                          },
+-                        "parent": 54,
++                        "parent": 42,
+                         "path": 15
+                     }
+                 }
 @@ -500,7 +476,7 @@
                              "sym": "0",
                              "lo": null,
@@ -4110,7 +5610,7 @@ $ diff-litex -11
          "codes": {
              "type": "patterns",
              "code": {}
-@@ -49,26 +49,6 @@
+@@ -49,31 +49,11 @@
              {
                  "text": "10",
                  "opts": ""
@@ -4137,8 +5637,117 @@ $ diff-litex -11
              }
          ]
      },
-@@ -362,7 +342,7 @@
-                         "id": 38,
+     "node": {
+-        "id": 54,
++        "id": 44,
+         "type": "object",
+         "node": {
+             "size": 16,
+@@ -99,7 +79,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 44,
+                         "path": 0
+                     }
+                 },
+@@ -124,7 +104,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 44,
+                         "path": 1
+                     }
+                 },
+@@ -149,7 +129,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 44,
+                         "path": 2
+                     }
+                 },
+@@ -174,7 +154,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 44,
+                         "path": 3
+                     }
+                 },
+@@ -199,7 +179,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 44,
+                         "path": 4
+                     }
+                 },
+@@ -224,7 +204,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 44,
+                         "path": 5
+                     }
+                 },
+@@ -249,7 +229,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 44,
+                         "path": 6
+                     }
+                 },
+@@ -274,7 +254,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 44,
+                         "path": 7
+                     }
+                 },
+@@ -299,7 +279,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 44,
+                         "path": 8
+                     }
+                 },
+@@ -324,7 +304,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 44,
+                         "path": 9
+                     }
+                 },
+@@ -349,7 +329,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 44,
+                         "path": 10
+                     }
+                 },
+@@ -359,10 +339,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 38,
++                        "id": 36,
                          "type": "string",
                          "node": {
 -                            "val": "/11/",
@@ -4146,7 +5755,7 @@ $ diff-litex -11
                              "delim": null
                          },
                          "attr": {
-@@ -370,7 +350,7 @@
+@@ -370,11 +350,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -4155,8 +5764,17 @@ $ diff-litex -11
                                  }
                              ]
                          },
-@@ -387,7 +367,7 @@
-                         "id": 41,
+-                        "parent": 54,
++                        "parent": 44,
+                         "path": 11
+                     }
+                 },
+@@ -384,10 +364,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 41,
++                        "id": 37,
                          "type": "string",
                          "node": {
 -                            "val": "/12/",
@@ -4164,7 +5782,7 @@ $ diff-litex -11
                              "delim": null
                          },
                          "attr": {
-@@ -395,7 +375,7 @@
+@@ -395,11 +375,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -4173,8 +5791,17 @@ $ diff-litex -11
                                  }
                              ]
                          },
-@@ -412,7 +392,7 @@
-                         "id": 44,
+-                        "parent": 54,
++                        "parent": 44,
+                         "path": 12
+                     }
+                 },
+@@ -409,10 +389,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 44,
++                        "id": 38,
                          "type": "string",
                          "node": {
 -                            "val": "/13/",
@@ -4182,7 +5809,7 @@ $ diff-litex -11
                              "delim": null
                          },
                          "attr": {
-@@ -420,7 +400,7 @@
+@@ -420,11 +400,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -4191,8 +5818,17 @@ $ diff-litex -11
                                  }
                              ]
                          },
-@@ -437,7 +417,7 @@
-                         "id": 47,
+-                        "parent": 54,
++                        "parent": 44,
+                         "path": 13
+                     }
+                 },
+@@ -434,10 +414,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 47,
++                        "id": 39,
                          "type": "string",
                          "node": {
 -                            "val": "/14/",
@@ -4200,7 +5836,7 @@ $ diff-litex -11
                              "delim": null
                          },
                          "attr": {
-@@ -445,7 +425,7 @@
+@@ -445,11 +425,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -4209,8 +5845,17 @@ $ diff-litex -11
                                  }
                              ]
                          },
-@@ -462,7 +442,7 @@
-                         "id": 50,
+-                        "parent": 54,
++                        "parent": 44,
+                         "path": 14
+                     }
+                 },
+@@ -459,10 +439,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 50,
++                        "id": 40,
                          "type": "string",
                          "node": {
 -                            "val": "/15/",
@@ -4218,7 +5863,7 @@ $ diff-litex -11
                              "delim": null
                          },
                          "attr": {
-@@ -470,7 +450,7 @@
+@@ -470,11 +450,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -4227,6 +5872,11 @@ $ diff-litex -11
                                  }
                              ]
                          },
+-                        "parent": 54,
++                        "parent": 44,
+                         "path": 15
+                     }
+                 }
 @@ -508,7 +488,7 @@
                                  "sym": "1",
                                  "lo": null,
@@ -4283,7 +5933,7 @@ $ diff-litex -12
          "codes": {
              "type": "patterns",
              "code": {}
-@@ -53,22 +53,6 @@
+@@ -53,27 +53,11 @@
              {
                  "text": "11",
                  "opts": ""
@@ -4306,8 +5956,126 @@ $ diff-litex -12
              }
          ]
      },
-@@ -387,7 +371,7 @@
-                         "id": 41,
+     "node": {
+-        "id": 54,
++        "id": 46,
+         "type": "object",
+         "node": {
+             "size": 16,
+@@ -99,7 +83,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 46,
+                         "path": 0
+                     }
+                 },
+@@ -124,7 +108,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 46,
+                         "path": 1
+                     }
+                 },
+@@ -149,7 +133,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 46,
+                         "path": 2
+                     }
+                 },
+@@ -174,7 +158,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 46,
+                         "path": 3
+                     }
+                 },
+@@ -199,7 +183,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 46,
+                         "path": 4
+                     }
+                 },
+@@ -224,7 +208,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 46,
+                         "path": 5
+                     }
+                 },
+@@ -249,7 +233,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 46,
+                         "path": 6
+                     }
+                 },
+@@ -274,7 +258,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 46,
+                         "path": 7
+                     }
+                 },
+@@ -299,7 +283,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 46,
+                         "path": 8
+                     }
+                 },
+@@ -324,7 +308,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 46,
+                         "path": 9
+                     }
+                 },
+@@ -349,7 +333,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 46,
+                         "path": 10
+                     }
+                 },
+@@ -374,7 +358,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 46,
+                         "path": 11
+                     }
+                 },
+@@ -384,10 +368,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 41,
++                        "id": 39,
                          "type": "string",
                          "node": {
 -                            "val": "/12/",
@@ -4315,7 +6083,7 @@ $ diff-litex -12
                              "delim": null
                          },
                          "attr": {
-@@ -395,7 +379,7 @@
+@@ -395,11 +379,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -4324,8 +6092,17 @@ $ diff-litex -12
                                  }
                              ]
                          },
-@@ -412,7 +396,7 @@
-                         "id": 44,
+-                        "parent": 54,
++                        "parent": 46,
+                         "path": 12
+                     }
+                 },
+@@ -409,10 +393,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 44,
++                        "id": 40,
                          "type": "string",
                          "node": {
 -                            "val": "/13/",
@@ -4333,7 +6110,7 @@ $ diff-litex -12
                              "delim": null
                          },
                          "attr": {
-@@ -420,7 +404,7 @@
+@@ -420,11 +404,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -4342,8 +6119,17 @@ $ diff-litex -12
                                  }
                              ]
                          },
-@@ -437,7 +421,7 @@
-                         "id": 47,
+-                        "parent": 54,
++                        "parent": 46,
+                         "path": 13
+                     }
+                 },
+@@ -434,10 +418,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 47,
++                        "id": 41,
                          "type": "string",
                          "node": {
 -                            "val": "/14/",
@@ -4351,7 +6137,7 @@ $ diff-litex -12
                              "delim": null
                          },
                          "attr": {
-@@ -445,7 +429,7 @@
+@@ -445,11 +429,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -4360,8 +6146,17 @@ $ diff-litex -12
                                  }
                              ]
                          },
-@@ -462,7 +446,7 @@
-                         "id": 50,
+-                        "parent": 54,
++                        "parent": 46,
+                         "path": 14
+                     }
+                 },
+@@ -459,10 +443,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 50,
++                        "id": 42,
                          "type": "string",
                          "node": {
 -                            "val": "/15/",
@@ -4369,7 +6164,7 @@ $ diff-litex -12
                              "delim": null
                          },
                          "attr": {
-@@ -470,7 +454,7 @@
+@@ -470,11 +454,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -4378,6 +6173,11 @@ $ diff-litex -12
                                  }
                              ]
                          },
+-                        "parent": 54,
++                        "parent": 46,
+                         "path": 15
+                     }
+                 }
 @@ -516,7 +500,7 @@
                                      "sym": "2",
                                      "lo": null,
@@ -4425,7 +6225,7 @@ $ diff-litex -13
          "codes": {
              "type": "patterns",
              "code": {}
-@@ -57,18 +57,6 @@
+@@ -57,23 +57,11 @@
              {
                  "text": "12",
                  "opts": ""
@@ -4444,8 +6244,135 @@ $ diff-litex -13
              }
          ]
      },
-@@ -412,7 +400,7 @@
-                         "id": 44,
+     "node": {
+-        "id": 54,
++        "id": 48,
+         "type": "object",
+         "node": {
+             "size": 16,
+@@ -99,7 +87,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 48,
+                         "path": 0
+                     }
+                 },
+@@ -124,7 +112,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 48,
+                         "path": 1
+                     }
+                 },
+@@ -149,7 +137,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 48,
+                         "path": 2
+                     }
+                 },
+@@ -174,7 +162,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 48,
+                         "path": 3
+                     }
+                 },
+@@ -199,7 +187,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 48,
+                         "path": 4
+                     }
+                 },
+@@ -224,7 +212,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 48,
+                         "path": 5
+                     }
+                 },
+@@ -249,7 +237,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 48,
+                         "path": 6
+                     }
+                 },
+@@ -274,7 +262,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 48,
+                         "path": 7
+                     }
+                 },
+@@ -299,7 +287,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 48,
+                         "path": 8
+                     }
+                 },
+@@ -324,7 +312,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 48,
+                         "path": 9
+                     }
+                 },
+@@ -349,7 +337,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 48,
+                         "path": 10
+                     }
+                 },
+@@ -374,7 +362,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 48,
+                         "path": 11
+                     }
+                 },
+@@ -399,7 +387,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 48,
+                         "path": 12
+                     }
+                 },
+@@ -409,10 +397,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 44,
++                        "id": 42,
                          "type": "string",
                          "node": {
 -                            "val": "/13/",
@@ -4453,7 +6380,7 @@ $ diff-litex -13
                              "delim": null
                          },
                          "attr": {
-@@ -420,7 +408,7 @@
+@@ -420,11 +408,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -4462,8 +6389,17 @@ $ diff-litex -13
                                  }
                              ]
                          },
-@@ -437,7 +425,7 @@
-                         "id": 47,
+-                        "parent": 54,
++                        "parent": 48,
+                         "path": 13
+                     }
+                 },
+@@ -434,10 +422,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 47,
++                        "id": 43,
                          "type": "string",
                          "node": {
 -                            "val": "/14/",
@@ -4471,7 +6407,7 @@ $ diff-litex -13
                              "delim": null
                          },
                          "attr": {
-@@ -445,7 +433,7 @@
+@@ -445,11 +433,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -4480,8 +6416,17 @@ $ diff-litex -13
                                  }
                              ]
                          },
-@@ -462,7 +450,7 @@
-                         "id": 50,
+-                        "parent": 54,
++                        "parent": 48,
+                         "path": 14
+                     }
+                 },
+@@ -459,10 +447,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 50,
++                        "id": 44,
                          "type": "string",
                          "node": {
 -                            "val": "/15/",
@@ -4489,7 +6434,7 @@ $ diff-litex -13
                              "delim": null
                          },
                          "attr": {
-@@ -470,7 +458,7 @@
+@@ -470,11 +458,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -4498,6 +6443,11 @@ $ diff-litex -13
                                  }
                              ]
                          },
+-                        "parent": 54,
++                        "parent": 48,
+                         "path": 15
+                     }
+                 }
 @@ -524,7 +512,7 @@
                                          "sym": "3",
                                          "lo": null,
@@ -4536,7 +6486,7 @@ $ diff-litex -14
          "codes": {
              "type": "patterns",
              "code": {}
-@@ -61,14 +61,6 @@
+@@ -61,19 +61,11 @@
              {
                  "text": "13",
                  "opts": ""
@@ -4551,8 +6501,144 @@ $ diff-litex -14
              }
          ]
      },
-@@ -437,7 +429,7 @@
-                         "id": 47,
+     "node": {
+-        "id": 54,
++        "id": 50,
+         "type": "object",
+         "node": {
+             "size": 16,
+@@ -99,7 +91,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 50,
+                         "path": 0
+                     }
+                 },
+@@ -124,7 +116,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 50,
+                         "path": 1
+                     }
+                 },
+@@ -149,7 +141,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 50,
+                         "path": 2
+                     }
+                 },
+@@ -174,7 +166,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 50,
+                         "path": 3
+                     }
+                 },
+@@ -199,7 +191,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 50,
+                         "path": 4
+                     }
+                 },
+@@ -224,7 +216,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 50,
+                         "path": 5
+                     }
+                 },
+@@ -249,7 +241,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 50,
+                         "path": 6
+                     }
+                 },
+@@ -274,7 +266,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 50,
+                         "path": 7
+                     }
+                 },
+@@ -299,7 +291,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 50,
+                         "path": 8
+                     }
+                 },
+@@ -324,7 +316,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 50,
+                         "path": 9
+                     }
+                 },
+@@ -349,7 +341,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 50,
+                         "path": 10
+                     }
+                 },
+@@ -374,7 +366,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 50,
+                         "path": 11
+                     }
+                 },
+@@ -399,7 +391,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 50,
+                         "path": 12
+                     }
+                 },
+@@ -424,7 +416,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 50,
+                         "path": 13
+                     }
+                 },
+@@ -434,10 +426,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 47,
++                        "id": 45,
                          "type": "string",
                          "node": {
 -                            "val": "/14/",
@@ -4560,7 +6646,7 @@ $ diff-litex -14
                              "delim": null
                          },
                          "attr": {
-@@ -445,7 +437,7 @@
+@@ -445,11 +437,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -4569,8 +6655,17 @@ $ diff-litex -14
                                  }
                              ]
                          },
-@@ -462,7 +454,7 @@
-                         "id": 50,
+-                        "parent": 54,
++                        "parent": 50,
+                         "path": 14
+                     }
+                 },
+@@ -459,10 +451,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 50,
++                        "id": 46,
                          "type": "string",
                          "node": {
 -                            "val": "/15/",
@@ -4578,7 +6673,7 @@ $ diff-litex -14
                              "delim": null
                          },
                          "attr": {
-@@ -470,7 +462,7 @@
+@@ -470,11 +462,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -4587,6 +6682,11 @@ $ diff-litex -14
                                  }
                              ]
                          },
+-                        "parent": 54,
++                        "parent": 50,
+                         "path": 15
+                     }
+                 }
 @@ -532,7 +524,7 @@
                                              "sym": "4",
                                              "lo": null,
@@ -4616,7 +6716,7 @@ $ diff-litex -15
          "codes": {
              "type": "patterns",
              "code": {}
-@@ -65,10 +65,6 @@
+@@ -65,15 +65,11 @@
              {
                  "text": "14",
                  "opts": ""
@@ -4627,8 +6727,153 @@ $ diff-litex -15
              }
          ]
      },
-@@ -462,7 +458,7 @@
-                         "id": 50,
+     "node": {
+-        "id": 54,
++        "id": 52,
+         "type": "object",
+         "node": {
+             "size": 16,
+@@ -99,7 +95,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 52,
+                         "path": 0
+                     }
+                 },
+@@ -124,7 +120,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 52,
+                         "path": 1
+                     }
+                 },
+@@ -149,7 +145,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 52,
+                         "path": 2
+                     }
+                 },
+@@ -174,7 +170,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 52,
+                         "path": 3
+                     }
+                 },
+@@ -199,7 +195,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 52,
+                         "path": 4
+                     }
+                 },
+@@ -224,7 +220,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 52,
+                         "path": 5
+                     }
+                 },
+@@ -249,7 +245,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 52,
+                         "path": 6
+                     }
+                 },
+@@ -274,7 +270,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 52,
+                         "path": 7
+                     }
+                 },
+@@ -299,7 +295,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 52,
+                         "path": 8
+                     }
+                 },
+@@ -324,7 +320,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 52,
+                         "path": 9
+                     }
+                 },
+@@ -349,7 +345,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 52,
+                         "path": 10
+                     }
+                 },
+@@ -374,7 +370,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 52,
+                         "path": 11
+                     }
+                 },
+@@ -399,7 +395,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 52,
+                         "path": 12
+                     }
+                 },
+@@ -424,7 +420,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 52,
+                         "path": 13
+                     }
+                 },
+@@ -449,7 +445,7 @@
+                                 }
+                             ]
+                         },
+-                        "parent": 54,
++                        "parent": 52,
+                         "path": 14
+                     }
+                 },
+@@ -459,10 +455,10 @@
+                         "delim": null
+                     },
+                     "val": {
+-                        "id": 50,
++                        "id": 48,
                          "type": "string",
                          "node": {
 -                            "val": "/15/",
@@ -4636,7 +6881,7 @@ $ diff-litex -15
                              "delim": null
                          },
                          "attr": {
-@@ -470,7 +466,7 @@
+@@ -470,11 +466,11 @@
                              "nodes": [
                                  {
                                      "type": "match_rex",
@@ -4645,6 +6890,11 @@ $ diff-litex -15
                                  }
                              ]
                          },
+-                        "parent": 54,
++                        "parent": 52,
+                         "path": 15
+                     }
+                 }
 @@ -540,7 +536,7 @@
                                                  "sym": "5",
                                                  "lo": null,

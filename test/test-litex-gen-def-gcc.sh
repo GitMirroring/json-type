@@ -56,6 +56,7 @@ for t in \
     basic12 \
     basic13 \
     basic14 \
+    expr-dup \
     text-litex-lib \
     sobj-litex-lib
 do

@@ -7216,6 +7216,49 @@ static void json_litex_def_print(
     json_litex_node_print(def->node, file);
 }
 
+static size_t json_litex_node_count_expr(
+    const struct json_litex_node_t* node)
+{
+    union json_litex_node_pack_t n;
+    size_t r = 0;
+
+    if ((n.string = JSON_LITEX_NODE_AS_IF_CONST(
+            node, string)))
+        r ++;
+    else
+    if ((n.object = JSON_LITEX_NODE_AS_IF_CONST(
+            node, object))) {
+        const struct json_litex_object_node_arg_t *p, *e;
+
+        for (p = n.object->args,
+             e = p + n.object->size;
+             p < e;
+             p ++)
+             r += json_litex_node_count_expr(p->val);
+    }
+    else
+    if ((n.array = JSON_LITEX_NODE_AS_IF_CONST(
+            node, array))) {
+        const struct json_litex_node_t **p, **e;
+
+        for (p = n.array->args,
+             e = p + n.array->size;
+             p < e;
+             p ++)
+             r += json_litex_node_count_expr(*p);
+    }
+    else
+        UNEXPECT_VAR("%d", node->type);
+
+    return r;
+}
+
+static inline size_t json_litex_def_count_expr(
+    const struct json_litex_def_t* def)
+{
+    return json_litex_node_count_expr(def->node);
+}
+
 enum json_litex_gen_def_opts_t
 {
     json_litex_gen_def_opts_strcmp   = 1 << 0,
@@ -7257,10 +7300,169 @@ struct json_litex_ptr_space_t;
 
 #include "treap-impl.h"
 
+#undef  CASE
+#define CASE(n, m, ...)              \
+    case json_litex_expr_node_ ## n: \
+        m(n);                        \
+        break
+
+static bool 
+    json_litex_expr_def_equal(
+        const struct json_litex_expr_def_t* x,
+        const struct json_litex_expr_def_t* y)
+{
+    const struct json_litex_expr_node_t *p, *e, *q;
+
+    ASSERT(x != NULL);
+    ASSERT(y != NULL);
+
+    if (x->size != y->size)
+        return false;
+
+    for (p = x->nodes,
+         e = p + x->size,
+         q = y->nodes;
+         p < e;
+         p ++,
+         q ++) {
+        if (p->type != q->type)
+            return false;
+
+#define SCAL(n)                 \
+    if (p->node.n != q->node.n) \
+        return false
+#define AGGR(n)                        \
+    if (memcmp(&p->node.n, &q->node.n, \
+            sizeof(p->node.n)))        \
+        return false
+#define STR(n)                         \
+    if (strucmp(p->node.n, q->node.n)) \
+        return false
+#define NOP(n)
+
+        switch (p->type) {
+        CASE(const_id, SCAL);
+        CASE(const_num, SCAL);
+        CASE(const_str, STR);
+        CASE(count_str, STR);
+        CASE(count_rex, SCAL);
+        CASE(match_str, STR);
+        CASE(match_rex, SCAL);
+        CASE(call_builtin, SCAL);
+        CASE(jump_false, AGGR);
+        CASE(jump_true, AGGR);
+        CASE(make_bool, NOP);
+        CASE(cmp_op, SCAL);
+        CASE(not_op, NOP);
+        default:
+            UNEXPECT_VAR("%d", p->type);
+        }
+    }
+
+#undef NOP
+#undef STR
+#undef AGGR
+#undef SCAL
+
+    return true;
+}
+
+static fnv_hash_t 
+    json_litex_expr_def_hash(
+        const struct json_litex_expr_def_t* x)
+{
+    const struct json_litex_expr_node_t *p, *e;
+    fnv_hash_t r;
+    uchar_t t;
+
+    ASSERT(x != NULL);
+
+    FNV_HASH_INIT(r);
+
+    for (p = x->nodes,
+         e = p + x->size;
+         p < e;
+         p ++) {
+        t = UINT_AS_UCHAR(p->type);
+        FNV_HASH_ADD(r, t);
+
+#define MEM(n)                              \
+    do {                                    \
+        const uchar_t *__p, *__e;           \
+        for (__p = (const uchar_t*)         \
+                    &p->node.n,             \
+             __e = __p + sizeof(p->node.n); \
+             __p < __e;                     \
+             __p ++)                        \
+            FNV_HASH_ADD(r, *__p);          \
+    } while (0)
+#define STR(n)                              \
+    do {                                    \
+        const uchar_t* __p;                 \
+        for (__p = p->node.n; *__p; __p ++) \
+            FNV_HASH_ADD(r, *__p);          \
+    } while (0)
+#define NOP(n)
+
+        switch (p->type) {
+        CASE(const_id, MEM);
+        CASE(const_num, MEM);
+        CASE(const_str, STR);
+        CASE(count_str, STR);
+        CASE(count_rex, MEM);
+        CASE(match_str, STR);
+        CASE(match_rex, MEM);
+        CASE(call_builtin, MEM);
+        CASE(jump_false, MEM);
+        CASE(jump_true, MEM);
+        CASE(make_bool, NOP);
+        CASE(cmp_op, MEM);
+        CASE(not_op, NOP);
+        default:
+            UNEXPECT_VAR("%d", p->type);
+        }
+    }
+
+#undef NOP
+#undef STR
+#undef MEM
+
+    return r;
+}
+
+#undef  LHASH_NAME
+#define LHASH_NAME json_litex_ptr
+#undef  LHASH_KEY_TYPE
+#define LHASH_KEY_TYPE const struct json_litex_expr_def_t*
+#undef  LHASH_VAL_TYPE
+#define LHASH_VAL_TYPE const struct json_litex_ptr_treap_node_t*
+
+#undef  LHASH_NULL_KEY
+#define LHASH_NULL_KEY NULL
+
+#undef  LHASH_KEY_IS_NULL
+#define LHASH_KEY_IS_NULL(x)                          \
+    (                                                 \
+        STATIC(TYPEOF_IS(                             \
+            x, const struct json_litex_expr_def_t*)), \
+        x == NULL                                     \
+    )
+#undef  LHASH_KEY_EQ
+#define LHASH_KEY_EQ json_litex_expr_def_equal
+#undef  LHASH_KEY_HASH
+#define LHASH_KEY_HASH json_litex_expr_def_hash
+
+#define LHASH_NEED_LOOKUP
+#define LHASH_NEED_FIXED_SIZE
+#include "lhash-impl.h"
+#undef  LHASH_NEED_FIXED_SIZE
+#undef  LHASH_NEED_LOOKUP
+
 struct json_litex_ptr_space_t
 {
     struct pool_alloc_t pool;
     struct json_litex_ptr_treap_t map;
+    struct json_litex_ptr_lhash_t hash;
     enum json_litex_gen_def_opts_t opts;
     bits_t has_prefix: 1;
     bits_t has_equal: 1;
@@ -7285,11 +7487,13 @@ static struct json_litex_ptr_treap_node_t*
 
 static void json_litex_ptr_space_init(
     struct json_litex_ptr_space_t* space,
+    const struct json_litex_def_t* def,
     enum json_litex_gen_def_opts_t opts,
     size_t size)
 {
     const size_t n = sizeof(
         struct json_litex_ptr_treap_node_t);
+    size_t e;
 
     memset(space, 0, sizeof(
         struct json_litex_ptr_space_t));
@@ -7302,12 +7506,20 @@ static void json_litex_ptr_space_init(
         json_litex_ptr_space_new_treap_node,
         space);
 
+    e = json_litex_def_count_expr(def);
+    SIZE_MUL_EQ(e, SZ(2));
+
+    json_litex_ptr_lhash_init(
+        &space->hash, e);
+
     space->opts = opts;
 }
 
 static void json_litex_ptr_space_done(
     struct json_litex_ptr_space_t* space)
 {
+    json_litex_ptr_lhash_done(
+        &space->hash);
     pool_alloc_done(&space->pool);
 }
 
@@ -7338,6 +7550,15 @@ static void json_litex_ptr_space_done(
         }                                               \
         __r->val = space->index ++;                     \
     } while (0)
+
+#define JSON_LITEX_PTR_SPACE_INSERT_EXPR_DEF(p)         \
+    ({                                                  \
+        struct json_litex_ptr_lhash_node_t* __n = NULL; \
+        json_litex_ptr_lhash_insert(&space->hash,       \
+            ({ ASSERT(p); p; }), &__n)                  \
+        ? ({ ASSERT(__n != NULL); &__n->val; })         \
+        : NULL;                                         \
+    })
 
 #define JSON_LITEX_PTR_SPACE_INSERT \
     JSON_LITEX_PTR_SPACE_VALIDATE_INSERT_
@@ -7518,6 +7739,16 @@ static bool json_litex_def_validate(
         ASSERT(__b);                                    \
         ASSERT(__r);                                    \
         __r;                                            \
+    })
+
+#define JSON_LITEX_PTR_SPACE_LOOKUP_EXPR_DEF(p)         \
+    ({                                                  \
+        struct json_litex_ptr_lhash_node_t* __r = NULL; \
+        bool __b = json_litex_ptr_lhash_lookup(         \
+            &space->hash, ({ ASSERT(p); p; }), &__r);   \
+        ASSERT(__b);                                    \
+        ASSERT(__r);                                    \
+        __r->key != (p) ? __r->val : NULL;              \
     })
 
 #define JSON_LITEX_PTR_SPACE_GEN_PTR_INSERT_(p)         \
@@ -8194,7 +8425,7 @@ static void json_litex_func_done(
     pool_alloc_done(&func->pool);
 }
 
-static void json_litex_string_attr_gen_def(
+static size_t json_litex_string_attr_gen_def(
     const struct json_litex_string_attr_t*,
     struct json_litex_ptr_space_t*,
     FILE*);
@@ -8249,12 +8480,12 @@ static void json_litex_node_gen_def(
 
     if ((n.string = JSON_LITEX_NODE_AS_IF_CONST(
             node, string))) {
+        size_t u;
+
         t = JSON_LITEX_PTR_SPACE_LOOKUP(node);
 
-        json_litex_string_attr_gen_def(
-            node->attr.string, space, file);
-
-        u = JSON_LITEX_PTR_SPACE_LOOKUP(node->attr.string);
+        u = json_litex_string_attr_gen_def(
+                node->attr.string, space, file);
 
         fprintf(file,
             "static const struct json_litex_node_t __%zu = {\n"
@@ -8277,7 +8508,7 @@ static void json_litex_node_gen_def(
             "\n"
             "    },\n"
             "    .attr.string = &__%zu",
-            u->val);
+            u);
 
         fputs(
             node->parent != NULL
@@ -8509,9 +8740,8 @@ static bool json_litex_string_attr_validate(
     struct json_litex_ptr_space_t* space,
     const void** result)
 {
-    ASSERT(string != NULL);
-
-    JSON_LITEX_PTR_SPACE_INSERT(string);
+    if (JSON_LITEX_PTR_SPACE_INSERT_EXPR_DEF(string))
+        JSON_LITEX_PTR_SPACE_INSERT(string);
 
     if (string->nodes == NULL) {
         *result = &string->nodes;
@@ -8530,8 +8760,12 @@ static void json_litex_string_attr_gen_ptr(
     const struct json_litex_string_attr_t* string,
     struct json_litex_ptr_space_t* space)
 {
-    JSON_LITEX_PTR_SPACE_INSERT(string->nodes);
-    JSON_LITEX_PTR_SPACE_INSERT(string);
+    const struct json_litex_ptr_treap_node_t** t;
+
+    if ((t = JSON_LITEX_PTR_SPACE_INSERT_EXPR_DEF(string))) {
+        JSON_LITEX_PTR_SPACE_INSERT(string->nodes);
+        *t = JSON_LITEX_PTR_SPACE_INSERT(string);
+    }
 }
 
 static void json_litex_string_attr_print(
@@ -8555,13 +8789,16 @@ static void json_litex_string_attr_print(
     fputs("]}", file);
 }
 
-static void json_litex_string_attr_gen_def(
+static size_t json_litex_string_attr_gen_def(
     const struct json_litex_string_attr_t* string,
     struct json_litex_ptr_space_t* space,
     FILE* file)
 {
     const struct json_litex_ptr_treap_node_t *t, *u;
     const struct json_litex_expr_node_t *p, *e;
+
+    if ((t = JSON_LITEX_PTR_SPACE_LOOKUP_EXPR_DEF(string)))
+        return t->val;
 
     t = JSON_LITEX_PTR_SPACE_LOOKUP(string);
     u = JSON_LITEX_PTR_SPACE_LOOKUP(string->nodes);
@@ -8588,6 +8825,8 @@ static void json_litex_string_attr_gen_def(
         "    .size = %zu\n"
         "};\n\n",
         t->val, u->val, string->size);
+
+    return t->val;
 }
 
 #undef  JSON_LITEX_PTR_SPACE_INSERT
@@ -10436,7 +10675,7 @@ static bool json_litex_lib_sobj_validate(
         return false;
 
     json_litex_ptr_space_init(&s,
-        0, lib->sizes.ptr_space_size);
+        d, 0, lib->sizes.ptr_space_size);
     r = json_litex_def_validate(d, &s, &p);
     json_litex_ptr_space_done(&s);
 
@@ -10627,7 +10866,7 @@ static bool json_litex_lib_print_attr(
         return false;
 
     json_litex_ptr_space_init(&s,
-        0, lib->sizes.ptr_space_size);
+        d, 0, lib->sizes.ptr_space_size);
     json_litex_def_print_attr(d, &s, stdout);
     json_litex_ptr_space_done(&s);
     fputc('\n', stdout);
@@ -10664,7 +10903,7 @@ static bool json_litex_lib_gen_def(
         return false;
 
     json_litex_ptr_space_init(&s,
-        lib->opts.gen_def, lib->sizes.ptr_space_size);
+        d, lib->opts.gen_def, lib->sizes.ptr_space_size);
     json_litex_def_gen_def(d, &s, stdout);
     json_litex_ptr_space_done(&s);
 
