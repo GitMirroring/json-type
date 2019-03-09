@@ -88,7 +88,7 @@
      PRINTF(1)
 --- lib/json-litex.c
 +++ lib/json-litex.c
-@@ -2783,9 +2783,12 @@
+@@ -2781,9 +2781,12 @@
          t = bin->right;
          bin->right = bin->left;
          bin->left = t;
@@ -101,7 +101,7 @@
      }
  
      a = json_litex_expr_ast_gen_code_visit(
-@@ -2800,7 +2803,10 @@
+@@ -2798,7 +2801,10 @@
  
      n = json_litex_expr_new_node(expr);
      n->type = json_litex_expr_node_cmp_op;
@@ -112,7 +112,7 @@
  
      return JSON_LITEX_EXPR_AST_ATTR(
          true, 0, 0);
-@@ -3314,7 +3320,10 @@
+@@ -3312,7 +3318,10 @@
      n->type = json_litex_expr_ast_node_bin_op;
      n->bin_op.right = r;
      n->bin_op.left = *l;
@@ -123,7 +123,7 @@
      n->pos = *pos;
  
      *l = n;
-@@ -7136,7 +7145,10 @@
+@@ -7134,7 +7143,10 @@
           json_litex_print_repr_opts_quotes + 0 ==
              pretty_print_repr_print_quotes);
  
@@ -134,7 +134,7 @@
  }
  
  union json_litex_node_pack_t
-@@ -10351,8 +10363,11 @@
+@@ -10588,8 +10600,11 @@
          SHR_ERR(wrong_lib_version) ==
          DYN_ERR(wrong_lib_version) + 1);
  
