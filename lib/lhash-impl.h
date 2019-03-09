@@ -31,15 +31,20 @@
 #error  LHASH_KEY_IS_NULL is not defined
 #endif
 
-#ifndef LHASH_NEED_NODE_HASH
+#if !defined(LHASH_NEED_HSUM_ARG) || \
+    !defined(LHASH_NEED_FIXED_SIZE) && \
+    !defined(LHASH_NEED_NODE_HASH)
 #ifndef LHASH_KEY_HASH
 #error  LHASH_KEY_HASH is not defined
 #endif
-#else // LHASH_NEED_NODE_HASH
+#endif
+
+#if defined(LHASH_NEED_NODE_HASH) || \
+    defined(LHASH_NEED_HSUM_ARG)
 #ifndef LHASH_HASH_TYPE
 #error  LHASH_HASH_TYPE is not defined
 #endif
-#endif // LHASH_NEED_NODE_HASH
+#endif
 
 #ifndef LHASH_KEY_EQ
 #error  LHASH_KEY_EQ is not defined
@@ -248,19 +253,29 @@ static void LHASH_DONE(
 
 static bool LHASH_LOOKUP(
     const struct LHASH_TYPE* hash,
-    LHASH_KEY_TYPE key, LHASH_HASH_TYPE hsum,
-    const struct LHASH_NODE_TYPE** result)
+    LHASH_KEY_TYPE key,
+#ifdef LHASH_NEED_HSUM_ARG
+    LHASH_HASH_TYPE hsum,
+#endif
+    struct LHASH_NODE_TYPE** result)
 {
     struct LHASH_NODE_TYPE* p;
 
+#ifdef LHASH_NEED_HSUM_ARG
     STATIC(TYPE_IS_UINT_MAX_SIZET(
         LHASH_HASH_TYPE));
+#endif
 
     ASSERT(!LHASH_KEY_IS_NULL(key));
 
     LHASH_ASSERT_INVARIANTS_(hash);
 
-    p = hash->table + (hsum % hash->size);
+#ifndef LHASH_NEED_HSUM_ARG
+    p = hash->table + LHASH_KEY_HASH(key) %
+        hash->size;
+#else
+    p = hash->table + hsum % hash->size;
+#endif
 
     while (!LHASH_KEY_IS_NULL(p->key)) {
         if (LHASH_KEY_EQ(p->key, key)) {
@@ -350,19 +365,30 @@ static bool LHASH_REHASH(
 
 static bool LHASH_INSERT(
     struct LHASH_TYPE* hash,
-    LHASH_KEY_TYPE key, LHASH_HASH_TYPE hsum,
+    LHASH_KEY_TYPE key,
+#ifdef LHASH_NEED_HSUM_ARG
+    LHASH_HASH_TYPE hsum,
+#endif
     struct LHASH_NODE_TYPE** result)
 {
     struct LHASH_NODE_TYPE* p;
+#ifndef LHASH_NEED_HSUM_ARG
+    size_t hsum;
+#endif
 
+#ifdef LHASH_NEED_HSUM_ARG
     STATIC(TYPE_IS_UINT_MAX_SIZET(
         LHASH_HASH_TYPE));
+#endif
 
     ASSERT(!LHASH_KEY_IS_NULL(key));
 
     LHASH_ASSERT_INVARIANTS_(hash);
 
-    p = hash->table + (hsum % hash->size);
+#ifndef LHASH_NEED_HSUM_ARG
+    hsum = LHASH_KEY_HASH(key);
+#endif
+    p = hash->table + hsum % hash->size;
 
     while (!LHASH_KEY_IS_NULL(p->key)) {
         if (LHASH_KEY_EQ(p->key, key)) {
@@ -402,7 +428,7 @@ static bool LHASH_INSERT(
     //   S <= hash->size - 1 =>
     //   hash->used < S <= hash->size - 1
 
-    p = hash->table + (hsum % hash->size);
+    p = hash->table + hsum % hash->size;
 
     while (!LHASH_KEY_IS_NULL(p->key)) {
         if (p == hash->table)
@@ -424,6 +450,8 @@ new_node:
     return true;
 }
 
+#ifdef LHASH_NEED_ROLLBACK
+
 static void LHASH_ROLLBACK(
     struct LHASH_TYPE* hash,
     struct LHASH_NODE_TYPE* node)
@@ -437,5 +465,7 @@ static void LHASH_ROLLBACK(
     ASSERT(hash->used > 0);
     hash->used --;
 }
+
+#endif // LHASH_NEED_ROLLBACK
 
 

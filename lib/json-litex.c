@@ -656,7 +656,11 @@ static inline
         JSON_LITEX_HASH_OPTS(__r, x.opts);  \
     })
 
+#define LHASH_NEED_HSUM_ARG
+#define LHASH_NEED_ROLLBACK
 #include "lhash-impl.h"
+#undef  LHASH_NEED_ROLLBACK
+#undef  LHASH_NEED_HSUM_ARG
 
 #undef  VECTOR_NAME
 #define VECTOR_NAME json_litex_expr_nodes
