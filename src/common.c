@@ -1928,6 +1928,7 @@ const struct options_t* options(int argc, char* argv[])
     if (!opts.no_warning &&
          bits.has_filters &&
          opts.filter_libs &&
+         opts.object != OBJ_JSON_FILTERLIB &&
          opts.object != OBJ_JSON_PARSER &&
          opts.object != OBJ_JSON_PRINTER &&
          opts.object != OBJ_JSON2)

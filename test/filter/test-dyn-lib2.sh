@@ -64,6 +64,13 @@ json: warning: action `-F|--filterlib-exec'\'': multiple filter command line arg
 json: error: ./foo.so: filter library: failed loading library: dlopen failed: ./foo.so: cannot open shared object file: No such file or directory
 command failed: json -V -- ./foo.so a b c -- ./bar.so d e
 $ json() { json0 -f "$@" <<< '\'''\''; }
+$ json -F -- ./foo.so
+json: error: ./foo.so: filter library: failed loading library
+command failed: json -F -- ./foo.so
+$ json -F -- ./foo.so -- ./bar.so
+json: warning: action `-F|--filterlib-exec'\'': multiple filter command line arguments groups given
+json: error: ./foo.so: filter library: failed loading library
+command failed: json -F -- ./foo.so -- ./bar.so
 $ json -- ./foo.so
 json: error: ./foo.so: filter library: failed loading library
 command failed: json -- ./foo.so
@@ -143,6 +150,14 @@ echo 'command failed: json -V -- ./foo.so a b c -- ./bar.so d e'
 echo '$ json() { json0 -f "$@" <<< '\'''\''; }'
 json() { json0 -f "$@" <<< ''; } 2>&1 ||
 echo 'command failed: json() { json0 -f "$@" <<< '\'''\''; }'
+
+echo '$ json -F -- ./foo.so'
+json -F -- ./foo.so 2>&1 ||
+echo 'command failed: json -F -- ./foo.so'
+
+echo '$ json -F -- ./foo.so -- ./bar.so'
+json -F -- ./foo.so -- ./bar.so 2>&1 ||
+echo 'command failed: json -F -- ./foo.so -- ./bar.so'
 
 echo '$ json -- ./foo.so'
 json -- ./foo.so 2>&1 ||
