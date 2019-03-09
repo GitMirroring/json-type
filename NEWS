@@ -1,5 +1,24 @@
 --------------------------------------------------------------------------------
 
+Released Json-Type v0.12.2
+
+Sat Mar  9 11:38:04 EET 2019
+
+Work done mainly in Json-Litex back-end library:
+
+* factored out common litex expression code within compiled path libraries;
+  eliminating such duplicated code makes the number of relocation entries
+  of these shared libraries be reduced -- in cases, quite significantly.
+
+Current version numbers:
+
+- json:           0.9.1  (previous: 0.9.0);
+- json.so:        0.12.2 (previous: 0.12.1);
+- filter library: 0.1.0  (unchanged);
+- json-litex.so:  0.1.2  (previous: 0.1.1).
+
+--------------------------------------------------------------------------------
+
 Released Json-Type v0.12.1
 
 Thu Feb 14 12:32:55 EET 2019
