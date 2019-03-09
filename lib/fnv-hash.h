@@ -93,6 +93,21 @@ typedef uint64_t fnv_hash_t;
         __r;                            \
     })
 
+#define FNV_HASH_DIGEST_N(b, n)         \
+    ({                                  \
+        fnv_hash_t __r;                 \
+        const uchar_t *__p, *__e;       \
+        STATIC(TYPEOF_IS_UCHAR_PTR(b)); \
+        STATIC(TYPEOF_IS_SIZET(n));     \
+        FNV_HASH_INIT_(__r);            \
+        for (__p = (b),                 \
+             __e = __p + (n);           \
+             __p < __e;                 \
+             __p ++)                    \
+             FNV_HASH_ADD_(__r, *__p);  \
+        __r;                            \
+    })
+
 #endif // __FNV_HASH_H
 
 
