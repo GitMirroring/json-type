@@ -41,7 +41,7 @@ $
 
 #
 # # meta command:
-# $ for b in null boolean number string len 'int(0)' 'int(8)' 'int(16)' 'int(32)' 'int(64)' 'int(128)' 'uint(0)' 'uint(8)' 'uint(16)' 'uint(32)' 'uint(64)' 'uint(128)' 'date(`foo`)' 'date(`bar`)'; do for v in null false true 0 1 '"foo"'; do c="test-expr '$b' '$v'"; echo "$ $c"; eval "$c 2>&1" || echo "command failed: $c"; done; done
+# $ for b in null boolean number string len float double ldouble 'int(0)' 'int(8)' 'int(16)' 'int(32)' 'int(64)' 'int(128)' 'uint(0)' 'uint(8)' 'uint(16)' 'uint(32)' 'uint(64)' 'uint(128)' 'date(`foo`)' 'date(`bar`)'; do for v in null false true 0 1 '"foo"'; do c="test-expr '$b' '$v'"; echo "$ $c"; eval "$c 2>&1" || echo "command failed: $c"; done; done
 #
 $ test-expr 'null' 'null'
 1
@@ -106,6 +106,42 @@ $ test-expr 'len' '1'
 1
 $ test-expr 'len' '"foo"'
 3
+$ test-expr 'float' 'null'
+0
+$ test-expr 'float' 'false'
+0
+$ test-expr 'float' 'true'
+0
+$ test-expr 'float' '0'
+1
+$ test-expr 'float' '1'
+1
+$ test-expr 'float' '"foo"'
+0
+$ test-expr 'double' 'null'
+0
+$ test-expr 'double' 'false'
+0
+$ test-expr 'double' 'true'
+0
+$ test-expr 'double' '0'
+1
+$ test-expr 'double' '1'
+1
+$ test-expr 'double' '"foo"'
+0
+$ test-expr 'ldouble' 'null'
+0
+$ test-expr 'ldouble' 'false'
+0
+$ test-expr 'ldouble' 'true'
+0
+$ test-expr 'ldouble' '0'
+1
+$ test-expr 'ldouble' '1'
+1
+$ test-expr 'ldouble' '"foo"'
+0
 $ test-expr 'int(0)' 'null'
 test-expr: error: executor error: invalid argument of function 'int'
 command failed: test-expr 'int(0)' 'null'
@@ -6740,6 +6776,1862 @@ $ test-expr 'date(`foo %zbar`)' '"foo :55bar"'
 $ test-expr 'date(`foo %z `)' '"foo :55 "'
 0
 $ test-expr 'date(`foo %z bar`)' '"foo :55 bar"'
+0
+$
+
+--[ builtins7 ]-----------------------------------------------------------------
+
+# 
+# # meta command:
+# $ for f in %s "'\"%s\"'"; do for s in '' - +; do for v0 in . 0x 0X 0 1 2 3 4 5 6 7 8 9; do for v1 in '' 0 1e2 1E2 1p2 1P2; do for b in float double ldouble; do v="$s$v0$v1"; [[ "$f" != '%s' || "$v" =~ ^-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][-+]?[0-9]+)?$ ]] || continue; printf -v c "test-expr -e $b -l $f" "$v"; echo "$ $c"; eval "$c 2>&1" || echo "command failed: $c"; done; done; done; done; done
+#
+$ test-expr -e float -l 0
+1
+$ test-expr -e double -l 0
+1
+$ test-expr -e ldouble -l 0
+1
+$ test-expr -e float -l 1
+1
+$ test-expr -e double -l 1
+1
+$ test-expr -e ldouble -l 1
+1
+$ test-expr -e float -l 10
+1
+$ test-expr -e double -l 10
+1
+$ test-expr -e ldouble -l 10
+1
+$ test-expr -e float -l 11e2
+1
+$ test-expr -e double -l 11e2
+1
+$ test-expr -e ldouble -l 11e2
+1
+$ test-expr -e float -l 11E2
+1
+$ test-expr -e double -l 11E2
+1
+$ test-expr -e ldouble -l 11E2
+1
+$ test-expr -e float -l 2
+1
+$ test-expr -e double -l 2
+1
+$ test-expr -e ldouble -l 2
+1
+$ test-expr -e float -l 20
+1
+$ test-expr -e double -l 20
+1
+$ test-expr -e ldouble -l 20
+1
+$ test-expr -e float -l 21e2
+1
+$ test-expr -e double -l 21e2
+1
+$ test-expr -e ldouble -l 21e2
+1
+$ test-expr -e float -l 21E2
+1
+$ test-expr -e double -l 21E2
+1
+$ test-expr -e ldouble -l 21E2
+1
+$ test-expr -e float -l 3
+1
+$ test-expr -e double -l 3
+1
+$ test-expr -e ldouble -l 3
+1
+$ test-expr -e float -l 30
+1
+$ test-expr -e double -l 30
+1
+$ test-expr -e ldouble -l 30
+1
+$ test-expr -e float -l 31e2
+1
+$ test-expr -e double -l 31e2
+1
+$ test-expr -e ldouble -l 31e2
+1
+$ test-expr -e float -l 31E2
+1
+$ test-expr -e double -l 31E2
+1
+$ test-expr -e ldouble -l 31E2
+1
+$ test-expr -e float -l 4
+1
+$ test-expr -e double -l 4
+1
+$ test-expr -e ldouble -l 4
+1
+$ test-expr -e float -l 40
+1
+$ test-expr -e double -l 40
+1
+$ test-expr -e ldouble -l 40
+1
+$ test-expr -e float -l 41e2
+1
+$ test-expr -e double -l 41e2
+1
+$ test-expr -e ldouble -l 41e2
+1
+$ test-expr -e float -l 41E2
+1
+$ test-expr -e double -l 41E2
+1
+$ test-expr -e ldouble -l 41E2
+1
+$ test-expr -e float -l 5
+1
+$ test-expr -e double -l 5
+1
+$ test-expr -e ldouble -l 5
+1
+$ test-expr -e float -l 50
+1
+$ test-expr -e double -l 50
+1
+$ test-expr -e ldouble -l 50
+1
+$ test-expr -e float -l 51e2
+1
+$ test-expr -e double -l 51e2
+1
+$ test-expr -e ldouble -l 51e2
+1
+$ test-expr -e float -l 51E2
+1
+$ test-expr -e double -l 51E2
+1
+$ test-expr -e ldouble -l 51E2
+1
+$ test-expr -e float -l 6
+1
+$ test-expr -e double -l 6
+1
+$ test-expr -e ldouble -l 6
+1
+$ test-expr -e float -l 60
+1
+$ test-expr -e double -l 60
+1
+$ test-expr -e ldouble -l 60
+1
+$ test-expr -e float -l 61e2
+1
+$ test-expr -e double -l 61e2
+1
+$ test-expr -e ldouble -l 61e2
+1
+$ test-expr -e float -l 61E2
+1
+$ test-expr -e double -l 61E2
+1
+$ test-expr -e ldouble -l 61E2
+1
+$ test-expr -e float -l 7
+1
+$ test-expr -e double -l 7
+1
+$ test-expr -e ldouble -l 7
+1
+$ test-expr -e float -l 70
+1
+$ test-expr -e double -l 70
+1
+$ test-expr -e ldouble -l 70
+1
+$ test-expr -e float -l 71e2
+1
+$ test-expr -e double -l 71e2
+1
+$ test-expr -e ldouble -l 71e2
+1
+$ test-expr -e float -l 71E2
+1
+$ test-expr -e double -l 71E2
+1
+$ test-expr -e ldouble -l 71E2
+1
+$ test-expr -e float -l 8
+1
+$ test-expr -e double -l 8
+1
+$ test-expr -e ldouble -l 8
+1
+$ test-expr -e float -l 80
+1
+$ test-expr -e double -l 80
+1
+$ test-expr -e ldouble -l 80
+1
+$ test-expr -e float -l 81e2
+1
+$ test-expr -e double -l 81e2
+1
+$ test-expr -e ldouble -l 81e2
+1
+$ test-expr -e float -l 81E2
+1
+$ test-expr -e double -l 81E2
+1
+$ test-expr -e ldouble -l 81E2
+1
+$ test-expr -e float -l 9
+1
+$ test-expr -e double -l 9
+1
+$ test-expr -e ldouble -l 9
+1
+$ test-expr -e float -l 90
+1
+$ test-expr -e double -l 90
+1
+$ test-expr -e ldouble -l 90
+1
+$ test-expr -e float -l 91e2
+1
+$ test-expr -e double -l 91e2
+1
+$ test-expr -e ldouble -l 91e2
+1
+$ test-expr -e float -l 91E2
+1
+$ test-expr -e double -l 91E2
+1
+$ test-expr -e ldouble -l 91E2
+1
+$ test-expr -e float -l -0
+1
+$ test-expr -e double -l -0
+1
+$ test-expr -e ldouble -l -0
+1
+$ test-expr -e float -l -1
+1
+$ test-expr -e double -l -1
+1
+$ test-expr -e ldouble -l -1
+1
+$ test-expr -e float -l -10
+1
+$ test-expr -e double -l -10
+1
+$ test-expr -e ldouble -l -10
+1
+$ test-expr -e float -l -11e2
+1
+$ test-expr -e double -l -11e2
+1
+$ test-expr -e ldouble -l -11e2
+1
+$ test-expr -e float -l -11E2
+1
+$ test-expr -e double -l -11E2
+1
+$ test-expr -e ldouble -l -11E2
+1
+$ test-expr -e float -l -2
+1
+$ test-expr -e double -l -2
+1
+$ test-expr -e ldouble -l -2
+1
+$ test-expr -e float -l -20
+1
+$ test-expr -e double -l -20
+1
+$ test-expr -e ldouble -l -20
+1
+$ test-expr -e float -l -21e2
+1
+$ test-expr -e double -l -21e2
+1
+$ test-expr -e ldouble -l -21e2
+1
+$ test-expr -e float -l -21E2
+1
+$ test-expr -e double -l -21E2
+1
+$ test-expr -e ldouble -l -21E2
+1
+$ test-expr -e float -l -3
+1
+$ test-expr -e double -l -3
+1
+$ test-expr -e ldouble -l -3
+1
+$ test-expr -e float -l -30
+1
+$ test-expr -e double -l -30
+1
+$ test-expr -e ldouble -l -30
+1
+$ test-expr -e float -l -31e2
+1
+$ test-expr -e double -l -31e2
+1
+$ test-expr -e ldouble -l -31e2
+1
+$ test-expr -e float -l -31E2
+1
+$ test-expr -e double -l -31E2
+1
+$ test-expr -e ldouble -l -31E2
+1
+$ test-expr -e float -l -4
+1
+$ test-expr -e double -l -4
+1
+$ test-expr -e ldouble -l -4
+1
+$ test-expr -e float -l -40
+1
+$ test-expr -e double -l -40
+1
+$ test-expr -e ldouble -l -40
+1
+$ test-expr -e float -l -41e2
+1
+$ test-expr -e double -l -41e2
+1
+$ test-expr -e ldouble -l -41e2
+1
+$ test-expr -e float -l -41E2
+1
+$ test-expr -e double -l -41E2
+1
+$ test-expr -e ldouble -l -41E2
+1
+$ test-expr -e float -l -5
+1
+$ test-expr -e double -l -5
+1
+$ test-expr -e ldouble -l -5
+1
+$ test-expr -e float -l -50
+1
+$ test-expr -e double -l -50
+1
+$ test-expr -e ldouble -l -50
+1
+$ test-expr -e float -l -51e2
+1
+$ test-expr -e double -l -51e2
+1
+$ test-expr -e ldouble -l -51e2
+1
+$ test-expr -e float -l -51E2
+1
+$ test-expr -e double -l -51E2
+1
+$ test-expr -e ldouble -l -51E2
+1
+$ test-expr -e float -l -6
+1
+$ test-expr -e double -l -6
+1
+$ test-expr -e ldouble -l -6
+1
+$ test-expr -e float -l -60
+1
+$ test-expr -e double -l -60
+1
+$ test-expr -e ldouble -l -60
+1
+$ test-expr -e float -l -61e2
+1
+$ test-expr -e double -l -61e2
+1
+$ test-expr -e ldouble -l -61e2
+1
+$ test-expr -e float -l -61E2
+1
+$ test-expr -e double -l -61E2
+1
+$ test-expr -e ldouble -l -61E2
+1
+$ test-expr -e float -l -7
+1
+$ test-expr -e double -l -7
+1
+$ test-expr -e ldouble -l -7
+1
+$ test-expr -e float -l -70
+1
+$ test-expr -e double -l -70
+1
+$ test-expr -e ldouble -l -70
+1
+$ test-expr -e float -l -71e2
+1
+$ test-expr -e double -l -71e2
+1
+$ test-expr -e ldouble -l -71e2
+1
+$ test-expr -e float -l -71E2
+1
+$ test-expr -e double -l -71E2
+1
+$ test-expr -e ldouble -l -71E2
+1
+$ test-expr -e float -l -8
+1
+$ test-expr -e double -l -8
+1
+$ test-expr -e ldouble -l -8
+1
+$ test-expr -e float -l -80
+1
+$ test-expr -e double -l -80
+1
+$ test-expr -e ldouble -l -80
+1
+$ test-expr -e float -l -81e2
+1
+$ test-expr -e double -l -81e2
+1
+$ test-expr -e ldouble -l -81e2
+1
+$ test-expr -e float -l -81E2
+1
+$ test-expr -e double -l -81E2
+1
+$ test-expr -e ldouble -l -81E2
+1
+$ test-expr -e float -l -9
+1
+$ test-expr -e double -l -9
+1
+$ test-expr -e ldouble -l -9
+1
+$ test-expr -e float -l -90
+1
+$ test-expr -e double -l -90
+1
+$ test-expr -e ldouble -l -90
+1
+$ test-expr -e float -l -91e2
+1
+$ test-expr -e double -l -91e2
+1
+$ test-expr -e ldouble -l -91e2
+1
+$ test-expr -e float -l -91E2
+1
+$ test-expr -e double -l -91E2
+1
+$ test-expr -e ldouble -l -91E2
+1
+$ test-expr -e float -l '"."'
+0
+$ test-expr -e double -l '"."'
+0
+$ test-expr -e ldouble -l '"."'
+0
+$ test-expr -e float -l '".0"'
+1
+$ test-expr -e double -l '".0"'
+1
+$ test-expr -e ldouble -l '".0"'
+1
+$ test-expr -e float -l '".1e2"'
+1
+$ test-expr -e double -l '".1e2"'
+1
+$ test-expr -e ldouble -l '".1e2"'
+1
+$ test-expr -e float -l '".1E2"'
+1
+$ test-expr -e double -l '".1E2"'
+1
+$ test-expr -e ldouble -l '".1E2"'
+1
+$ test-expr -e float -l '".1p2"'
+0
+$ test-expr -e double -l '".1p2"'
+0
+$ test-expr -e ldouble -l '".1p2"'
+0
+$ test-expr -e float -l '".1P2"'
+0
+$ test-expr -e double -l '".1P2"'
+0
+$ test-expr -e ldouble -l '".1P2"'
+0
+$ test-expr -e float -l '"0x"'
+0
+$ test-expr -e double -l '"0x"'
+0
+$ test-expr -e ldouble -l '"0x"'
+0
+$ test-expr -e float -l '"0x0"'
+0
+$ test-expr -e double -l '"0x0"'
+0
+$ test-expr -e ldouble -l '"0x0"'
+0
+$ test-expr -e float -l '"0x1e2"'
+0
+$ test-expr -e double -l '"0x1e2"'
+0
+$ test-expr -e ldouble -l '"0x1e2"'
+0
+$ test-expr -e float -l '"0x1E2"'
+0
+$ test-expr -e double -l '"0x1E2"'
+0
+$ test-expr -e ldouble -l '"0x1E2"'
+0
+$ test-expr -e float -l '"0x1p2"'
+0
+$ test-expr -e double -l '"0x1p2"'
+0
+$ test-expr -e ldouble -l '"0x1p2"'
+0
+$ test-expr -e float -l '"0x1P2"'
+0
+$ test-expr -e double -l '"0x1P2"'
+0
+$ test-expr -e ldouble -l '"0x1P2"'
+0
+$ test-expr -e float -l '"0X"'
+0
+$ test-expr -e double -l '"0X"'
+0
+$ test-expr -e ldouble -l '"0X"'
+0
+$ test-expr -e float -l '"0X0"'
+0
+$ test-expr -e double -l '"0X0"'
+0
+$ test-expr -e ldouble -l '"0X0"'
+0
+$ test-expr -e float -l '"0X1e2"'
+0
+$ test-expr -e double -l '"0X1e2"'
+0
+$ test-expr -e ldouble -l '"0X1e2"'
+0
+$ test-expr -e float -l '"0X1E2"'
+0
+$ test-expr -e double -l '"0X1E2"'
+0
+$ test-expr -e ldouble -l '"0X1E2"'
+0
+$ test-expr -e float -l '"0X1p2"'
+0
+$ test-expr -e double -l '"0X1p2"'
+0
+$ test-expr -e ldouble -l '"0X1p2"'
+0
+$ test-expr -e float -l '"0X1P2"'
+0
+$ test-expr -e double -l '"0X1P2"'
+0
+$ test-expr -e ldouble -l '"0X1P2"'
+0
+$ test-expr -e float -l '"0"'
+1
+$ test-expr -e double -l '"0"'
+1
+$ test-expr -e ldouble -l '"0"'
+1
+$ test-expr -e float -l '"00"'
+1
+$ test-expr -e double -l '"00"'
+1
+$ test-expr -e ldouble -l '"00"'
+1
+$ test-expr -e float -l '"01e2"'
+1
+$ test-expr -e double -l '"01e2"'
+1
+$ test-expr -e ldouble -l '"01e2"'
+1
+$ test-expr -e float -l '"01E2"'
+1
+$ test-expr -e double -l '"01E2"'
+1
+$ test-expr -e ldouble -l '"01E2"'
+1
+$ test-expr -e float -l '"01p2"'
+0
+$ test-expr -e double -l '"01p2"'
+0
+$ test-expr -e ldouble -l '"01p2"'
+0
+$ test-expr -e float -l '"01P2"'
+0
+$ test-expr -e double -l '"01P2"'
+0
+$ test-expr -e ldouble -l '"01P2"'
+0
+$ test-expr -e float -l '"1"'
+1
+$ test-expr -e double -l '"1"'
+1
+$ test-expr -e ldouble -l '"1"'
+1
+$ test-expr -e float -l '"10"'
+1
+$ test-expr -e double -l '"10"'
+1
+$ test-expr -e ldouble -l '"10"'
+1
+$ test-expr -e float -l '"11e2"'
+1
+$ test-expr -e double -l '"11e2"'
+1
+$ test-expr -e ldouble -l '"11e2"'
+1
+$ test-expr -e float -l '"11E2"'
+1
+$ test-expr -e double -l '"11E2"'
+1
+$ test-expr -e ldouble -l '"11E2"'
+1
+$ test-expr -e float -l '"11p2"'
+0
+$ test-expr -e double -l '"11p2"'
+0
+$ test-expr -e ldouble -l '"11p2"'
+0
+$ test-expr -e float -l '"11P2"'
+0
+$ test-expr -e double -l '"11P2"'
+0
+$ test-expr -e ldouble -l '"11P2"'
+0
+$ test-expr -e float -l '"2"'
+1
+$ test-expr -e double -l '"2"'
+1
+$ test-expr -e ldouble -l '"2"'
+1
+$ test-expr -e float -l '"20"'
+1
+$ test-expr -e double -l '"20"'
+1
+$ test-expr -e ldouble -l '"20"'
+1
+$ test-expr -e float -l '"21e2"'
+1
+$ test-expr -e double -l '"21e2"'
+1
+$ test-expr -e ldouble -l '"21e2"'
+1
+$ test-expr -e float -l '"21E2"'
+1
+$ test-expr -e double -l '"21E2"'
+1
+$ test-expr -e ldouble -l '"21E2"'
+1
+$ test-expr -e float -l '"21p2"'
+0
+$ test-expr -e double -l '"21p2"'
+0
+$ test-expr -e ldouble -l '"21p2"'
+0
+$ test-expr -e float -l '"21P2"'
+0
+$ test-expr -e double -l '"21P2"'
+0
+$ test-expr -e ldouble -l '"21P2"'
+0
+$ test-expr -e float -l '"3"'
+1
+$ test-expr -e double -l '"3"'
+1
+$ test-expr -e ldouble -l '"3"'
+1
+$ test-expr -e float -l '"30"'
+1
+$ test-expr -e double -l '"30"'
+1
+$ test-expr -e ldouble -l '"30"'
+1
+$ test-expr -e float -l '"31e2"'
+1
+$ test-expr -e double -l '"31e2"'
+1
+$ test-expr -e ldouble -l '"31e2"'
+1
+$ test-expr -e float -l '"31E2"'
+1
+$ test-expr -e double -l '"31E2"'
+1
+$ test-expr -e ldouble -l '"31E2"'
+1
+$ test-expr -e float -l '"31p2"'
+0
+$ test-expr -e double -l '"31p2"'
+0
+$ test-expr -e ldouble -l '"31p2"'
+0
+$ test-expr -e float -l '"31P2"'
+0
+$ test-expr -e double -l '"31P2"'
+0
+$ test-expr -e ldouble -l '"31P2"'
+0
+$ test-expr -e float -l '"4"'
+1
+$ test-expr -e double -l '"4"'
+1
+$ test-expr -e ldouble -l '"4"'
+1
+$ test-expr -e float -l '"40"'
+1
+$ test-expr -e double -l '"40"'
+1
+$ test-expr -e ldouble -l '"40"'
+1
+$ test-expr -e float -l '"41e2"'
+1
+$ test-expr -e double -l '"41e2"'
+1
+$ test-expr -e ldouble -l '"41e2"'
+1
+$ test-expr -e float -l '"41E2"'
+1
+$ test-expr -e double -l '"41E2"'
+1
+$ test-expr -e ldouble -l '"41E2"'
+1
+$ test-expr -e float -l '"41p2"'
+0
+$ test-expr -e double -l '"41p2"'
+0
+$ test-expr -e ldouble -l '"41p2"'
+0
+$ test-expr -e float -l '"41P2"'
+0
+$ test-expr -e double -l '"41P2"'
+0
+$ test-expr -e ldouble -l '"41P2"'
+0
+$ test-expr -e float -l '"5"'
+1
+$ test-expr -e double -l '"5"'
+1
+$ test-expr -e ldouble -l '"5"'
+1
+$ test-expr -e float -l '"50"'
+1
+$ test-expr -e double -l '"50"'
+1
+$ test-expr -e ldouble -l '"50"'
+1
+$ test-expr -e float -l '"51e2"'
+1
+$ test-expr -e double -l '"51e2"'
+1
+$ test-expr -e ldouble -l '"51e2"'
+1
+$ test-expr -e float -l '"51E2"'
+1
+$ test-expr -e double -l '"51E2"'
+1
+$ test-expr -e ldouble -l '"51E2"'
+1
+$ test-expr -e float -l '"51p2"'
+0
+$ test-expr -e double -l '"51p2"'
+0
+$ test-expr -e ldouble -l '"51p2"'
+0
+$ test-expr -e float -l '"51P2"'
+0
+$ test-expr -e double -l '"51P2"'
+0
+$ test-expr -e ldouble -l '"51P2"'
+0
+$ test-expr -e float -l '"6"'
+1
+$ test-expr -e double -l '"6"'
+1
+$ test-expr -e ldouble -l '"6"'
+1
+$ test-expr -e float -l '"60"'
+1
+$ test-expr -e double -l '"60"'
+1
+$ test-expr -e ldouble -l '"60"'
+1
+$ test-expr -e float -l '"61e2"'
+1
+$ test-expr -e double -l '"61e2"'
+1
+$ test-expr -e ldouble -l '"61e2"'
+1
+$ test-expr -e float -l '"61E2"'
+1
+$ test-expr -e double -l '"61E2"'
+1
+$ test-expr -e ldouble -l '"61E2"'
+1
+$ test-expr -e float -l '"61p2"'
+0
+$ test-expr -e double -l '"61p2"'
+0
+$ test-expr -e ldouble -l '"61p2"'
+0
+$ test-expr -e float -l '"61P2"'
+0
+$ test-expr -e double -l '"61P2"'
+0
+$ test-expr -e ldouble -l '"61P2"'
+0
+$ test-expr -e float -l '"7"'
+1
+$ test-expr -e double -l '"7"'
+1
+$ test-expr -e ldouble -l '"7"'
+1
+$ test-expr -e float -l '"70"'
+1
+$ test-expr -e double -l '"70"'
+1
+$ test-expr -e ldouble -l '"70"'
+1
+$ test-expr -e float -l '"71e2"'
+1
+$ test-expr -e double -l '"71e2"'
+1
+$ test-expr -e ldouble -l '"71e2"'
+1
+$ test-expr -e float -l '"71E2"'
+1
+$ test-expr -e double -l '"71E2"'
+1
+$ test-expr -e ldouble -l '"71E2"'
+1
+$ test-expr -e float -l '"71p2"'
+0
+$ test-expr -e double -l '"71p2"'
+0
+$ test-expr -e ldouble -l '"71p2"'
+0
+$ test-expr -e float -l '"71P2"'
+0
+$ test-expr -e double -l '"71P2"'
+0
+$ test-expr -e ldouble -l '"71P2"'
+0
+$ test-expr -e float -l '"8"'
+1
+$ test-expr -e double -l '"8"'
+1
+$ test-expr -e ldouble -l '"8"'
+1
+$ test-expr -e float -l '"80"'
+1
+$ test-expr -e double -l '"80"'
+1
+$ test-expr -e ldouble -l '"80"'
+1
+$ test-expr -e float -l '"81e2"'
+1
+$ test-expr -e double -l '"81e2"'
+1
+$ test-expr -e ldouble -l '"81e2"'
+1
+$ test-expr -e float -l '"81E2"'
+1
+$ test-expr -e double -l '"81E2"'
+1
+$ test-expr -e ldouble -l '"81E2"'
+1
+$ test-expr -e float -l '"81p2"'
+0
+$ test-expr -e double -l '"81p2"'
+0
+$ test-expr -e ldouble -l '"81p2"'
+0
+$ test-expr -e float -l '"81P2"'
+0
+$ test-expr -e double -l '"81P2"'
+0
+$ test-expr -e ldouble -l '"81P2"'
+0
+$ test-expr -e float -l '"9"'
+1
+$ test-expr -e double -l '"9"'
+1
+$ test-expr -e ldouble -l '"9"'
+1
+$ test-expr -e float -l '"90"'
+1
+$ test-expr -e double -l '"90"'
+1
+$ test-expr -e ldouble -l '"90"'
+1
+$ test-expr -e float -l '"91e2"'
+1
+$ test-expr -e double -l '"91e2"'
+1
+$ test-expr -e ldouble -l '"91e2"'
+1
+$ test-expr -e float -l '"91E2"'
+1
+$ test-expr -e double -l '"91E2"'
+1
+$ test-expr -e ldouble -l '"91E2"'
+1
+$ test-expr -e float -l '"91p2"'
+0
+$ test-expr -e double -l '"91p2"'
+0
+$ test-expr -e ldouble -l '"91p2"'
+0
+$ test-expr -e float -l '"91P2"'
+0
+$ test-expr -e double -l '"91P2"'
+0
+$ test-expr -e ldouble -l '"91P2"'
+0
+$ test-expr -e float -l '"-."'
+0
+$ test-expr -e double -l '"-."'
+0
+$ test-expr -e ldouble -l '"-."'
+0
+$ test-expr -e float -l '"-.0"'
+1
+$ test-expr -e double -l '"-.0"'
+1
+$ test-expr -e ldouble -l '"-.0"'
+1
+$ test-expr -e float -l '"-.1e2"'
+1
+$ test-expr -e double -l '"-.1e2"'
+1
+$ test-expr -e ldouble -l '"-.1e2"'
+1
+$ test-expr -e float -l '"-.1E2"'
+1
+$ test-expr -e double -l '"-.1E2"'
+1
+$ test-expr -e ldouble -l '"-.1E2"'
+1
+$ test-expr -e float -l '"-.1p2"'
+0
+$ test-expr -e double -l '"-.1p2"'
+0
+$ test-expr -e ldouble -l '"-.1p2"'
+0
+$ test-expr -e float -l '"-.1P2"'
+0
+$ test-expr -e double -l '"-.1P2"'
+0
+$ test-expr -e ldouble -l '"-.1P2"'
+0
+$ test-expr -e float -l '"-0x"'
+0
+$ test-expr -e double -l '"-0x"'
+0
+$ test-expr -e ldouble -l '"-0x"'
+0
+$ test-expr -e float -l '"-0x0"'
+0
+$ test-expr -e double -l '"-0x0"'
+0
+$ test-expr -e ldouble -l '"-0x0"'
+0
+$ test-expr -e float -l '"-0x1e2"'
+0
+$ test-expr -e double -l '"-0x1e2"'
+0
+$ test-expr -e ldouble -l '"-0x1e2"'
+0
+$ test-expr -e float -l '"-0x1E2"'
+0
+$ test-expr -e double -l '"-0x1E2"'
+0
+$ test-expr -e ldouble -l '"-0x1E2"'
+0
+$ test-expr -e float -l '"-0x1p2"'
+0
+$ test-expr -e double -l '"-0x1p2"'
+0
+$ test-expr -e ldouble -l '"-0x1p2"'
+0
+$ test-expr -e float -l '"-0x1P2"'
+0
+$ test-expr -e double -l '"-0x1P2"'
+0
+$ test-expr -e ldouble -l '"-0x1P2"'
+0
+$ test-expr -e float -l '"-0X"'
+0
+$ test-expr -e double -l '"-0X"'
+0
+$ test-expr -e ldouble -l '"-0X"'
+0
+$ test-expr -e float -l '"-0X0"'
+0
+$ test-expr -e double -l '"-0X0"'
+0
+$ test-expr -e ldouble -l '"-0X0"'
+0
+$ test-expr -e float -l '"-0X1e2"'
+0
+$ test-expr -e double -l '"-0X1e2"'
+0
+$ test-expr -e ldouble -l '"-0X1e2"'
+0
+$ test-expr -e float -l '"-0X1E2"'
+0
+$ test-expr -e double -l '"-0X1E2"'
+0
+$ test-expr -e ldouble -l '"-0X1E2"'
+0
+$ test-expr -e float -l '"-0X1p2"'
+0
+$ test-expr -e double -l '"-0X1p2"'
+0
+$ test-expr -e ldouble -l '"-0X1p2"'
+0
+$ test-expr -e float -l '"-0X1P2"'
+0
+$ test-expr -e double -l '"-0X1P2"'
+0
+$ test-expr -e ldouble -l '"-0X1P2"'
+0
+$ test-expr -e float -l '"-0"'
+1
+$ test-expr -e double -l '"-0"'
+1
+$ test-expr -e ldouble -l '"-0"'
+1
+$ test-expr -e float -l '"-00"'
+1
+$ test-expr -e double -l '"-00"'
+1
+$ test-expr -e ldouble -l '"-00"'
+1
+$ test-expr -e float -l '"-01e2"'
+1
+$ test-expr -e double -l '"-01e2"'
+1
+$ test-expr -e ldouble -l '"-01e2"'
+1
+$ test-expr -e float -l '"-01E2"'
+1
+$ test-expr -e double -l '"-01E2"'
+1
+$ test-expr -e ldouble -l '"-01E2"'
+1
+$ test-expr -e float -l '"-01p2"'
+0
+$ test-expr -e double -l '"-01p2"'
+0
+$ test-expr -e ldouble -l '"-01p2"'
+0
+$ test-expr -e float -l '"-01P2"'
+0
+$ test-expr -e double -l '"-01P2"'
+0
+$ test-expr -e ldouble -l '"-01P2"'
+0
+$ test-expr -e float -l '"-1"'
+1
+$ test-expr -e double -l '"-1"'
+1
+$ test-expr -e ldouble -l '"-1"'
+1
+$ test-expr -e float -l '"-10"'
+1
+$ test-expr -e double -l '"-10"'
+1
+$ test-expr -e ldouble -l '"-10"'
+1
+$ test-expr -e float -l '"-11e2"'
+1
+$ test-expr -e double -l '"-11e2"'
+1
+$ test-expr -e ldouble -l '"-11e2"'
+1
+$ test-expr -e float -l '"-11E2"'
+1
+$ test-expr -e double -l '"-11E2"'
+1
+$ test-expr -e ldouble -l '"-11E2"'
+1
+$ test-expr -e float -l '"-11p2"'
+0
+$ test-expr -e double -l '"-11p2"'
+0
+$ test-expr -e ldouble -l '"-11p2"'
+0
+$ test-expr -e float -l '"-11P2"'
+0
+$ test-expr -e double -l '"-11P2"'
+0
+$ test-expr -e ldouble -l '"-11P2"'
+0
+$ test-expr -e float -l '"-2"'
+1
+$ test-expr -e double -l '"-2"'
+1
+$ test-expr -e ldouble -l '"-2"'
+1
+$ test-expr -e float -l '"-20"'
+1
+$ test-expr -e double -l '"-20"'
+1
+$ test-expr -e ldouble -l '"-20"'
+1
+$ test-expr -e float -l '"-21e2"'
+1
+$ test-expr -e double -l '"-21e2"'
+1
+$ test-expr -e ldouble -l '"-21e2"'
+1
+$ test-expr -e float -l '"-21E2"'
+1
+$ test-expr -e double -l '"-21E2"'
+1
+$ test-expr -e ldouble -l '"-21E2"'
+1
+$ test-expr -e float -l '"-21p2"'
+0
+$ test-expr -e double -l '"-21p2"'
+0
+$ test-expr -e ldouble -l '"-21p2"'
+0
+$ test-expr -e float -l '"-21P2"'
+0
+$ test-expr -e double -l '"-21P2"'
+0
+$ test-expr -e ldouble -l '"-21P2"'
+0
+$ test-expr -e float -l '"-3"'
+1
+$ test-expr -e double -l '"-3"'
+1
+$ test-expr -e ldouble -l '"-3"'
+1
+$ test-expr -e float -l '"-30"'
+1
+$ test-expr -e double -l '"-30"'
+1
+$ test-expr -e ldouble -l '"-30"'
+1
+$ test-expr -e float -l '"-31e2"'
+1
+$ test-expr -e double -l '"-31e2"'
+1
+$ test-expr -e ldouble -l '"-31e2"'
+1
+$ test-expr -e float -l '"-31E2"'
+1
+$ test-expr -e double -l '"-31E2"'
+1
+$ test-expr -e ldouble -l '"-31E2"'
+1
+$ test-expr -e float -l '"-31p2"'
+0
+$ test-expr -e double -l '"-31p2"'
+0
+$ test-expr -e ldouble -l '"-31p2"'
+0
+$ test-expr -e float -l '"-31P2"'
+0
+$ test-expr -e double -l '"-31P2"'
+0
+$ test-expr -e ldouble -l '"-31P2"'
+0
+$ test-expr -e float -l '"-4"'
+1
+$ test-expr -e double -l '"-4"'
+1
+$ test-expr -e ldouble -l '"-4"'
+1
+$ test-expr -e float -l '"-40"'
+1
+$ test-expr -e double -l '"-40"'
+1
+$ test-expr -e ldouble -l '"-40"'
+1
+$ test-expr -e float -l '"-41e2"'
+1
+$ test-expr -e double -l '"-41e2"'
+1
+$ test-expr -e ldouble -l '"-41e2"'
+1
+$ test-expr -e float -l '"-41E2"'
+1
+$ test-expr -e double -l '"-41E2"'
+1
+$ test-expr -e ldouble -l '"-41E2"'
+1
+$ test-expr -e float -l '"-41p2"'
+0
+$ test-expr -e double -l '"-41p2"'
+0
+$ test-expr -e ldouble -l '"-41p2"'
+0
+$ test-expr -e float -l '"-41P2"'
+0
+$ test-expr -e double -l '"-41P2"'
+0
+$ test-expr -e ldouble -l '"-41P2"'
+0
+$ test-expr -e float -l '"-5"'
+1
+$ test-expr -e double -l '"-5"'
+1
+$ test-expr -e ldouble -l '"-5"'
+1
+$ test-expr -e float -l '"-50"'
+1
+$ test-expr -e double -l '"-50"'
+1
+$ test-expr -e ldouble -l '"-50"'
+1
+$ test-expr -e float -l '"-51e2"'
+1
+$ test-expr -e double -l '"-51e2"'
+1
+$ test-expr -e ldouble -l '"-51e2"'
+1
+$ test-expr -e float -l '"-51E2"'
+1
+$ test-expr -e double -l '"-51E2"'
+1
+$ test-expr -e ldouble -l '"-51E2"'
+1
+$ test-expr -e float -l '"-51p2"'
+0
+$ test-expr -e double -l '"-51p2"'
+0
+$ test-expr -e ldouble -l '"-51p2"'
+0
+$ test-expr -e float -l '"-51P2"'
+0
+$ test-expr -e double -l '"-51P2"'
+0
+$ test-expr -e ldouble -l '"-51P2"'
+0
+$ test-expr -e float -l '"-6"'
+1
+$ test-expr -e double -l '"-6"'
+1
+$ test-expr -e ldouble -l '"-6"'
+1
+$ test-expr -e float -l '"-60"'
+1
+$ test-expr -e double -l '"-60"'
+1
+$ test-expr -e ldouble -l '"-60"'
+1
+$ test-expr -e float -l '"-61e2"'
+1
+$ test-expr -e double -l '"-61e2"'
+1
+$ test-expr -e ldouble -l '"-61e2"'
+1
+$ test-expr -e float -l '"-61E2"'
+1
+$ test-expr -e double -l '"-61E2"'
+1
+$ test-expr -e ldouble -l '"-61E2"'
+1
+$ test-expr -e float -l '"-61p2"'
+0
+$ test-expr -e double -l '"-61p2"'
+0
+$ test-expr -e ldouble -l '"-61p2"'
+0
+$ test-expr -e float -l '"-61P2"'
+0
+$ test-expr -e double -l '"-61P2"'
+0
+$ test-expr -e ldouble -l '"-61P2"'
+0
+$ test-expr -e float -l '"-7"'
+1
+$ test-expr -e double -l '"-7"'
+1
+$ test-expr -e ldouble -l '"-7"'
+1
+$ test-expr -e float -l '"-70"'
+1
+$ test-expr -e double -l '"-70"'
+1
+$ test-expr -e ldouble -l '"-70"'
+1
+$ test-expr -e float -l '"-71e2"'
+1
+$ test-expr -e double -l '"-71e2"'
+1
+$ test-expr -e ldouble -l '"-71e2"'
+1
+$ test-expr -e float -l '"-71E2"'
+1
+$ test-expr -e double -l '"-71E2"'
+1
+$ test-expr -e ldouble -l '"-71E2"'
+1
+$ test-expr -e float -l '"-71p2"'
+0
+$ test-expr -e double -l '"-71p2"'
+0
+$ test-expr -e ldouble -l '"-71p2"'
+0
+$ test-expr -e float -l '"-71P2"'
+0
+$ test-expr -e double -l '"-71P2"'
+0
+$ test-expr -e ldouble -l '"-71P2"'
+0
+$ test-expr -e float -l '"-8"'
+1
+$ test-expr -e double -l '"-8"'
+1
+$ test-expr -e ldouble -l '"-8"'
+1
+$ test-expr -e float -l '"-80"'
+1
+$ test-expr -e double -l '"-80"'
+1
+$ test-expr -e ldouble -l '"-80"'
+1
+$ test-expr -e float -l '"-81e2"'
+1
+$ test-expr -e double -l '"-81e2"'
+1
+$ test-expr -e ldouble -l '"-81e2"'
+1
+$ test-expr -e float -l '"-81E2"'
+1
+$ test-expr -e double -l '"-81E2"'
+1
+$ test-expr -e ldouble -l '"-81E2"'
+1
+$ test-expr -e float -l '"-81p2"'
+0
+$ test-expr -e double -l '"-81p2"'
+0
+$ test-expr -e ldouble -l '"-81p2"'
+0
+$ test-expr -e float -l '"-81P2"'
+0
+$ test-expr -e double -l '"-81P2"'
+0
+$ test-expr -e ldouble -l '"-81P2"'
+0
+$ test-expr -e float -l '"-9"'
+1
+$ test-expr -e double -l '"-9"'
+1
+$ test-expr -e ldouble -l '"-9"'
+1
+$ test-expr -e float -l '"-90"'
+1
+$ test-expr -e double -l '"-90"'
+1
+$ test-expr -e ldouble -l '"-90"'
+1
+$ test-expr -e float -l '"-91e2"'
+1
+$ test-expr -e double -l '"-91e2"'
+1
+$ test-expr -e ldouble -l '"-91e2"'
+1
+$ test-expr -e float -l '"-91E2"'
+1
+$ test-expr -e double -l '"-91E2"'
+1
+$ test-expr -e ldouble -l '"-91E2"'
+1
+$ test-expr -e float -l '"-91p2"'
+0
+$ test-expr -e double -l '"-91p2"'
+0
+$ test-expr -e ldouble -l '"-91p2"'
+0
+$ test-expr -e float -l '"-91P2"'
+0
+$ test-expr -e double -l '"-91P2"'
+0
+$ test-expr -e ldouble -l '"-91P2"'
+0
+$ test-expr -e float -l '"+."'
+0
+$ test-expr -e double -l '"+."'
+0
+$ test-expr -e ldouble -l '"+."'
+0
+$ test-expr -e float -l '"+.0"'
+1
+$ test-expr -e double -l '"+.0"'
+1
+$ test-expr -e ldouble -l '"+.0"'
+1
+$ test-expr -e float -l '"+.1e2"'
+1
+$ test-expr -e double -l '"+.1e2"'
+1
+$ test-expr -e ldouble -l '"+.1e2"'
+1
+$ test-expr -e float -l '"+.1E2"'
+1
+$ test-expr -e double -l '"+.1E2"'
+1
+$ test-expr -e ldouble -l '"+.1E2"'
+1
+$ test-expr -e float -l '"+.1p2"'
+0
+$ test-expr -e double -l '"+.1p2"'
+0
+$ test-expr -e ldouble -l '"+.1p2"'
+0
+$ test-expr -e float -l '"+.1P2"'
+0
+$ test-expr -e double -l '"+.1P2"'
+0
+$ test-expr -e ldouble -l '"+.1P2"'
+0
+$ test-expr -e float -l '"+0x"'
+0
+$ test-expr -e double -l '"+0x"'
+0
+$ test-expr -e ldouble -l '"+0x"'
+0
+$ test-expr -e float -l '"+0x0"'
+0
+$ test-expr -e double -l '"+0x0"'
+0
+$ test-expr -e ldouble -l '"+0x0"'
+0
+$ test-expr -e float -l '"+0x1e2"'
+0
+$ test-expr -e double -l '"+0x1e2"'
+0
+$ test-expr -e ldouble -l '"+0x1e2"'
+0
+$ test-expr -e float -l '"+0x1E2"'
+0
+$ test-expr -e double -l '"+0x1E2"'
+0
+$ test-expr -e ldouble -l '"+0x1E2"'
+0
+$ test-expr -e float -l '"+0x1p2"'
+0
+$ test-expr -e double -l '"+0x1p2"'
+0
+$ test-expr -e ldouble -l '"+0x1p2"'
+0
+$ test-expr -e float -l '"+0x1P2"'
+0
+$ test-expr -e double -l '"+0x1P2"'
+0
+$ test-expr -e ldouble -l '"+0x1P2"'
+0
+$ test-expr -e float -l '"+0X"'
+0
+$ test-expr -e double -l '"+0X"'
+0
+$ test-expr -e ldouble -l '"+0X"'
+0
+$ test-expr -e float -l '"+0X0"'
+0
+$ test-expr -e double -l '"+0X0"'
+0
+$ test-expr -e ldouble -l '"+0X0"'
+0
+$ test-expr -e float -l '"+0X1e2"'
+0
+$ test-expr -e double -l '"+0X1e2"'
+0
+$ test-expr -e ldouble -l '"+0X1e2"'
+0
+$ test-expr -e float -l '"+0X1E2"'
+0
+$ test-expr -e double -l '"+0X1E2"'
+0
+$ test-expr -e ldouble -l '"+0X1E2"'
+0
+$ test-expr -e float -l '"+0X1p2"'
+0
+$ test-expr -e double -l '"+0X1p2"'
+0
+$ test-expr -e ldouble -l '"+0X1p2"'
+0
+$ test-expr -e float -l '"+0X1P2"'
+0
+$ test-expr -e double -l '"+0X1P2"'
+0
+$ test-expr -e ldouble -l '"+0X1P2"'
+0
+$ test-expr -e float -l '"+0"'
+1
+$ test-expr -e double -l '"+0"'
+1
+$ test-expr -e ldouble -l '"+0"'
+1
+$ test-expr -e float -l '"+00"'
+1
+$ test-expr -e double -l '"+00"'
+1
+$ test-expr -e ldouble -l '"+00"'
+1
+$ test-expr -e float -l '"+01e2"'
+1
+$ test-expr -e double -l '"+01e2"'
+1
+$ test-expr -e ldouble -l '"+01e2"'
+1
+$ test-expr -e float -l '"+01E2"'
+1
+$ test-expr -e double -l '"+01E2"'
+1
+$ test-expr -e ldouble -l '"+01E2"'
+1
+$ test-expr -e float -l '"+01p2"'
+0
+$ test-expr -e double -l '"+01p2"'
+0
+$ test-expr -e ldouble -l '"+01p2"'
+0
+$ test-expr -e float -l '"+01P2"'
+0
+$ test-expr -e double -l '"+01P2"'
+0
+$ test-expr -e ldouble -l '"+01P2"'
+0
+$ test-expr -e float -l '"+1"'
+1
+$ test-expr -e double -l '"+1"'
+1
+$ test-expr -e ldouble -l '"+1"'
+1
+$ test-expr -e float -l '"+10"'
+1
+$ test-expr -e double -l '"+10"'
+1
+$ test-expr -e ldouble -l '"+10"'
+1
+$ test-expr -e float -l '"+11e2"'
+1
+$ test-expr -e double -l '"+11e2"'
+1
+$ test-expr -e ldouble -l '"+11e2"'
+1
+$ test-expr -e float -l '"+11E2"'
+1
+$ test-expr -e double -l '"+11E2"'
+1
+$ test-expr -e ldouble -l '"+11E2"'
+1
+$ test-expr -e float -l '"+11p2"'
+0
+$ test-expr -e double -l '"+11p2"'
+0
+$ test-expr -e ldouble -l '"+11p2"'
+0
+$ test-expr -e float -l '"+11P2"'
+0
+$ test-expr -e double -l '"+11P2"'
+0
+$ test-expr -e ldouble -l '"+11P2"'
+0
+$ test-expr -e float -l '"+2"'
+1
+$ test-expr -e double -l '"+2"'
+1
+$ test-expr -e ldouble -l '"+2"'
+1
+$ test-expr -e float -l '"+20"'
+1
+$ test-expr -e double -l '"+20"'
+1
+$ test-expr -e ldouble -l '"+20"'
+1
+$ test-expr -e float -l '"+21e2"'
+1
+$ test-expr -e double -l '"+21e2"'
+1
+$ test-expr -e ldouble -l '"+21e2"'
+1
+$ test-expr -e float -l '"+21E2"'
+1
+$ test-expr -e double -l '"+21E2"'
+1
+$ test-expr -e ldouble -l '"+21E2"'
+1
+$ test-expr -e float -l '"+21p2"'
+0
+$ test-expr -e double -l '"+21p2"'
+0
+$ test-expr -e ldouble -l '"+21p2"'
+0
+$ test-expr -e float -l '"+21P2"'
+0
+$ test-expr -e double -l '"+21P2"'
+0
+$ test-expr -e ldouble -l '"+21P2"'
+0
+$ test-expr -e float -l '"+3"'
+1
+$ test-expr -e double -l '"+3"'
+1
+$ test-expr -e ldouble -l '"+3"'
+1
+$ test-expr -e float -l '"+30"'
+1
+$ test-expr -e double -l '"+30"'
+1
+$ test-expr -e ldouble -l '"+30"'
+1
+$ test-expr -e float -l '"+31e2"'
+1
+$ test-expr -e double -l '"+31e2"'
+1
+$ test-expr -e ldouble -l '"+31e2"'
+1
+$ test-expr -e float -l '"+31E2"'
+1
+$ test-expr -e double -l '"+31E2"'
+1
+$ test-expr -e ldouble -l '"+31E2"'
+1
+$ test-expr -e float -l '"+31p2"'
+0
+$ test-expr -e double -l '"+31p2"'
+0
+$ test-expr -e ldouble -l '"+31p2"'
+0
+$ test-expr -e float -l '"+31P2"'
+0
+$ test-expr -e double -l '"+31P2"'
+0
+$ test-expr -e ldouble -l '"+31P2"'
+0
+$ test-expr -e float -l '"+4"'
+1
+$ test-expr -e double -l '"+4"'
+1
+$ test-expr -e ldouble -l '"+4"'
+1
+$ test-expr -e float -l '"+40"'
+1
+$ test-expr -e double -l '"+40"'
+1
+$ test-expr -e ldouble -l '"+40"'
+1
+$ test-expr -e float -l '"+41e2"'
+1
+$ test-expr -e double -l '"+41e2"'
+1
+$ test-expr -e ldouble -l '"+41e2"'
+1
+$ test-expr -e float -l '"+41E2"'
+1
+$ test-expr -e double -l '"+41E2"'
+1
+$ test-expr -e ldouble -l '"+41E2"'
+1
+$ test-expr -e float -l '"+41p2"'
+0
+$ test-expr -e double -l '"+41p2"'
+0
+$ test-expr -e ldouble -l '"+41p2"'
+0
+$ test-expr -e float -l '"+41P2"'
+0
+$ test-expr -e double -l '"+41P2"'
+0
+$ test-expr -e ldouble -l '"+41P2"'
+0
+$ test-expr -e float -l '"+5"'
+1
+$ test-expr -e double -l '"+5"'
+1
+$ test-expr -e ldouble -l '"+5"'
+1
+$ test-expr -e float -l '"+50"'
+1
+$ test-expr -e double -l '"+50"'
+1
+$ test-expr -e ldouble -l '"+50"'
+1
+$ test-expr -e float -l '"+51e2"'
+1
+$ test-expr -e double -l '"+51e2"'
+1
+$ test-expr -e ldouble -l '"+51e2"'
+1
+$ test-expr -e float -l '"+51E2"'
+1
+$ test-expr -e double -l '"+51E2"'
+1
+$ test-expr -e ldouble -l '"+51E2"'
+1
+$ test-expr -e float -l '"+51p2"'
+0
+$ test-expr -e double -l '"+51p2"'
+0
+$ test-expr -e ldouble -l '"+51p2"'
+0
+$ test-expr -e float -l '"+51P2"'
+0
+$ test-expr -e double -l '"+51P2"'
+0
+$ test-expr -e ldouble -l '"+51P2"'
+0
+$ test-expr -e float -l '"+6"'
+1
+$ test-expr -e double -l '"+6"'
+1
+$ test-expr -e ldouble -l '"+6"'
+1
+$ test-expr -e float -l '"+60"'
+1
+$ test-expr -e double -l '"+60"'
+1
+$ test-expr -e ldouble -l '"+60"'
+1
+$ test-expr -e float -l '"+61e2"'
+1
+$ test-expr -e double -l '"+61e2"'
+1
+$ test-expr -e ldouble -l '"+61e2"'
+1
+$ test-expr -e float -l '"+61E2"'
+1
+$ test-expr -e double -l '"+61E2"'
+1
+$ test-expr -e ldouble -l '"+61E2"'
+1
+$ test-expr -e float -l '"+61p2"'
+0
+$ test-expr -e double -l '"+61p2"'
+0
+$ test-expr -e ldouble -l '"+61p2"'
+0
+$ test-expr -e float -l '"+61P2"'
+0
+$ test-expr -e double -l '"+61P2"'
+0
+$ test-expr -e ldouble -l '"+61P2"'
+0
+$ test-expr -e float -l '"+7"'
+1
+$ test-expr -e double -l '"+7"'
+1
+$ test-expr -e ldouble -l '"+7"'
+1
+$ test-expr -e float -l '"+70"'
+1
+$ test-expr -e double -l '"+70"'
+1
+$ test-expr -e ldouble -l '"+70"'
+1
+$ test-expr -e float -l '"+71e2"'
+1
+$ test-expr -e double -l '"+71e2"'
+1
+$ test-expr -e ldouble -l '"+71e2"'
+1
+$ test-expr -e float -l '"+71E2"'
+1
+$ test-expr -e double -l '"+71E2"'
+1
+$ test-expr -e ldouble -l '"+71E2"'
+1
+$ test-expr -e float -l '"+71p2"'
+0
+$ test-expr -e double -l '"+71p2"'
+0
+$ test-expr -e ldouble -l '"+71p2"'
+0
+$ test-expr -e float -l '"+71P2"'
+0
+$ test-expr -e double -l '"+71P2"'
+0
+$ test-expr -e ldouble -l '"+71P2"'
+0
+$ test-expr -e float -l '"+8"'
+1
+$ test-expr -e double -l '"+8"'
+1
+$ test-expr -e ldouble -l '"+8"'
+1
+$ test-expr -e float -l '"+80"'
+1
+$ test-expr -e double -l '"+80"'
+1
+$ test-expr -e ldouble -l '"+80"'
+1
+$ test-expr -e float -l '"+81e2"'
+1
+$ test-expr -e double -l '"+81e2"'
+1
+$ test-expr -e ldouble -l '"+81e2"'
+1
+$ test-expr -e float -l '"+81E2"'
+1
+$ test-expr -e double -l '"+81E2"'
+1
+$ test-expr -e ldouble -l '"+81E2"'
+1
+$ test-expr -e float -l '"+81p2"'
+0
+$ test-expr -e double -l '"+81p2"'
+0
+$ test-expr -e ldouble -l '"+81p2"'
+0
+$ test-expr -e float -l '"+81P2"'
+0
+$ test-expr -e double -l '"+81P2"'
+0
+$ test-expr -e ldouble -l '"+81P2"'
+0
+$ test-expr -e float -l '"+9"'
+1
+$ test-expr -e double -l '"+9"'
+1
+$ test-expr -e ldouble -l '"+9"'
+1
+$ test-expr -e float -l '"+90"'
+1
+$ test-expr -e double -l '"+90"'
+1
+$ test-expr -e ldouble -l '"+90"'
+1
+$ test-expr -e float -l '"+91e2"'
+1
+$ test-expr -e double -l '"+91e2"'
+1
+$ test-expr -e ldouble -l '"+91e2"'
+1
+$ test-expr -e float -l '"+91E2"'
+1
+$ test-expr -e double -l '"+91E2"'
+1
+$ test-expr -e ldouble -l '"+91E2"'
+1
+$ test-expr -e float -l '"+91p2"'
+0
+$ test-expr -e double -l '"+91p2"'
+0
+$ test-expr -e ldouble -l '"+91p2"'
+0
+$ test-expr -e float -l '"+91P2"'
+0
+$ test-expr -e double -l '"+91P2"'
+0
+$ test-expr -e ldouble -l '"+91P2"'
 0
 $
 

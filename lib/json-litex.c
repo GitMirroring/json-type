@@ -26,6 +26,7 @@
 #include <string.h>
 #include <alloca.h>
 #include <unistd.h>
+#include <locale.h>
 #include <errno.h>
 #include <dlfcn.h>
 #include <time.h>
@@ -1812,7 +1813,7 @@ static bool json_litex_expr_str_equal(
 static bool json_litex_expr_lookup_def_builtin_name(
     const char* n, const struct json_litex_expr_builtin_t** t)
 {
-    // pattern: boolean|c_locale|date|full_iso|i(nt|so_8601)|l(en|ong_iso)|nu(ll|mber)|string|timestamp|uint
+    // pattern: boolean|c_locale|d(ate|ouble)|f(loat|ull_iso)|i(nt|so_8601)|l(double|en|ong_iso)|nu(ll|mber)|string|timestamp|uint
     switch (*n ++) {
     case 'b':
         if (prefix(n, "oolean")) {
@@ -1827,15 +1828,33 @@ static bool json_litex_expr_lookup_def_builtin_name(
         }
         return false;
     case 'd':
-        if (prefix(n, "ate")) {
-            *t = &json_litex_expr_date_builtin;
-            return true;
+        switch (*n ++) {
+        case 'a':
+            if (prefix(n, "te")) {
+                *t = &json_litex_expr_date_builtin;
+                return true;
+            }
+            return false;
+        case 'o':
+            if (prefix(n, "uble")) {
+                *t = &json_litex_expr_double_builtin;
+                return true;
+            }
         }
         return false;
     case 'f':
-        if (prefix(n, "ull_iso")) {
-            *t = &json_litex_expr_full_iso_builtin;
-            return true;
+        switch (*n ++) {
+        case 'l':
+            if (prefix(n, "oat")) {
+                *t = &json_litex_expr_float_builtin;
+                return true;
+            }
+            return false;
+        case 'u':
+            if (prefix(n, "ll_iso")) {
+                *t = &json_litex_expr_full_iso_builtin;
+                return true;
+            }
         }
         return false;
     case 'i':
@@ -1856,6 +1875,12 @@ static bool json_litex_expr_lookup_def_builtin_name(
         return false;
     case 'l':
         switch (*n ++) {
+        case 'd':
+            if (prefix(n, "ouble")) {
+                *t = &json_litex_expr_ldouble_builtin;
+                return true;
+            }
+            return false;
         case 'e':
             if ((*n == 0 || (*n ++ == 'n' &&
                 (*n == 0)))) {
@@ -4748,6 +4773,7 @@ struct json_litex_expr_vm_t
     const struct json_litex_expr_def_t* expr;
     const struct json_litex_value_t*    val;
     size_t                              ip;
+    char                                pt; 
 };
 
 #define JSON_LITEX_EXPR_VM_ERROR_IS(n) \
@@ -5818,6 +5844,96 @@ static bool json_litex_expr_builtin_func_len(
     }
 }
 
+static bool json_litex_expr_vm_is_float_prefix(
+    struct json_litex_expr_vm_t* vm,
+    const uchar_t* p)
+{
+    struct lconv* l;
+
+    if (!vm->pt) {
+        l = localeconv();
+        VERIFY(l != NULL);
+
+        vm->pt = l->decimal_point
+              ? *l->decimal_point : '.';
+        VERIFY(!ISDIGIT(vm->pt));
+        VERIFY(vm->pt);
+    }
+
+    // stev: decimal floating-point prefix pattern:
+    //   [ [-+] ] ( "." | [1-9] | 0[^xX] )
+
+    if (*p == '-' || *p == '+')
+         p ++;
+    return (*p == vm->pt)
+        || (*p >= '1' && *p <= '9')
+        || (*p == '0' && *++ p != 'x' && *p != 'X');
+}
+
+#define JSON_LITEX_EXPR_PARSE_FLOAT(t, s)  \
+    ({                                     \
+        char* __p = NULL;                  \
+        errno = 0;                         \
+        strto ## t(                        \
+            PTR_CHAR_CAST_CONST(s), &__p); \
+        errno == 0 && *__p == 0;           \
+    })
+#define JSON_LITEX_EXPR_CHECK_FLOAT(t, s)   \
+    (                                       \
+        s.len == strulen(s.ptr) &&          \
+        json_litex_expr_vm_is_float_prefix( \
+            vm, s.ptr) &&                   \
+        JSON_LITEX_EXPR_PARSE_FLOAT(        \
+            t, s.ptr)                       \
+    )
+
+#define JSON_LITEX_EXPR_BUILTIN_FUNC_FLOAT(t)      \
+    ({                                             \
+        STATIC(                                    \
+            offsetof(struct json_litex_value_t,    \
+                u.number) ==                       \
+            offsetof(struct json_litex_value_t,    \
+                u.string));                        \
+        switch (val->type) {                       \
+        CASE(null):                                \
+        CASE(boolean):                             \
+            *result = 0;                           \
+            break;                                 \
+        CASE(number):                              \
+        CASE(string):                              \
+            *result = JSON_LITEX_EXPR_CHECK_FLOAT( \
+                t, val->u.string);                 \
+            break;                                 \
+        default:                                   \
+            UNEXPECT_VAR("%d", val->type);         \
+        }                                          \
+        true;                                      \
+    })
+
+static bool json_litex_expr_builtin_func_float(
+    struct json_litex_expr_vm_t* vm,
+    const struct json_litex_value_t* val,
+    json_litex_expr_value_t* result)
+{
+    return JSON_LITEX_EXPR_BUILTIN_FUNC_FLOAT(f);
+}
+
+static bool json_litex_expr_builtin_func_double(
+    struct json_litex_expr_vm_t* vm,
+    const struct json_litex_value_t* val,
+    json_litex_expr_value_t* result)
+{
+    return JSON_LITEX_EXPR_BUILTIN_FUNC_FLOAT(d);
+}
+
+static bool json_litex_expr_builtin_func_ldouble(
+    struct json_litex_expr_vm_t* vm,
+    const struct json_litex_value_t* val,
+    json_litex_expr_value_t* result)
+{
+    return JSON_LITEX_EXPR_BUILTIN_FUNC_FLOAT(ld);
+}
+
 #if INT64_MAX == LONG_MAX
 #define strtoint64_ strtol
 #elif UINT64_MAX == ULLONG_MAX
@@ -6407,6 +6523,9 @@ JSON_LITEX_EXPR_BUILTIN_FUNC_DEF(number, true);
 JSON_LITEX_EXPR_BUILTIN_FUNC_DEF(string, true);
 
 JSON_LITEX_EXPR_BUILTIN_FUNC_DEF(len, false);
+JSON_LITEX_EXPR_BUILTIN_FUNC_DEF(float, true);
+JSON_LITEX_EXPR_BUILTIN_FUNC_DEF(double, true);
+JSON_LITEX_EXPR_BUILTIN_FUNC_DEF(ldouble, true);
 JSON_LITEX_EXPR_BUILTIN_FUNC_DEF(int,  true, num);
 JSON_LITEX_EXPR_BUILTIN_FUNC_DEF(uint, true, num);
 JSON_LITEX_EXPR_BUILTIN_FUNC_DEF(date, true, str);

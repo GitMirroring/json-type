@@ -48,6 +48,7 @@ for t in \
     builtins4 \
     builtins5 \
     builtins6 \
+    builtins7 \
     regex
 do
     test -z "$q" &&

@@ -420675,7 +420675,7 @@ $
 $ alias test-expr='test-expr -C'
 #
 # # meta command:
-# $ for b in null boolean number string len int uint date timestamp long_iso iso_8601 full_iso c_locale; do for((k=1;k<=${#b};k++)); do echo "${b:0:$k}"; done; done|sort -u|while read s; do for a in '' '()' '(0)' '(`foo`)' '(0,1)' '(`foo`,1)' '(`foo`,`bar`)' '(0,`bar`)'; do c="test-expr '$s$a'"; echo "$ $c"; eval "$c 2>&1" || echo "command failed: $c"; done; done
+# $ for b in null boolean number string len float double ldouble int uint date timestamp long_iso iso_8601 full_iso c_locale; do for((k=1;k<=${#b};k++)); do echo "${b:0:$k}"; done; done|sort -u|while read s; do for a in '' '()' '(0)' '(`foo`)' '(0,1)' '(`foo`,1)' '(`foo`,`bar`)' '(0,`bar`)'; do c="test-expr '$s$a'"; echo "$ $c"; eval "$c 2>&1" || echo "command failed: $c"; done; done
 #
 $ test-expr 'b'
 0 call_builtin(boolean)
@@ -421236,40 +421236,42 @@ test-expr: error:1:1: compiler error: c_locale(0,`bar`)
 test-expr: error:1:1: compiler error: ^
 command failed: test-expr 'c_locale(0,`bar`)'
 $ test-expr 'd'
-test-expr: error:1:1: compiler error: builtin function 'date': expected 1 arg, but got 0
+test-expr: error:1:1: compiler error: unknown builtin
 test-expr: error:1:1: compiler error: d
 test-expr: error:1:1: compiler error: ^
 command failed: test-expr 'd'
 $ test-expr 'd()'
-test-expr: error:1:1: compiler error: builtin function 'date': expected 1 arg, but got 0
+test-expr: error:1:1: compiler error: unknown builtin
 test-expr: error:1:1: compiler error: d()
 test-expr: error:1:1: compiler error: ^
 command failed: test-expr 'd()'
 $ test-expr 'd(0)'
-test-expr: error:1:3: compiler error: builtin function 'date': arg #1 type mismatch: expected a string
-test-expr: error:1:3: compiler error: d(0)
-test-expr: error:1:3: compiler error:   ^
+test-expr: error:1:1: compiler error: unknown builtin
+test-expr: error:1:1: compiler error: d(0)
+test-expr: error:1:1: compiler error: ^
 command failed: test-expr 'd(0)'
 $ test-expr 'd(`foo`)'
-0 const_str("foo")
-1 call_builtin(date)
+test-expr: error:1:1: compiler error: unknown builtin
+test-expr: error:1:1: compiler error: d(`foo`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'd(`foo`)'
 $ test-expr 'd(0,1)'
-test-expr: error:1:1: compiler error: builtin function 'date': expected 1 arg, but got 2
+test-expr: error:1:1: compiler error: unknown builtin
 test-expr: error:1:1: compiler error: d(0,1)
 test-expr: error:1:1: compiler error: ^
 command failed: test-expr 'd(0,1)'
 $ test-expr 'd(`foo`,1)'
-test-expr: error:1:1: compiler error: builtin function 'date': expected 1 arg, but got 2
+test-expr: error:1:1: compiler error: unknown builtin
 test-expr: error:1:1: compiler error: d(`foo`,1)
 test-expr: error:1:1: compiler error: ^
 command failed: test-expr 'd(`foo`,1)'
 $ test-expr 'd(`foo`,`bar`)'
-test-expr: error:1:1: compiler error: builtin function 'date': expected 1 arg, but got 2
+test-expr: error:1:1: compiler error: unknown builtin
 test-expr: error:1:1: compiler error: d(`foo`,`bar`)
 test-expr: error:1:1: compiler error: ^
 command failed: test-expr 'd(`foo`,`bar`)'
 $ test-expr 'd(0,`bar`)'
-test-expr: error:1:1: compiler error: builtin function 'date': expected 1 arg, but got 2
+test-expr: error:1:1: compiler error: unknown builtin
 test-expr: error:1:1: compiler error: d(0,`bar`)
 test-expr: error:1:1: compiler error: ^
 command failed: test-expr 'd(0,`bar`)'
@@ -421387,46 +421389,352 @@ test-expr: error:1:1: compiler error: builtin function 'date': expected 1 arg, b
 test-expr: error:1:1: compiler error: date(0,`bar`)
 test-expr: error:1:1: compiler error: ^
 command failed: test-expr 'date(0,`bar`)'
+$ test-expr 'do'
+0 call_builtin(double)
+$ test-expr 'do()'
+0 call_builtin(double)
+$ test-expr 'do(0)'
+test-expr: error:1:1: compiler error: builtin function 'double': expected 0 args, but got 1
+test-expr: error:1:1: compiler error: do(0)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'do(0)'
+$ test-expr 'do(`foo`)'
+test-expr: error:1:1: compiler error: builtin function 'double': expected 0 args, but got 1
+test-expr: error:1:1: compiler error: do(`foo`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'do(`foo`)'
+$ test-expr 'do(0,1)'
+test-expr: error:1:1: compiler error: builtin function 'double': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: do(0,1)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'do(0,1)'
+$ test-expr 'do(`foo`,1)'
+test-expr: error:1:1: compiler error: builtin function 'double': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: do(`foo`,1)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'do(`foo`,1)'
+$ test-expr 'do(`foo`,`bar`)'
+test-expr: error:1:1: compiler error: builtin function 'double': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: do(`foo`,`bar`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'do(`foo`,`bar`)'
+$ test-expr 'do(0,`bar`)'
+test-expr: error:1:1: compiler error: builtin function 'double': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: do(0,`bar`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'do(0,`bar`)'
+$ test-expr 'dou'
+0 call_builtin(double)
+$ test-expr 'dou()'
+0 call_builtin(double)
+$ test-expr 'dou(0)'
+test-expr: error:1:1: compiler error: builtin function 'double': expected 0 args, but got 1
+test-expr: error:1:1: compiler error: dou(0)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'dou(0)'
+$ test-expr 'dou(`foo`)'
+test-expr: error:1:1: compiler error: builtin function 'double': expected 0 args, but got 1
+test-expr: error:1:1: compiler error: dou(`foo`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'dou(`foo`)'
+$ test-expr 'dou(0,1)'
+test-expr: error:1:1: compiler error: builtin function 'double': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: dou(0,1)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'dou(0,1)'
+$ test-expr 'dou(`foo`,1)'
+test-expr: error:1:1: compiler error: builtin function 'double': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: dou(`foo`,1)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'dou(`foo`,1)'
+$ test-expr 'dou(`foo`,`bar`)'
+test-expr: error:1:1: compiler error: builtin function 'double': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: dou(`foo`,`bar`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'dou(`foo`,`bar`)'
+$ test-expr 'dou(0,`bar`)'
+test-expr: error:1:1: compiler error: builtin function 'double': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: dou(0,`bar`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'dou(0,`bar`)'
+$ test-expr 'doub'
+0 call_builtin(double)
+$ test-expr 'doub()'
+0 call_builtin(double)
+$ test-expr 'doub(0)'
+test-expr: error:1:1: compiler error: builtin function 'double': expected 0 args, but got 1
+test-expr: error:1:1: compiler error: doub(0)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'doub(0)'
+$ test-expr 'doub(`foo`)'
+test-expr: error:1:1: compiler error: builtin function 'double': expected 0 args, but got 1
+test-expr: error:1:1: compiler error: doub(`foo`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'doub(`foo`)'
+$ test-expr 'doub(0,1)'
+test-expr: error:1:1: compiler error: builtin function 'double': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: doub(0,1)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'doub(0,1)'
+$ test-expr 'doub(`foo`,1)'
+test-expr: error:1:1: compiler error: builtin function 'double': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: doub(`foo`,1)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'doub(`foo`,1)'
+$ test-expr 'doub(`foo`,`bar`)'
+test-expr: error:1:1: compiler error: builtin function 'double': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: doub(`foo`,`bar`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'doub(`foo`,`bar`)'
+$ test-expr 'doub(0,`bar`)'
+test-expr: error:1:1: compiler error: builtin function 'double': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: doub(0,`bar`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'doub(0,`bar`)'
+$ test-expr 'doubl'
+0 call_builtin(double)
+$ test-expr 'doubl()'
+0 call_builtin(double)
+$ test-expr 'doubl(0)'
+test-expr: error:1:1: compiler error: builtin function 'double': expected 0 args, but got 1
+test-expr: error:1:1: compiler error: doubl(0)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'doubl(0)'
+$ test-expr 'doubl(`foo`)'
+test-expr: error:1:1: compiler error: builtin function 'double': expected 0 args, but got 1
+test-expr: error:1:1: compiler error: doubl(`foo`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'doubl(`foo`)'
+$ test-expr 'doubl(0,1)'
+test-expr: error:1:1: compiler error: builtin function 'double': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: doubl(0,1)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'doubl(0,1)'
+$ test-expr 'doubl(`foo`,1)'
+test-expr: error:1:1: compiler error: builtin function 'double': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: doubl(`foo`,1)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'doubl(`foo`,1)'
+$ test-expr 'doubl(`foo`,`bar`)'
+test-expr: error:1:1: compiler error: builtin function 'double': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: doubl(`foo`,`bar`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'doubl(`foo`,`bar`)'
+$ test-expr 'doubl(0,`bar`)'
+test-expr: error:1:1: compiler error: builtin function 'double': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: doubl(0,`bar`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'doubl(0,`bar`)'
+$ test-expr 'double'
+0 call_builtin(double)
+$ test-expr 'double()'
+0 call_builtin(double)
+$ test-expr 'double(0)'
+test-expr: error:1:1: compiler error: builtin function 'double': expected 0 args, but got 1
+test-expr: error:1:1: compiler error: double(0)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'double(0)'
+$ test-expr 'double(`foo`)'
+test-expr: error:1:1: compiler error: builtin function 'double': expected 0 args, but got 1
+test-expr: error:1:1: compiler error: double(`foo`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'double(`foo`)'
+$ test-expr 'double(0,1)'
+test-expr: error:1:1: compiler error: builtin function 'double': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: double(0,1)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'double(0,1)'
+$ test-expr 'double(`foo`,1)'
+test-expr: error:1:1: compiler error: builtin function 'double': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: double(`foo`,1)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'double(`foo`,1)'
+$ test-expr 'double(`foo`,`bar`)'
+test-expr: error:1:1: compiler error: builtin function 'double': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: double(`foo`,`bar`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'double(`foo`,`bar`)'
+$ test-expr 'double(0,`bar`)'
+test-expr: error:1:1: compiler error: builtin function 'double': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: double(0,`bar`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'double(0,`bar`)'
 $ test-expr 'f'
-test-expr: error:1:1: compiler error: builtin 'full_iso' is not a function
+test-expr: error:1:1: compiler error: unknown builtin
 test-expr: error:1:1: compiler error: f
 test-expr: error:1:1: compiler error: ^
 command failed: test-expr 'f'
 $ test-expr 'f()'
-test-expr: error:1:1: compiler error: builtin 'full_iso' is not a function
+test-expr: error:1:1: compiler error: unknown builtin
 test-expr: error:1:1: compiler error: f()
 test-expr: error:1:1: compiler error: ^
 command failed: test-expr 'f()'
 $ test-expr 'f(0)'
-test-expr: error:1:1: compiler error: builtin 'full_iso' is not a function
+test-expr: error:1:1: compiler error: unknown builtin
 test-expr: error:1:1: compiler error: f(0)
 test-expr: error:1:1: compiler error: ^
 command failed: test-expr 'f(0)'
 $ test-expr 'f(`foo`)'
-test-expr: error:1:1: compiler error: builtin 'full_iso' is not a function
+test-expr: error:1:1: compiler error: unknown builtin
 test-expr: error:1:1: compiler error: f(`foo`)
 test-expr: error:1:1: compiler error: ^
 command failed: test-expr 'f(`foo`)'
 $ test-expr 'f(0,1)'
-test-expr: error:1:1: compiler error: builtin 'full_iso' is not a function
+test-expr: error:1:1: compiler error: unknown builtin
 test-expr: error:1:1: compiler error: f(0,1)
 test-expr: error:1:1: compiler error: ^
 command failed: test-expr 'f(0,1)'
 $ test-expr 'f(`foo`,1)'
-test-expr: error:1:1: compiler error: builtin 'full_iso' is not a function
+test-expr: error:1:1: compiler error: unknown builtin
 test-expr: error:1:1: compiler error: f(`foo`,1)
 test-expr: error:1:1: compiler error: ^
 command failed: test-expr 'f(`foo`,1)'
 $ test-expr 'f(`foo`,`bar`)'
-test-expr: error:1:1: compiler error: builtin 'full_iso' is not a function
+test-expr: error:1:1: compiler error: unknown builtin
 test-expr: error:1:1: compiler error: f(`foo`,`bar`)
 test-expr: error:1:1: compiler error: ^
 command failed: test-expr 'f(`foo`,`bar`)'
 $ test-expr 'f(0,`bar`)'
-test-expr: error:1:1: compiler error: builtin 'full_iso' is not a function
+test-expr: error:1:1: compiler error: unknown builtin
 test-expr: error:1:1: compiler error: f(0,`bar`)
 test-expr: error:1:1: compiler error: ^
 command failed: test-expr 'f(0,`bar`)'
+$ test-expr 'fl'
+0 call_builtin(float)
+$ test-expr 'fl()'
+0 call_builtin(float)
+$ test-expr 'fl(0)'
+test-expr: error:1:1: compiler error: builtin function 'float': expected 0 args, but got 1
+test-expr: error:1:1: compiler error: fl(0)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'fl(0)'
+$ test-expr 'fl(`foo`)'
+test-expr: error:1:1: compiler error: builtin function 'float': expected 0 args, but got 1
+test-expr: error:1:1: compiler error: fl(`foo`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'fl(`foo`)'
+$ test-expr 'fl(0,1)'
+test-expr: error:1:1: compiler error: builtin function 'float': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: fl(0,1)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'fl(0,1)'
+$ test-expr 'fl(`foo`,1)'
+test-expr: error:1:1: compiler error: builtin function 'float': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: fl(`foo`,1)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'fl(`foo`,1)'
+$ test-expr 'fl(`foo`,`bar`)'
+test-expr: error:1:1: compiler error: builtin function 'float': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: fl(`foo`,`bar`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'fl(`foo`,`bar`)'
+$ test-expr 'fl(0,`bar`)'
+test-expr: error:1:1: compiler error: builtin function 'float': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: fl(0,`bar`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'fl(0,`bar`)'
+$ test-expr 'flo'
+0 call_builtin(float)
+$ test-expr 'flo()'
+0 call_builtin(float)
+$ test-expr 'flo(0)'
+test-expr: error:1:1: compiler error: builtin function 'float': expected 0 args, but got 1
+test-expr: error:1:1: compiler error: flo(0)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'flo(0)'
+$ test-expr 'flo(`foo`)'
+test-expr: error:1:1: compiler error: builtin function 'float': expected 0 args, but got 1
+test-expr: error:1:1: compiler error: flo(`foo`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'flo(`foo`)'
+$ test-expr 'flo(0,1)'
+test-expr: error:1:1: compiler error: builtin function 'float': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: flo(0,1)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'flo(0,1)'
+$ test-expr 'flo(`foo`,1)'
+test-expr: error:1:1: compiler error: builtin function 'float': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: flo(`foo`,1)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'flo(`foo`,1)'
+$ test-expr 'flo(`foo`,`bar`)'
+test-expr: error:1:1: compiler error: builtin function 'float': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: flo(`foo`,`bar`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'flo(`foo`,`bar`)'
+$ test-expr 'flo(0,`bar`)'
+test-expr: error:1:1: compiler error: builtin function 'float': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: flo(0,`bar`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'flo(0,`bar`)'
+$ test-expr 'floa'
+0 call_builtin(float)
+$ test-expr 'floa()'
+0 call_builtin(float)
+$ test-expr 'floa(0)'
+test-expr: error:1:1: compiler error: builtin function 'float': expected 0 args, but got 1
+test-expr: error:1:1: compiler error: floa(0)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'floa(0)'
+$ test-expr 'floa(`foo`)'
+test-expr: error:1:1: compiler error: builtin function 'float': expected 0 args, but got 1
+test-expr: error:1:1: compiler error: floa(`foo`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'floa(`foo`)'
+$ test-expr 'floa(0,1)'
+test-expr: error:1:1: compiler error: builtin function 'float': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: floa(0,1)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'floa(0,1)'
+$ test-expr 'floa(`foo`,1)'
+test-expr: error:1:1: compiler error: builtin function 'float': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: floa(`foo`,1)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'floa(`foo`,1)'
+$ test-expr 'floa(`foo`,`bar`)'
+test-expr: error:1:1: compiler error: builtin function 'float': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: floa(`foo`,`bar`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'floa(`foo`,`bar`)'
+$ test-expr 'floa(0,`bar`)'
+test-expr: error:1:1: compiler error: builtin function 'float': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: floa(0,`bar`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'floa(0,`bar`)'
+$ test-expr 'float'
+0 call_builtin(float)
+$ test-expr 'float()'
+0 call_builtin(float)
+$ test-expr 'float(0)'
+test-expr: error:1:1: compiler error: builtin function 'float': expected 0 args, but got 1
+test-expr: error:1:1: compiler error: float(0)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'float(0)'
+$ test-expr 'float(`foo`)'
+test-expr: error:1:1: compiler error: builtin function 'float': expected 0 args, but got 1
+test-expr: error:1:1: compiler error: float(`foo`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'float(`foo`)'
+$ test-expr 'float(0,1)'
+test-expr: error:1:1: compiler error: builtin function 'float': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: float(0,1)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'float(0,1)'
+$ test-expr 'float(`foo`,1)'
+test-expr: error:1:1: compiler error: builtin function 'float': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: float(`foo`,1)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'float(`foo`,1)'
+$ test-expr 'float(`foo`,`bar`)'
+test-expr: error:1:1: compiler error: builtin function 'float': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: float(`foo`,`bar`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'float(`foo`,`bar`)'
+$ test-expr 'float(0,`bar`)'
+test-expr: error:1:1: compiler error: builtin function 'float': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: float(0,`bar`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'float(0,`bar`)'
 $ test-expr 'fu'
 test-expr: error:1:1: compiler error: builtin 'full_iso' is not a function
 test-expr: error:1:1: compiler error: fu
@@ -422143,6 +422451,210 @@ test-expr: error:1:1: compiler error: unknown builtin
 test-expr: error:1:1: compiler error: l(0,`bar`)
 test-expr: error:1:1: compiler error: ^
 command failed: test-expr 'l(0,`bar`)'
+$ test-expr 'ld'
+0 call_builtin(ldouble)
+$ test-expr 'ld()'
+0 call_builtin(ldouble)
+$ test-expr 'ld(0)'
+test-expr: error:1:1: compiler error: builtin function 'ldouble': expected 0 args, but got 1
+test-expr: error:1:1: compiler error: ld(0)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'ld(0)'
+$ test-expr 'ld(`foo`)'
+test-expr: error:1:1: compiler error: builtin function 'ldouble': expected 0 args, but got 1
+test-expr: error:1:1: compiler error: ld(`foo`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'ld(`foo`)'
+$ test-expr 'ld(0,1)'
+test-expr: error:1:1: compiler error: builtin function 'ldouble': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: ld(0,1)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'ld(0,1)'
+$ test-expr 'ld(`foo`,1)'
+test-expr: error:1:1: compiler error: builtin function 'ldouble': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: ld(`foo`,1)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'ld(`foo`,1)'
+$ test-expr 'ld(`foo`,`bar`)'
+test-expr: error:1:1: compiler error: builtin function 'ldouble': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: ld(`foo`,`bar`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'ld(`foo`,`bar`)'
+$ test-expr 'ld(0,`bar`)'
+test-expr: error:1:1: compiler error: builtin function 'ldouble': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: ld(0,`bar`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'ld(0,`bar`)'
+$ test-expr 'ldo'
+0 call_builtin(ldouble)
+$ test-expr 'ldo()'
+0 call_builtin(ldouble)
+$ test-expr 'ldo(0)'
+test-expr: error:1:1: compiler error: builtin function 'ldouble': expected 0 args, but got 1
+test-expr: error:1:1: compiler error: ldo(0)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'ldo(0)'
+$ test-expr 'ldo(`foo`)'
+test-expr: error:1:1: compiler error: builtin function 'ldouble': expected 0 args, but got 1
+test-expr: error:1:1: compiler error: ldo(`foo`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'ldo(`foo`)'
+$ test-expr 'ldo(0,1)'
+test-expr: error:1:1: compiler error: builtin function 'ldouble': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: ldo(0,1)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'ldo(0,1)'
+$ test-expr 'ldo(`foo`,1)'
+test-expr: error:1:1: compiler error: builtin function 'ldouble': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: ldo(`foo`,1)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'ldo(`foo`,1)'
+$ test-expr 'ldo(`foo`,`bar`)'
+test-expr: error:1:1: compiler error: builtin function 'ldouble': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: ldo(`foo`,`bar`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'ldo(`foo`,`bar`)'
+$ test-expr 'ldo(0,`bar`)'
+test-expr: error:1:1: compiler error: builtin function 'ldouble': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: ldo(0,`bar`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'ldo(0,`bar`)'
+$ test-expr 'ldou'
+0 call_builtin(ldouble)
+$ test-expr 'ldou()'
+0 call_builtin(ldouble)
+$ test-expr 'ldou(0)'
+test-expr: error:1:1: compiler error: builtin function 'ldouble': expected 0 args, but got 1
+test-expr: error:1:1: compiler error: ldou(0)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'ldou(0)'
+$ test-expr 'ldou(`foo`)'
+test-expr: error:1:1: compiler error: builtin function 'ldouble': expected 0 args, but got 1
+test-expr: error:1:1: compiler error: ldou(`foo`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'ldou(`foo`)'
+$ test-expr 'ldou(0,1)'
+test-expr: error:1:1: compiler error: builtin function 'ldouble': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: ldou(0,1)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'ldou(0,1)'
+$ test-expr 'ldou(`foo`,1)'
+test-expr: error:1:1: compiler error: builtin function 'ldouble': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: ldou(`foo`,1)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'ldou(`foo`,1)'
+$ test-expr 'ldou(`foo`,`bar`)'
+test-expr: error:1:1: compiler error: builtin function 'ldouble': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: ldou(`foo`,`bar`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'ldou(`foo`,`bar`)'
+$ test-expr 'ldou(0,`bar`)'
+test-expr: error:1:1: compiler error: builtin function 'ldouble': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: ldou(0,`bar`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'ldou(0,`bar`)'
+$ test-expr 'ldoub'
+0 call_builtin(ldouble)
+$ test-expr 'ldoub()'
+0 call_builtin(ldouble)
+$ test-expr 'ldoub(0)'
+test-expr: error:1:1: compiler error: builtin function 'ldouble': expected 0 args, but got 1
+test-expr: error:1:1: compiler error: ldoub(0)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'ldoub(0)'
+$ test-expr 'ldoub(`foo`)'
+test-expr: error:1:1: compiler error: builtin function 'ldouble': expected 0 args, but got 1
+test-expr: error:1:1: compiler error: ldoub(`foo`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'ldoub(`foo`)'
+$ test-expr 'ldoub(0,1)'
+test-expr: error:1:1: compiler error: builtin function 'ldouble': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: ldoub(0,1)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'ldoub(0,1)'
+$ test-expr 'ldoub(`foo`,1)'
+test-expr: error:1:1: compiler error: builtin function 'ldouble': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: ldoub(`foo`,1)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'ldoub(`foo`,1)'
+$ test-expr 'ldoub(`foo`,`bar`)'
+test-expr: error:1:1: compiler error: builtin function 'ldouble': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: ldoub(`foo`,`bar`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'ldoub(`foo`,`bar`)'
+$ test-expr 'ldoub(0,`bar`)'
+test-expr: error:1:1: compiler error: builtin function 'ldouble': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: ldoub(0,`bar`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'ldoub(0,`bar`)'
+$ test-expr 'ldoubl'
+0 call_builtin(ldouble)
+$ test-expr 'ldoubl()'
+0 call_builtin(ldouble)
+$ test-expr 'ldoubl(0)'
+test-expr: error:1:1: compiler error: builtin function 'ldouble': expected 0 args, but got 1
+test-expr: error:1:1: compiler error: ldoubl(0)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'ldoubl(0)'
+$ test-expr 'ldoubl(`foo`)'
+test-expr: error:1:1: compiler error: builtin function 'ldouble': expected 0 args, but got 1
+test-expr: error:1:1: compiler error: ldoubl(`foo`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'ldoubl(`foo`)'
+$ test-expr 'ldoubl(0,1)'
+test-expr: error:1:1: compiler error: builtin function 'ldouble': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: ldoubl(0,1)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'ldoubl(0,1)'
+$ test-expr 'ldoubl(`foo`,1)'
+test-expr: error:1:1: compiler error: builtin function 'ldouble': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: ldoubl(`foo`,1)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'ldoubl(`foo`,1)'
+$ test-expr 'ldoubl(`foo`,`bar`)'
+test-expr: error:1:1: compiler error: builtin function 'ldouble': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: ldoubl(`foo`,`bar`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'ldoubl(`foo`,`bar`)'
+$ test-expr 'ldoubl(0,`bar`)'
+test-expr: error:1:1: compiler error: builtin function 'ldouble': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: ldoubl(0,`bar`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'ldoubl(0,`bar`)'
+$ test-expr 'ldouble'
+0 call_builtin(ldouble)
+$ test-expr 'ldouble()'
+0 call_builtin(ldouble)
+$ test-expr 'ldouble(0)'
+test-expr: error:1:1: compiler error: builtin function 'ldouble': expected 0 args, but got 1
+test-expr: error:1:1: compiler error: ldouble(0)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'ldouble(0)'
+$ test-expr 'ldouble(`foo`)'
+test-expr: error:1:1: compiler error: builtin function 'ldouble': expected 0 args, but got 1
+test-expr: error:1:1: compiler error: ldouble(`foo`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'ldouble(`foo`)'
+$ test-expr 'ldouble(0,1)'
+test-expr: error:1:1: compiler error: builtin function 'ldouble': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: ldouble(0,1)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'ldouble(0,1)'
+$ test-expr 'ldouble(`foo`,1)'
+test-expr: error:1:1: compiler error: builtin function 'ldouble': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: ldouble(`foo`,1)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'ldouble(`foo`,1)'
+$ test-expr 'ldouble(`foo`,`bar`)'
+test-expr: error:1:1: compiler error: builtin function 'ldouble': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: ldouble(`foo`,`bar`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'ldouble(`foo`,`bar`)'
+$ test-expr 'ldouble(0,`bar`)'
+test-expr: error:1:1: compiler error: builtin function 'ldouble': expected 0 args, but got 2
+test-expr: error:1:1: compiler error: ldouble(0,`bar`)
+test-expr: error:1:1: compiler error: ^
+command failed: test-expr 'ldouble(0,`bar`)'
 $ test-expr 'le'
 0 call_builtin(len)
 $ test-expr 'le()'

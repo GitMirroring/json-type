@@ -93,6 +93,42 @@ $ test-expr '\''len'\'' '\''1'\''
 1
 $ test-expr '\''len'\'' '\''"foo"'\''
 3
+$ test-expr '\''float'\'' '\''null'\''
+0
+$ test-expr '\''float'\'' '\''false'\''
+0
+$ test-expr '\''float'\'' '\''true'\''
+0
+$ test-expr '\''float'\'' '\''0'\''
+1
+$ test-expr '\''float'\'' '\''1'\''
+1
+$ test-expr '\''float'\'' '\''"foo"'\''
+0
+$ test-expr '\''double'\'' '\''null'\''
+0
+$ test-expr '\''double'\'' '\''false'\''
+0
+$ test-expr '\''double'\'' '\''true'\''
+0
+$ test-expr '\''double'\'' '\''0'\''
+1
+$ test-expr '\''double'\'' '\''1'\''
+1
+$ test-expr '\''double'\'' '\''"foo"'\''
+0
+$ test-expr '\''ldouble'\'' '\''null'\''
+0
+$ test-expr '\''ldouble'\'' '\''false'\''
+0
+$ test-expr '\''ldouble'\'' '\''true'\''
+0
+$ test-expr '\''ldouble'\'' '\''0'\''
+1
+$ test-expr '\''ldouble'\'' '\''1'\''
+1
+$ test-expr '\''ldouble'\'' '\''"foo"'\''
+0
 $ test-expr '\''int(0)'\'' '\''null'\''
 test-expr: error: executor error: invalid argument of function '\''int'\''
 command failed: test-expr '\''int(0)'\'' '\''null'\''
@@ -417,6 +453,78 @@ echo 'command failed: test-expr '\''len'\'' '\''1'\'''
 echo '$ test-expr '\''len'\'' '\''"foo"'\'''
 test-expr 'len' '"foo"' 2>&1 ||
 echo 'command failed: test-expr '\''len'\'' '\''"foo"'\'''
+
+echo '$ test-expr '\''float'\'' '\''null'\'''
+test-expr 'float' 'null' 2>&1 ||
+echo 'command failed: test-expr '\''float'\'' '\''null'\'''
+
+echo '$ test-expr '\''float'\'' '\''false'\'''
+test-expr 'float' 'false' 2>&1 ||
+echo 'command failed: test-expr '\''float'\'' '\''false'\'''
+
+echo '$ test-expr '\''float'\'' '\''true'\'''
+test-expr 'float' 'true' 2>&1 ||
+echo 'command failed: test-expr '\''float'\'' '\''true'\'''
+
+echo '$ test-expr '\''float'\'' '\''0'\'''
+test-expr 'float' '0' 2>&1 ||
+echo 'command failed: test-expr '\''float'\'' '\''0'\'''
+
+echo '$ test-expr '\''float'\'' '\''1'\'''
+test-expr 'float' '1' 2>&1 ||
+echo 'command failed: test-expr '\''float'\'' '\''1'\'''
+
+echo '$ test-expr '\''float'\'' '\''"foo"'\'''
+test-expr 'float' '"foo"' 2>&1 ||
+echo 'command failed: test-expr '\''float'\'' '\''"foo"'\'''
+
+echo '$ test-expr '\''double'\'' '\''null'\'''
+test-expr 'double' 'null' 2>&1 ||
+echo 'command failed: test-expr '\''double'\'' '\''null'\'''
+
+echo '$ test-expr '\''double'\'' '\''false'\'''
+test-expr 'double' 'false' 2>&1 ||
+echo 'command failed: test-expr '\''double'\'' '\''false'\'''
+
+echo '$ test-expr '\''double'\'' '\''true'\'''
+test-expr 'double' 'true' 2>&1 ||
+echo 'command failed: test-expr '\''double'\'' '\''true'\'''
+
+echo '$ test-expr '\''double'\'' '\''0'\'''
+test-expr 'double' '0' 2>&1 ||
+echo 'command failed: test-expr '\''double'\'' '\''0'\'''
+
+echo '$ test-expr '\''double'\'' '\''1'\'''
+test-expr 'double' '1' 2>&1 ||
+echo 'command failed: test-expr '\''double'\'' '\''1'\'''
+
+echo '$ test-expr '\''double'\'' '\''"foo"'\'''
+test-expr 'double' '"foo"' 2>&1 ||
+echo 'command failed: test-expr '\''double'\'' '\''"foo"'\'''
+
+echo '$ test-expr '\''ldouble'\'' '\''null'\'''
+test-expr 'ldouble' 'null' 2>&1 ||
+echo 'command failed: test-expr '\''ldouble'\'' '\''null'\'''
+
+echo '$ test-expr '\''ldouble'\'' '\''false'\'''
+test-expr 'ldouble' 'false' 2>&1 ||
+echo 'command failed: test-expr '\''ldouble'\'' '\''false'\'''
+
+echo '$ test-expr '\''ldouble'\'' '\''true'\'''
+test-expr 'ldouble' 'true' 2>&1 ||
+echo 'command failed: test-expr '\''ldouble'\'' '\''true'\'''
+
+echo '$ test-expr '\''ldouble'\'' '\''0'\'''
+test-expr 'ldouble' '0' 2>&1 ||
+echo 'command failed: test-expr '\''ldouble'\'' '\''0'\'''
+
+echo '$ test-expr '\''ldouble'\'' '\''1'\'''
+test-expr 'ldouble' '1' 2>&1 ||
+echo 'command failed: test-expr '\''ldouble'\'' '\''1'\'''
+
+echo '$ test-expr '\''ldouble'\'' '\''"foo"'\'''
+test-expr 'ldouble' '"foo"' 2>&1 ||
+echo 'command failed: test-expr '\''ldouble'\'' '\''"foo"'\'''
 
 echo '$ test-expr '\''int(0)'\'' '\''null'\'''
 test-expr 'int(0)' 'null' 2>&1 ||
