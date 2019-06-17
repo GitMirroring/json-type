@@ -13257,18 +13257,18 @@ static void json_litex_filter_obj_impl_init(
 
 #define json_litex_filter_lib_impl_init json_litex_lib_init_from_spec
 
-#define JSON_LITEX_EXPR_FLAT_SIZES(n)                             \
+#define JSON_LITEX_EXPR_FLAT_SIZES()                              \
     {                                                             \
         .stack_max = filter->opts.sizes_lib_expr_flat_stack_max,  \
         .stack_init = filter->opts.sizes_lib_expr_flat_stack_init \
     }
-#define JSON_LITEX_EXPR_AST_SIZES(n)                             \
+#define JSON_LITEX_EXPR_AST_SIZES()                              \
     {                                                            \
         .pool_size = filter->opts.sizes_lib_expr_ast_pool_size,  \
         .stack_max = filter->opts.sizes_lib_expr_ast_stack_max,  \
         .stack_init = filter->opts.sizes_lib_expr_ast_stack_init \
     }
-#define JSON_LITEX_EXPR_SIZES(n)                              \
+#define JSON_LITEX_EXPR_SIZES()                               \
     {                                                         \
         .flat = JSON_LITEX_EXPR_FLAT_SIZES(),                 \
         .ast = JSON_LITEX_EXPR_AST_SIZES(),                   \
@@ -13277,7 +13277,7 @@ static void json_litex_filter_obj_impl_init(
         .rexes_max = filter->opts.sizes_lib_expr_rexes_max,   \
         .rexes_init = filter->opts.sizes_lib_expr_rexes_init  \
     }
-#define JSON_LITEX_EXPR_VM_SIZES(n)                             \
+#define JSON_LITEX_EXPR_VM_SIZES()                              \
     {                                                           \
         .ovector_max = filter->opts.sizes_obj_expr_ovector_max, \
         .match_limit = filter->opts.sizes_obj_expr_match_limit, \
@@ -13286,14 +13286,14 @@ static void json_litex_filter_obj_impl_init(
         .stack_max = filter->opts.sizes_obj_expr_stack_max,     \
         .stack_init = filter->opts.sizes_obj_expr_stack_init    \
     }
-#define JSON_LITEX_JSON_OBJ_SIZES(n)                    \
+#define JSON_LITEX_JSON_OBJ_SIZES()                     \
     {                                                   \
         .buf_max = filter->opts.sizes_lib_buf_max,      \
         .buf_init = filter->opts.sizes_lib_buf_init,    \
         .stack_max = filter->opts.sizes_lib_stack_max,  \
         .stack_init = filter->opts.sizes_lib_stack_init \
     }
-#define JSON_LITEX_JSON_AST_SIZES(n)                  \
+#define JSON_LITEX_JSON_AST_SIZES()                   \
     {                                                 \
         .obj = JSON_LITEX_JSON_OBJ_SIZES(),           \
         .pool_size = filter->opts.sizes_lib_pool_size \
