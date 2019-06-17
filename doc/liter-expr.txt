@@ -770,7 +770,7 @@ It is a standalone program that depends on PCRE2 shared library and it functions
 in a straightforward manner: expect a literal expression, together with a JSON
 literal value if it is the case and act in three possible ways:
 
-  * compile the given expression literal, printing out the internal executable
+  * compile the given literal expression, printing out the internal executable
     code generated for that expression;
 
   * execute the given expression against the given JSON literal value: compile
