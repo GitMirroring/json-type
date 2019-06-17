@@ -19,7 +19,7 @@ Table of Contents
    d. Make a compiled (shared object) type library
    e. Check a compiled type library is matching a
       Json-Type library
-   f. Make Use of C++11-Like Raw String Literals
+   f. Make use of C++11-like raw string literals
 5. References
 
 
@@ -471,7 +471,7 @@ Any given 'json.so' library is runnable by itself too:
 Therefore, for the above 'jsonrpc.so' to match the above 'json.so', the numbers
 obtained must be such that 'a' be equal with 'x' and 'b' with 'y'.
 
-4.f. Make Use of C++11-Like Raw String Literals
+4.f. Make use of C++11-like raw string literals
 -----------------------------------------------
 
 Json-Type supports the non-standard feature of raw string literals. These string
