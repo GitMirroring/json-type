@@ -1343,6 +1343,22 @@ static inline struct json_litex_expr_node_t*
     return VECTOR_APPEND_REF(&expr->nodes);
 }
 
+#define JSON_LITEX_EXPR_GEN_NODE1(t) \
+    __n->type = json_litex_expr_node_ ## t
+
+#define JSON_LITEX_EXPR_GEN_NODE2(t, a) \
+    JSON_LITEX_EXPR_GEN_NODE1(t);       \
+    __n->node.t = a
+
+#define JSON_LITEX_EXPR_GEN_NODE(t, ...)     \
+    do {                                     \
+        struct json_litex_expr_node_t* __n = \
+            json_litex_expr_new_node(expr);  \
+        VA_ARGS_SELECT_N(                    \
+            JSON_LITEX_EXPR_GEN_NODE,        \
+            t, ## __VA_ARGS__);              \
+    } while (0)
+
 static json_litex_expr_string_t
     json_litex_expr_new_str(
         struct json_litex_expr_t* expr,
@@ -2069,15 +2085,12 @@ static bool json_litex_expr_flat_impl_const_id(
     const uchar_t* val, size_t len)
 {
     const struct json_litex_expr_builtin_t* d;
-    struct json_litex_expr_node_t* n;
 
     if (!(d = json_litex_expr_get_val_builtin(
                 expr, pos, val, len)))
         return false;
 
-    n = json_litex_expr_new_node(expr);
-    n->type = json_litex_expr_node_const_id;
-    n->node.const_id = d;
+    JSON_LITEX_EXPR_GEN_NODE(const_id, d);
 
     JSON_LITEX_EXPR_FLAT_STACK_PUSH(
         false, 0, 0);
@@ -2091,11 +2104,7 @@ static bool json_litex_expr_flat_impl_const_num(
     const struct json_text_pos_t* pos,
     json_litex_expr_value_t val)
 {
-    struct json_litex_expr_node_t* n;
-
-    n = json_litex_expr_new_node(expr);
-    n->type = json_litex_expr_node_const_num;
-    n->node.const_num = val;
+    JSON_LITEX_EXPR_GEN_NODE(const_num, val);
 
     JSON_LITEX_EXPR_FLAT_STACK_PUSH(
         val == 0 || val == 1,
@@ -2110,12 +2119,9 @@ static bool json_litex_expr_flat_impl_const_str(
     const struct json_text_pos_t* pos,
     const uchar_t* val, size_t len)
 {
-    struct json_litex_expr_node_t* n;
-
-    n = json_litex_expr_new_node(expr);
-    n->type = json_litex_expr_node_const_str;
-    n->node.const_str = json_litex_expr_new_str(
-        expr, val, len);
+    JSON_LITEX_EXPR_GEN_NODE(const_str,
+        json_litex_expr_new_str(
+            expr, val, len));
 
     JSON_LITEX_EXPR_FLAT_STACK_PUSH(
         false, 0, 0);
@@ -2129,12 +2135,9 @@ static bool json_litex_expr_flat_impl_count_str(
     const struct json_text_pos_t* pos,
     const uchar_t* val, size_t len)
 {
-    struct json_litex_expr_node_t* n;
-
-    n = json_litex_expr_new_node(expr);
-    n->type = json_litex_expr_node_count_str;
-    n->node.count_str = json_litex_expr_new_str(
-        expr, val, len);
+    JSON_LITEX_EXPR_GEN_NODE(count_str,
+        json_litex_expr_new_str(
+            expr, val, len));
 
     JSON_LITEX_EXPR_FLAT_STACK_PUSH(
         false, 0, 0);
@@ -2149,16 +2152,13 @@ static bool json_litex_expr_flat_impl_count_rex(
     const uchar_t* val, size_t len,
     size_t opts, fnv_hash_t hash)
 {
-    struct json_litex_expr_node_t* n;
     json_litex_expr_rex_index_t r;
 
     if (!json_litex_expr_new_rex(
             expr, pos, val, len, opts, hash, &r))
         return false;
 
-    n = json_litex_expr_new_node(expr);
-    n->type = json_litex_expr_node_count_rex;
-    n->node.count_rex = r;
+    JSON_LITEX_EXPR_GEN_NODE(count_rex, r);
 
     JSON_LITEX_EXPR_FLAT_STACK_PUSH(
         false, 0, 0);
@@ -2172,12 +2172,9 @@ static bool json_litex_expr_flat_impl_match_str(
     const struct json_text_pos_t* pos,
     const uchar_t* val, size_t len)
 {
-    struct json_litex_expr_node_t* n;
-
-    n = json_litex_expr_new_node(expr);
-    n->type = json_litex_expr_node_match_str;
-    n->node.match_str = json_litex_expr_new_str(
-        expr, val, len);
+    JSON_LITEX_EXPR_GEN_NODE(match_str,
+        json_litex_expr_new_str(
+            expr, val, len));
 
     JSON_LITEX_EXPR_FLAT_STACK_PUSH(
         true, 0, 0);
@@ -2192,16 +2189,13 @@ static bool json_litex_expr_flat_impl_match_rex(
     const uchar_t* val, size_t len,
     size_t opts, fnv_hash_t hash)
 {
-    struct json_litex_expr_node_t* n;
     json_litex_expr_rex_index_t r;
 
     if (!json_litex_expr_new_rex(
             expr, pos, val, len, opts, hash, &r))
         return false;
 
-    n = json_litex_expr_new_node(expr);
-    n->type = json_litex_expr_node_match_rex;
-    n->node.match_rex = r;
+    JSON_LITEX_EXPR_GEN_NODE(match_rex, r);
 
     JSON_LITEX_EXPR_FLAT_STACK_PUSH(
         true, 0, 0);
@@ -2221,7 +2215,6 @@ static bool json_litex_expr_flat_impl_call_builtin(
 {
     const struct json_litex_expr_builtin_func_t* f;
     const struct json_litex_expr_builtin_t* b;
-    struct json_litex_expr_node_t *n;
 
     if (!(b = json_litex_expr_get_func_builtin(
                 expr, pos, val, len, n_args)))
@@ -2310,9 +2303,7 @@ static bool json_litex_expr_flat_impl_call_builtin(
         JSON_LITEX_EXPR_FLAT_STACK_POP_N(n_args - 1);
     }
 
-    n = json_litex_expr_new_node(expr);
-    n->type = json_litex_expr_node_call_builtin;
-    n->node.call_builtin = b;
+    JSON_LITEX_EXPR_GEN_NODE(call_builtin, b);
 
     JSON_LITEX_EXPR_FLAT_STACK_PUSH(
         f->is_bool, 0, 0);
@@ -2382,7 +2373,6 @@ static bool json_litex_expr_flat_impl_cmp_op(
     enum json_litex_expr_cmp_op_t val)
 {
     struct json_litex_expr_flat_attr_t *t0, *t1;
-    struct json_litex_expr_node_t* n;
 
     t0 = JSON_LITEX_EXPR_FLAT_STACK_TOP_N_REF(0);
     t1 = JSON_LITEX_EXPR_FLAT_STACK_TOP_N_REF(1);
@@ -2422,9 +2412,7 @@ static bool json_litex_expr_flat_impl_cmp_op(
 
     JSON_LITEX_EXPR_FLAT_STACK_POP_N(1);
 
-    n = json_litex_expr_new_node(expr);
-    n->type = json_litex_expr_node_cmp_op;
-    n->node.cmp_op = val;
+    JSON_LITEX_EXPR_GEN_NODE(cmp_op, val);
 
     JSON_LITEX_EXPR_FLAT_STACK_PUSH(
         true, 0, 0);
@@ -2438,15 +2426,13 @@ static bool json_litex_expr_flat_impl_not_op(
     const struct json_text_pos_t* pos)
 {
     struct json_litex_expr_flat_attr_t t;
-    struct json_litex_expr_node_t* n;
 
     t = JSON_LITEX_EXPR_FLAT_STACK_POP();
 
     json_litex_expr_backpatch_flat_attr(
         expr, &t);
 
-    n = json_litex_expr_new_node(expr);
-    n->type = json_litex_expr_node_not_op;
+    JSON_LITEX_EXPR_GEN_NODE(not_op);
 
     JSON_LITEX_EXPR_FLAT_STACK_PUSH(
         true, 0, 0);
@@ -2460,10 +2446,8 @@ static bool json_litex_expr_flat_impl_and_in(
     const struct json_text_pos_t* pos UNUSED)
 {
     struct json_litex_expr_flat_attr_t* t;
-    struct json_litex_expr_node_t* n;
 
-    n = json_litex_expr_new_node(expr);
-    n->type = json_litex_expr_node_jump_false;
+    JSON_LITEX_EXPR_GEN_NODE(jump_false);
 
     t = JSON_LITEX_EXPR_FLAT_STACK_TOP_REF();
     t->jump = JSON_LITEX_EXPR_LAST_AS_LIST();
@@ -2481,7 +2465,6 @@ static bool json_litex_expr_flat_impl_and_op(
     const struct json_text_pos_t* pos)
 {
     struct json_litex_expr_flat_attr_t t0, t1;
-    struct json_litex_expr_node_t* n;
 
     t1 = JSON_LITEX_EXPR_FLAT_STACK_POP();
     t0 = JSON_LITEX_EXPR_FLAT_STACK_POP();
@@ -2495,10 +2478,8 @@ static bool json_litex_expr_flat_impl_and_op(
         expr, &t0.false_list,
         t0.jump);
 
-    if (!t1.is_bool) {
-        n = json_litex_expr_new_node(expr);
-        n->type = json_litex_expr_node_make_bool;
-    }
+    if (!t1.is_bool)
+        JSON_LITEX_EXPR_GEN_NODE(make_bool);
 
     JSON_LITEX_EXPR_FLAT_STACK_PUSH(
         true, t0.false_list, t1.true_list);
@@ -2512,10 +2493,8 @@ static bool json_litex_expr_flat_impl_or_in(
     const struct json_text_pos_t* pos UNUSED)
 {
     struct json_litex_expr_flat_attr_t* t;
-    struct json_litex_expr_node_t* n;
 
-    n = json_litex_expr_new_node(expr);
-    n->type = json_litex_expr_node_jump_true;
+    JSON_LITEX_EXPR_GEN_NODE(jump_true);
 
     t = JSON_LITEX_EXPR_FLAT_STACK_TOP_REF();
     t->jump = JSON_LITEX_EXPR_LAST_AS_LIST();
@@ -2533,7 +2512,6 @@ static bool json_litex_expr_flat_impl_or_op(
     const struct json_text_pos_t* pos)
 {
     struct json_litex_expr_flat_attr_t t0, t1;
-    struct json_litex_expr_node_t* n;
 
     t1 = JSON_LITEX_EXPR_FLAT_STACK_POP();
     t0 = JSON_LITEX_EXPR_FLAT_STACK_POP();
@@ -2547,10 +2525,8 @@ static bool json_litex_expr_flat_impl_or_op(
         expr, &t0.true_list,
         t0.jump);
 
-    if (!t1.is_bool) {
-        n = json_litex_expr_new_node(expr);
-        n->type = json_litex_expr_node_make_bool;
-    }
+    if (!t1.is_bool)
+        JSON_LITEX_EXPR_GEN_NODE(make_bool);
 
     JSON_LITEX_EXPR_FLAT_STACK_PUSH(
         true, t1.false_list, t0.true_list);
@@ -2598,11 +2574,7 @@ static struct json_litex_expr_ast_attr_t
         struct json_litex_expr_t* expr,
         const struct json_litex_expr_builtin_t* id)
 {
-    struct json_litex_expr_node_t* n;
-
-    n = json_litex_expr_new_node(expr);
-    n->type = json_litex_expr_node_const_id;
-    n->node.const_id = id;
+    JSON_LITEX_EXPR_GEN_NODE(const_id, id);
 
     return JSON_LITEX_EXPR_AST_ATTR(
         false, 0, 0);
@@ -2613,11 +2585,7 @@ static struct json_litex_expr_ast_attr_t
         struct json_litex_expr_t* expr,
         const json_litex_expr_value_t num)
 {
-    struct json_litex_expr_node_t* n;
-
-    n = json_litex_expr_new_node(expr);
-    n->type = json_litex_expr_node_const_num;
-    n->node.const_num = num;
+    JSON_LITEX_EXPR_GEN_NODE(const_num, num);
 
     return JSON_LITEX_EXPR_AST_ATTR(
         num == 0 || num == 1,
@@ -2629,11 +2597,7 @@ static struct json_litex_expr_ast_attr_t
         struct json_litex_expr_t* expr,
         const json_litex_expr_string_t str)
 {
-    struct json_litex_expr_node_t* n;
-
-    n = json_litex_expr_new_node(expr);
-    n->type = json_litex_expr_node_const_str;
-    n->node.const_str = str;
+    JSON_LITEX_EXPR_GEN_NODE(const_str, str);
 
     return JSON_LITEX_EXPR_AST_ATTR(
         false, 0, 0);
@@ -2644,11 +2608,7 @@ static struct json_litex_expr_ast_attr_t
         struct json_litex_expr_t* expr,
         const json_litex_expr_string_t str)
 {
-    struct json_litex_expr_node_t* n;
-
-    n = json_litex_expr_new_node(expr);
-    n->type = json_litex_expr_node_count_str;
-    n->node.count_str = str;
+    JSON_LITEX_EXPR_GEN_NODE(count_str, str);
 
     return JSON_LITEX_EXPR_AST_ATTR(
         false, 0, 0);
@@ -2659,11 +2619,7 @@ static struct json_litex_expr_ast_attr_t
         struct json_litex_expr_t* expr,
         json_litex_expr_rex_index_t rex)
 {
-    struct json_litex_expr_node_t* n;
-
-    n = json_litex_expr_new_node(expr);
-    n->type = json_litex_expr_node_count_rex;
-    n->node.count_rex = rex;
+    JSON_LITEX_EXPR_GEN_NODE(count_rex, rex);
 
     return JSON_LITEX_EXPR_AST_ATTR(
         false, 0, 0);
@@ -2674,11 +2630,7 @@ static struct json_litex_expr_ast_attr_t
         struct json_litex_expr_t* expr,
         const json_litex_expr_string_t str)
 {
-    struct json_litex_expr_node_t* n;
-
-    n = json_litex_expr_new_node(expr);
-    n->type = json_litex_expr_node_match_str;
-    n->node.match_str = str;
+    JSON_LITEX_EXPR_GEN_NODE(match_str, str);
 
     return JSON_LITEX_EXPR_AST_ATTR(
         true, 0, 0);
@@ -2689,11 +2641,7 @@ static struct json_litex_expr_ast_attr_t
         struct json_litex_expr_t* expr,
         json_litex_expr_rex_index_t rex)
 {
-    struct json_litex_expr_node_t* n;
-
-    n = json_litex_expr_new_node(expr);
-    n->type = json_litex_expr_node_match_rex;
-    n->node.match_rex = rex;
+    JSON_LITEX_EXPR_GEN_NODE(match_rex, rex);
 
     return JSON_LITEX_EXPR_AST_ATTR(
         true, 0, 0);
@@ -2705,7 +2653,6 @@ static struct json_litex_expr_ast_attr_t
         struct json_litex_expr_ast_call_builtin_node_t* call)
 {
     const struct json_litex_expr_builtin_func_t* f;
-    struct json_litex_expr_node_t* n;
 
     f = JSON_LITEX_EXPR_BUILTIN_AS_CONST(
             call->builtin, func);
@@ -2721,9 +2668,8 @@ static struct json_litex_expr_ast_attr_t
                 expr, *p);
     }
 
-    n = json_litex_expr_new_node(expr);
-    n->type = json_litex_expr_node_call_builtin;
-    n->node.call_builtin = call->builtin;
+    JSON_LITEX_EXPR_GEN_NODE(
+        call_builtin, call->builtin);
 
     return JSON_LITEX_EXPR_AST_ATTR(
         f->is_bool, 0, 0);
@@ -2754,7 +2700,6 @@ static struct json_litex_expr_ast_attr_t
 {
     struct json_litex_expr_ast_node_t* t;
     struct json_litex_expr_ast_attr_t a;
-    struct json_litex_expr_node_t* n;
 
     STATIC(
         BIN_OP(eq) == 0 &&
@@ -2802,9 +2747,7 @@ static struct json_litex_expr_ast_attr_t
     json_litex_expr_backpatch_ast_attr(
             expr, &a);
 
-    n = json_litex_expr_new_node(expr);
-    n->type = json_litex_expr_node_cmp_op;
-    n->node.cmp_op = bin->op;
+    JSON_LITEX_EXPR_GEN_NODE(cmp_op, bin->op);
 
     return JSON_LITEX_EXPR_AST_ATTR(
         true, 0, 0);
@@ -2816,7 +2759,6 @@ static struct json_litex_expr_ast_attr_t
         struct json_litex_expr_ast_binary_node_t* bin)
 {
     struct json_litex_expr_ast_attr_t a, b;
-    struct json_litex_expr_node_t* n;
     json_litex_expr_jump_list_t j;
 
     ASSERT(bin->op == BIN_OP(and));
@@ -2824,9 +2766,7 @@ static struct json_litex_expr_ast_attr_t
     a = json_litex_expr_ast_gen_code_visit(
             expr, bin->left);
 
-    n = json_litex_expr_new_node(expr);
-    n->type = json_litex_expr_node_jump_false;
-
+    JSON_LITEX_EXPR_GEN_NODE(jump_false);
     j = JSON_LITEX_EXPR_LAST_AS_LIST();
 
     json_litex_expr_backpatch_jump_list(
@@ -2843,10 +2783,8 @@ static struct json_litex_expr_ast_attr_t
         expr, &a.false_list,
         j);
 
-    if (!b.is_bool) {
-        n = json_litex_expr_new_node(expr);
-        n->type = json_litex_expr_node_make_bool;
-    }
+    if (!b.is_bool)
+        JSON_LITEX_EXPR_GEN_NODE(make_bool);
 
     return JSON_LITEX_EXPR_AST_ATTR(
         true, a.false_list, b.true_list);
@@ -2858,7 +2796,6 @@ static struct json_litex_expr_ast_attr_t
         struct json_litex_expr_ast_binary_node_t* bin)
 {
     struct json_litex_expr_ast_attr_t a, b;
-    struct json_litex_expr_node_t* n;
     json_litex_expr_jump_list_t j;
 
     ASSERT(bin->op == BIN_OP(or));
@@ -2866,9 +2803,7 @@ static struct json_litex_expr_ast_attr_t
     a = json_litex_expr_ast_gen_code_visit(
             expr, bin->left);
 
-    n = json_litex_expr_new_node(expr);
-    n->type = json_litex_expr_node_jump_true;
-
+    JSON_LITEX_EXPR_GEN_NODE(jump_true);
     j = JSON_LITEX_EXPR_LAST_AS_LIST();
 
     json_litex_expr_backpatch_jump_list(
@@ -2885,10 +2820,8 @@ static struct json_litex_expr_ast_attr_t
         expr, &a.true_list,
         j);
 
-    if (!b.is_bool) {
-        n = json_litex_expr_new_node(expr);
-        n->type = json_litex_expr_node_make_bool;
-    }
+    if (!b.is_bool)
+        JSON_LITEX_EXPR_GEN_NODE(make_bool);
 
     return JSON_LITEX_EXPR_AST_ATTR(
         true, b.false_list, a.true_list);
@@ -2933,15 +2866,13 @@ static struct json_litex_expr_ast_attr_t
         struct json_litex_expr_ast_unary_node_t* not)
 {
     struct json_litex_expr_ast_attr_t a;
-    struct json_litex_expr_node_t* n;
 
     a = json_litex_expr_ast_gen_code_visit(
             expr, not->node);
     json_litex_expr_backpatch_ast_attr(
         expr, &a);
 
-    n = json_litex_expr_new_node(expr);
-    n->type = json_litex_expr_node_not_op;
+    JSON_LITEX_EXPR_GEN_NODE(not_op);
 
     return JSON_LITEX_EXPR_AST_ATTR(
         true, 0, 0);
@@ -3049,6 +2980,41 @@ static struct json_litex_expr_ast_node_t*
         json_litex_expr_ast_node_t);
 }
 
+#define JSON_LITEX_EXPR_AST_IMPL_NEW_NODE1(t) \
+    __n->type = json_litex_expr_ast_node_ ## t
+
+#define JSON_LITEX_EXPR_AST_IMPL_NEW_NODE2(t, a) \
+    JSON_LITEX_EXPR_AST_IMPL_NEW_NODE1(t);       \
+    __n->t = a
+
+#define JSON_LITEX_EXPR_AST_IMPL_NEW_NODE3_(t, a) \
+    __n->t.a
+#define JSON_LITEX_EXPR_AST_IMPL_NEW_NODE3(t, ...) \
+    JSON_LITEX_EXPR_AST_IMPL_NEW_NODE1(t);         \
+    VA_ARGS_REPEAT_ARG(;, t,                       \
+        JSON_LITEX_EXPR_AST_IMPL_NEW_NODE3_,       \
+        ## __VA_ARGS__)
+
+#define JSON_LITEX_EXPR_AST_IMPL_NEW_NODE4 \
+        JSON_LITEX_EXPR_AST_IMPL_NEW_NODE3
+
+#define JSON_LITEX_EXPR_AST_IMPL_NEW_NODE_(t, p, ...) \
+    ({                                                \
+        struct json_litex_expr_ast_node_t* __n =      \
+            json_litex_expr_ast_impl_new_node(impl);  \
+        VA_ARGS_SELECT_N(                             \
+            JSON_LITEX_EXPR_AST_IMPL_NEW_NODE,        \
+            t, ## __VA_ARGS__);                       \
+        p;                                            \
+        __n;                                          \
+    })
+#define JSON_LITEX_EXPR_AST_IMPL_NEW_NODE_POS(t, ...) \
+        JSON_LITEX_EXPR_AST_IMPL_NEW_NODE_(           \
+            t, __n->pos = *pos, ## __VA_ARGS__)
+#define JSON_LITEX_EXPR_AST_IMPL_NEW_NODE(t, ...) \
+        JSON_LITEX_EXPR_AST_IMPL_NEW_NODE_(       \
+            t, , ## __VA_ARGS__)
+
 static bool json_litex_expr_ast_impl_const_id(
     struct json_litex_expr_t* expr,
     struct json_litex_expr_ast_impl_t* impl,
@@ -3062,10 +3028,8 @@ static bool json_litex_expr_ast_impl_const_id(
                 expr, pos, val, len)))
         return false;
 
-    n = json_litex_expr_ast_impl_new_node(impl);
-    n->type = json_litex_expr_ast_node_const_id;
-    n->const_id = d;
-    n->pos = *pos;
+    n = JSON_LITEX_EXPR_AST_IMPL_NEW_NODE_POS(
+            const_id, d);
 
     JSON_LITEX_EXPR_AST_STACK_PUSH(n);
 
@@ -3080,10 +3044,8 @@ static bool json_litex_expr_ast_impl_const_num(
 {
     struct json_litex_expr_ast_node_t* n;
 
-    n = json_litex_expr_ast_impl_new_node(impl);
-    n->type = json_litex_expr_ast_node_const_num;
-    n->const_num = val;
-    n->pos = *pos;
+    n = JSON_LITEX_EXPR_AST_IMPL_NEW_NODE_POS(
+            const_num, val);
 
     JSON_LITEX_EXPR_AST_STACK_PUSH(n);
 
@@ -3098,11 +3060,9 @@ static bool json_litex_expr_ast_impl_const_str(
 {
     struct json_litex_expr_ast_node_t* n;
 
-    n = json_litex_expr_ast_impl_new_node(impl);
-    n->type = json_litex_expr_ast_node_const_str;
-    n->const_str = json_litex_expr_new_str(
-        expr, val, len);
-    n->pos = *pos;
+    n = JSON_LITEX_EXPR_AST_IMPL_NEW_NODE_POS(
+            const_str, json_litex_expr_new_str(
+                expr, val, len));
 
     JSON_LITEX_EXPR_AST_STACK_PUSH(n);
 
@@ -3117,11 +3077,9 @@ static bool json_litex_expr_ast_impl_count_str(
 {
     struct json_litex_expr_ast_node_t* n;
 
-    n = json_litex_expr_ast_impl_new_node(impl);
-    n->type = json_litex_expr_ast_node_count_str;
-    n->count_str = json_litex_expr_new_str(
-        expr, val, len);
-    n->pos = *pos;
+    n = JSON_LITEX_EXPR_AST_IMPL_NEW_NODE_POS(
+            count_str, json_litex_expr_new_str(
+                expr, val, len));
 
     JSON_LITEX_EXPR_AST_STACK_PUSH(n);
 
@@ -3142,9 +3100,8 @@ static bool json_litex_expr_ast_impl_count_rex(
             expr, pos, val, len, opts, hash, &r))
         return false;
 
-    n = json_litex_expr_ast_impl_new_node(impl);
-    n->type = json_litex_expr_ast_node_count_rex;
-    n->count_rex = r;
+    n = JSON_LITEX_EXPR_AST_IMPL_NEW_NODE(
+            count_rex, r);
 
     JSON_LITEX_EXPR_AST_STACK_PUSH(n);
 
@@ -3159,11 +3116,9 @@ static bool json_litex_expr_ast_impl_match_str(
 {
     struct json_litex_expr_ast_node_t* n;
 
-    n = json_litex_expr_ast_impl_new_node(impl);
-    n->type = json_litex_expr_ast_node_match_str;
-    n->const_str = json_litex_expr_new_str(
-        expr, val, len);
-    n->pos = *pos;
+    n = JSON_LITEX_EXPR_AST_IMPL_NEW_NODE_POS(
+            match_str, json_litex_expr_new_str(
+                expr, val, len));
 
     JSON_LITEX_EXPR_AST_STACK_PUSH(n);
 
@@ -3184,9 +3139,8 @@ static bool json_litex_expr_ast_impl_match_rex(
             expr, pos, val, len, opts, hash, &r))
         return false;
 
-    n = json_litex_expr_ast_impl_new_node(impl);
-    n->type = json_litex_expr_ast_node_match_rex;
-    n->match_rex = r;
+    n = JSON_LITEX_EXPR_AST_IMPL_NEW_NODE(
+            match_rex, r);
 
     JSON_LITEX_EXPR_AST_STACK_PUSH(n);
 
@@ -3290,11 +3244,10 @@ static bool json_litex_expr_ast_impl_call_builtin(
         JSON_LITEX_EXPR_AST_STACK_POP_N(n_args - 1);
     }
 
-    n = json_litex_expr_ast_impl_new_node(impl);
-    n->type = json_litex_expr_ast_node_call_builtin;
-    n->call_builtin.builtin = b;
-    n->call_builtin.args = a;
-    n->pos = *pos;
+    n = JSON_LITEX_EXPR_AST_IMPL_NEW_NODE_POS(
+            call_builtin,
+            builtin = b,
+            args = a);
 
     JSON_LITEX_EXPR_AST_STACK_PUSH(n);
 
@@ -3307,21 +3260,15 @@ static bool json_litex_expr_ast_impl_cmp_op(
     const struct json_text_pos_t* pos,
     enum json_litex_expr_cmp_op_t val)
 {
-    struct json_litex_expr_ast_node_t **l, *r, *n;
+    struct json_litex_expr_ast_node_t **l, *r;
 
     STATIC_AST_CMP_OP_EQ_EXPR_CMP_OP();
 
     r = JSON_LITEX_EXPR_AST_STACK_POP();
     l = JSON_LITEX_EXPR_AST_STACK_TOP_REF();
 
-    n = json_litex_expr_ast_impl_new_node(impl);
-    n->type = json_litex_expr_ast_node_bin_op;
-    n->bin_op.right = r;
-    n->bin_op.left = *l;
-    n->bin_op.op = val;
-    n->pos = *pos;
-
-    *l = n;
+    *l = JSON_LITEX_EXPR_AST_IMPL_NEW_NODE_POS(
+            bin_op, right = r, left = *l, op = val);
 
     return true;
 }
@@ -3331,16 +3278,13 @@ static bool json_litex_expr_ast_impl_not_op(
     struct json_litex_expr_ast_impl_t* impl,
     const struct json_text_pos_t* pos)
 {
-    struct json_litex_expr_ast_node_t **t, *n;
+    struct json_litex_expr_ast_node_t** t;
 
     t = JSON_LITEX_EXPR_AST_STACK_TOP_REF();
 
-    n = json_litex_expr_ast_impl_new_node(impl);
-    n->type = json_litex_expr_ast_node_not_op;
-    n->not_op.node = *t;
-    n->pos = *pos;
-
-    *t = n;
+    *t = JSON_LITEX_EXPR_AST_IMPL_NEW_NODE_POS(
+            not_op, (struct json_litex_expr_ast_unary_node_t)
+                    { .node = *t });
 
     return true;
 }
@@ -3350,19 +3294,14 @@ static bool json_litex_expr_ast_impl_and_op(
     struct json_litex_expr_ast_impl_t* impl,
     const struct json_text_pos_t* pos)
 {
-    struct json_litex_expr_ast_node_t **l, *r, *n;
+    struct json_litex_expr_ast_node_t **l, *r;
 
     r = JSON_LITEX_EXPR_AST_STACK_POP();
     l = JSON_LITEX_EXPR_AST_STACK_TOP_REF();
 
-    n = json_litex_expr_ast_impl_new_node(impl);
-    n->type = json_litex_expr_ast_node_bin_op;
-    n->bin_op.op = json_litex_expr_ast_bin_op_and;
-    n->bin_op.right = r;
-    n->bin_op.left = *l;
-    n->pos = *pos;
-
-    *l = n;
+    *l = JSON_LITEX_EXPR_AST_IMPL_NEW_NODE_POS(
+            bin_op, op = json_litex_expr_ast_bin_op_and,
+            right = r, left = *l);
 
     return true;
 }
@@ -3372,19 +3311,14 @@ static bool json_litex_expr_ast_impl_or_op(
     struct json_litex_expr_ast_impl_t* impl,
     const struct json_text_pos_t* pos)
 {
-    struct json_litex_expr_ast_node_t **l, *r, *n;
+    struct json_litex_expr_ast_node_t **l, *r;
 
     r = JSON_LITEX_EXPR_AST_STACK_POP();
     l = JSON_LITEX_EXPR_AST_STACK_TOP_REF();
 
-    n = json_litex_expr_ast_impl_new_node(impl);
-    n->type = json_litex_expr_ast_node_bin_op;
-    n->bin_op.op = json_litex_expr_ast_bin_op_or;
-    n->bin_op.right = r;
-    n->bin_op.left = *l;
-    n->pos = *pos;
-
-    *l = n;
+    *l = JSON_LITEX_EXPR_AST_IMPL_NEW_NODE_POS(
+            bin_op, op = json_litex_expr_ast_bin_op_or,
+            right = r, left = *l);
 
     return true;
 }
