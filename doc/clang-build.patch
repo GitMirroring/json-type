@@ -88,7 +88,7 @@
      PRINTF(1)
 --- lib/json-litex.c
 +++ lib/json-litex.c
-@@ -2781,9 +2781,12 @@
+@@ -2757,9 +2757,12 @@
          t = bin->right;
          bin->right = bin->left;
          bin->left = t;
@@ -101,29 +101,30 @@
      }
  
      a = json_litex_expr_ast_gen_code_visit(
-@@ -2798,7 +2801,10 @@
+@@ -2772,7 +2775,10 @@
+     json_litex_expr_backpatch_ast_attr(
+             expr, &a);
  
-     n = json_litex_expr_new_node(expr);
-     n->type = json_litex_expr_node_cmp_op;
 +#pragma GCC diagnostic push
 +#pragma GCC diagnostic ignored "-Wenum-conversion"
-     n->node.cmp_op = bin->op;
+     JSON_LITEX_EXPR_GEN_NODE(cmp_op, bin->op);
 +#pragma GCC diagnostic pop
  
      return JSON_LITEX_EXPR_AST_ATTR(
          true, 0, 0);
-@@ -3312,7 +3318,10 @@
-     n->type = json_litex_expr_ast_node_bin_op;
-     n->bin_op.right = r;
-     n->bin_op.left = *l;
+@@ -3292,8 +3298,11 @@
+     r = JSON_LITEX_EXPR_AST_STACK_POP();
+     l = JSON_LITEX_EXPR_AST_STACK_TOP_REF();
+ 
 +#pragma GCC diagnostic push
 +#pragma GCC diagnostic ignored "-Wenum-conversion"
-     n->bin_op.op = val;
+     *l = JSON_LITEX_EXPR_AST_IMPL_NEW_NODE_POS(
+             bin_op, right = r, left = *l, op = val);
 +#pragma GCC diagnostic pop
-     n->pos = *pos;
  
-     *l = n;
-@@ -7134,7 +7143,10 @@
+     return true;
+ }
+@@ -7193,7 +7202,10 @@
           json_litex_print_repr_opts_quotes + 0 ==
              pretty_print_repr_print_quotes);
  
@@ -134,7 +135,7 @@
  }
  
  union json_litex_node_pack_t
-@@ -10588,8 +10600,11 @@
+@@ -10647,8 +10659,11 @@
          SHR_ERR(wrong_lib_version) ==
          DYN_ERR(wrong_lib_version) + 1);
  
