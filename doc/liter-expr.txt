@@ -162,6 +162,9 @@ about using 'test-expr'. Here are couple of simple 'test-expr' command lines:
   $ test-expr 'num' 123456789012345678901234567890
   1
 
+  $ test-expr 'float' 123456789012345678901234567890
+  1
+
   $ test-expr 'uint(64)' 123456789012345678901234567890
   0
 
@@ -591,6 +594,13 @@ return a boolean value, excepting the function 'len', which produces a number.
      len           function()          gets the length of the JSON literal
                                        if that is a number or a string;
                                        otherwise produces an error
+    ------------  ------------------  ---------------------------------------
+     float,        function()          true iff the JSON literal is a number
+     double,                           or a string that represents a decimal
+     ldouble                           floating-point number which is parsed
+                                       successfully and completely by the C
+                                       library function 'strtof', 'strtod'
+                                       and, respectively, 'strtold'
     ------------  ------------------  ---------------------------------------
      int           function(number)    the argument is allowed to be either
                                        8, 16, 32 or 64; returns true iff
