@@ -10404,10 +10404,10 @@ static const struct json_litex_def_t*
 
     ASSERT(lib->def == NULL);
 
-    if (impl->stack == NULL)
-        impl->stack = json_litex_lib_stack_create(
-            lib->sizes.ast.obj.stack_max,
-            lib->sizes.ast.obj.stack_init);
+    ASSERT(impl->stack == NULL);
+    impl->stack = json_litex_lib_stack_create(
+        lib->sizes.ast.obj.stack_max,
+        lib->sizes.ast.obj.stack_init);
 
     if (!json_litex_lib_text_validate_base(
             lib, impl, false))
@@ -10425,18 +10425,18 @@ static const struct json_litex_def_t*
         "top element is not 'node'");
     impl->def.node = n;
 
-    if (impl->expr == NULL)
-        impl->expr = json_litex_expr_create(
-              lib->opts.expr,
-              JSON_LITEX_GEN_ATTR_OPTS_IS(flat_expr_impl)
-            ? json_litex_expr_flat_impl_type
-            : json_litex_expr_ast_impl_type,
-             &lib->sizes.expr,
-             (json_litex_expr_alloc_func_t)
-              json_litex_lib_allocate,
-             (json_litex_expr_dealloc_func_t)
-              json_litex_lib_deallocate,
-              lib);
+    ASSERT(impl->expr == NULL);
+    impl->expr = json_litex_expr_create(
+          lib->opts.expr,
+          JSON_LITEX_GEN_ATTR_OPTS_IS(flat_expr_impl)
+        ? json_litex_expr_flat_impl_type
+        : json_litex_expr_ast_impl_type,
+         &lib->sizes.expr,
+         (json_litex_expr_alloc_func_t)
+          json_litex_lib_allocate,
+         (json_litex_expr_dealloc_func_t)
+          json_litex_lib_deallocate,
+          lib);
 
     if (json_litex_lib_gen_def_attrs(lib, &impl->def)) {
         impl->def.rexes = json_litex_expr_get_rexes(

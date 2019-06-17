@@ -8983,10 +8983,10 @@ static const struct json_type_def_t*
 
     ASSERT(lib->def == NULL);
 
-    if (impl->stack == NULL)
-        impl->stack = json_type_lib_stack_create(
-            lib->sizes.ast.obj.stack_max,
-            lib->sizes.ast.obj.stack_init);
+    ASSERT(impl->stack == NULL);
+    impl->stack = json_type_lib_stack_create(
+        lib->sizes.ast.obj.stack_max,
+        lib->sizes.ast.obj.stack_init);
 
     if (!json_type_lib_text_validate_base(lib, impl, false))
         goto done;
