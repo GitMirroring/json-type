@@ -120,7 +120,7 @@ enum { debug_bits = 4 };
 #define VERSION VERSION_ID(JSON_LITEX)
 
 static const char program[] = STRINGIFY(PROGRAM);
-static const char verdate[] = STRINGIFY(VERSION) " -- 2019-03-06 12:00"; // $ date +'%F %R'
+static const char verdate[] = STRINGIFY(VERSION) " -- 2019-06-17 08:55"; // $ date +'%F %R'
 
 static const char license[] =
 "Copyright (C) 2016, 2017, 2018, 2019  Stefan Vargyas.\n"
