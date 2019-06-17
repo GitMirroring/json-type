@@ -17,7 +17,7 @@ along with Json-Type.  If not, see <http://www.gnu.org/licenses/>.
 
 --------------------------------------------------------------------------------
 
-Building Json-Type With Clang
+Building Json-Type with Clang
 =============================
 
 Although Clang compiler aims to be a drop-in replacement of GCC, Json-Type would
@@ -118,7 +118,7 @@ Finally, testing Json-Type should also succeed (i.e. none of the tests fails):
   test cases failed: 0
 
 If one needs using the optional component Json-Litex, then building it should
-also succedd cleanly:
+also succeed cleanly:
 
   $ make litex PCRE2_HOME=... GCC=clang
 
