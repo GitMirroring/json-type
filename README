@@ -151,7 +151,7 @@ The main test script 'test/test.sh' invokes each of the shell scripts of form
 scripts placed in the sub-directories of 'test'. These scripts are bash scripts
 which depend upon a handful of power-tools commonly found on every GNU/Linux
 installation.  The 'test' directory contains also the source files from which
-the test bash scripts were generated: the files 'test/test-*.txt'.
+the test bash scripts were generated: the files 'test/test-json-!(litex*).txt'.
 
 Upon running 'test/test.sh', the output obtained from the shell script would
 be a long series of lines of the kind:
