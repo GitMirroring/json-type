@@ -110,6 +110,54 @@
         VA_ARGS_APPLY_NTH_N,        \
         s, m, __VA_ARGS__)
 
+#define VA_ARGS_APPLY_ARG_NTH(x, m, n, ...) \
+    VA_ARGS_APPLY(m, x, VA_ARGS_SELECT(n, __VA_ARGS__))
+
+#define VA_ARGS_REPEAT_ARG_0(a, s, x, m, ...)
+#define VA_ARGS_REPEAT_ARG_1(a, s, x, m, ...) \
+    VA_ARGS_REPEAT_ARG_0(a, s, x, m, __VA_ARGS__) a(x, m, 0, __VA_ARGS__)
+#define VA_ARGS_REPEAT_ARG_2(a, s, x, m, ...) \
+    VA_ARGS_REPEAT_ARG_1(a, s, x, m, __VA_ARGS__) s a(x, m, 1, __VA_ARGS__)
+#define VA_ARGS_REPEAT_ARG_3(a, s, x, m, ...) \
+    VA_ARGS_REPEAT_ARG_2(a, s, x, m, __VA_ARGS__) s a(x, m, 2, __VA_ARGS__)
+#define VA_ARGS_REPEAT_ARG_4(a, s, x, m, ...) \
+    VA_ARGS_REPEAT_ARG_3(a, s, x, m, __VA_ARGS__) s a(x, m, 3, __VA_ARGS__)
+#define VA_ARGS_REPEAT_ARG_5(a, s, x, m, ...) \
+    VA_ARGS_REPEAT_ARG_4(a, s, x, m, __VA_ARGS__) s a(x, m, 4, __VA_ARGS__)
+#define VA_ARGS_REPEAT_ARG_6(a, s, x, m, ...) \
+    VA_ARGS_REPEAT_ARG_5(a, s, x, m, __VA_ARGS__) s a(x, m, 5, __VA_ARGS__)
+#define VA_ARGS_REPEAT_ARG_7(a, s, x, m, ...) \
+    VA_ARGS_REPEAT_ARG_6(a, s, x, m, __VA_ARGS__) s a(x, m, 6, __VA_ARGS__)
+#define VA_ARGS_REPEAT_ARG_8(a, s, x, m, ...) \
+    VA_ARGS_REPEAT_ARG_7(a, s, x, m, __VA_ARGS__) s a(x, m, 7, __VA_ARGS__)
+#define VA_ARGS_REPEAT_ARG_9(a, s, x, m, ...) \
+    VA_ARGS_REPEAT_ARG_8(a, s, x, m, __VA_ARGS__) s a(x, m, 8, __VA_ARGS__)
+#define VA_ARGS_REPEAT_ARG_10(a, s, x, m, ...) \
+    VA_ARGS_REPEAT_ARG_9(a, s, x, m, __VA_ARGS__) s a(x, m, 9, __VA_ARGS__)
+#define VA_ARGS_REPEAT_ARG_11(a, s, x, m, ...) \
+    VA_ARGS_REPEAT_ARG_10(a, s, x, m, __VA_ARGS__) s a(x, m, 10, __VA_ARGS__)
+#define VA_ARGS_REPEAT_ARG_12(a, s, x, m, ...) \
+    VA_ARGS_REPEAT_ARG_11(a, s, x, m, __VA_ARGS__) s a(x, m, 11, __VA_ARGS__)
+#define VA_ARGS_REPEAT_ARG_13(a, s, x, m, ...) \
+    VA_ARGS_REPEAT_ARG_12(a, s, x, m, __VA_ARGS__) s a(x, m, 12, __VA_ARGS__)
+#define VA_ARGS_REPEAT_ARG_14(a, s, x, m, ...) \
+    VA_ARGS_REPEAT_ARG_13(a, s, x, m, __VA_ARGS__) s a(x, m, 13, __VA_ARGS__)
+#define VA_ARGS_REPEAT_ARG_15(a, s, x, m, ...) \
+    VA_ARGS_REPEAT_ARG_14(a, s, x, m, __VA_ARGS__) s a(x, m, 14, __VA_ARGS__)
+#define VA_ARGS_REPEAT_ARG_16(a, s, x, m, ...) \
+    VA_ARGS_REPEAT_ARG_15(a, s, x, m, __VA_ARGS__) s a(x, m, 15, __VA_ARGS__)
+
+#define VA_ARGS_REPEAT_ARG__(n, a, s, x, m, ...) \
+    VA_ARGS_REPEAT_ARG_ ## n(a, s, x, m, __VA_ARGS__)
+#define VA_ARGS_REPEAT_ARG_(n, a, s, x, m, ...) \
+    VA_ARGS_REPEAT_ARG__(n, a, s, x, m, __VA_ARGS__)
+
+#define VA_ARGS_REPEAT_ARG(s, x, m, ...) \
+    VA_ARGS_REPEAT_ARG_(                 \
+        VA_ARGS_NARGS(__VA_ARGS__),      \
+        VA_ARGS_APPLY_ARG_NTH,           \
+        s, x, m, __VA_ARGS__)
+
 #define VA_ARGS_IS_EMPTY(...) \
     VA_ARGS_SELECT_16(_, ## __VA_ARGS__, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
 
@@ -125,5 +173,14 @@
         VA_ARGS_IS_EMPTY(__VA_ARGS__),       \
         e, VA_ARGS_REPEAT_N(                 \
             s, m, ## __VA_ARGS__) )
+
+#define VA_ARGS_SELECT_N__(n, m, ...) \
+    m ## n(__VA_ARGS__)
+#define VA_ARGS_SELECT_N_(n, m, ...) \
+    VA_ARGS_SELECT_N__(n, m, __VA_ARGS__)
+#define VA_ARGS_SELECT_N(m, ...)    \
+    VA_ARGS_SELECT_N_(              \
+        VA_ARGS_NARGS(__VA_ARGS__), \
+        m, ## __VA_ARGS__)
 
 
