@@ -1,5 +1,23 @@
 --------------------------------------------------------------------------------
 
+Released Json-Type v0.12.3
+
+Mon Jun 17 14:55:57 EEST 2019
+
+Work done in the back-end libraries:
+
+* added the builtin functions 'float', 'double' and 'ldouble' to Json-Litex;
+* some code refactoring.
+
+Current version numbers:
+
+- json:           0.9.1;
+- json.so:        0.12.3;
+- filter library: 0.1.0;
+- json-litex.so:  0.1.3.
+
+--------------------------------------------------------------------------------
+
 Released Json-Type v0.12.2
 
 Sat Mar  9 11:38:04 EET 2019
