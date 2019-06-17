@@ -92,7 +92,7 @@ enum json_code_point_type_t json_encode_utf8(
     else
     if (c < 0x800u) {
         *p ++ = (uchar_t) ((c >> 6) | 0xc0u);
-        *p ++ = (uchar_t) ((c & 0x3f) | 0x80u);
+        *p ++ = (uchar_t) ((c & 0x3fu) | 0x80u);
     }
     else {
         *p ++ = (uchar_t) ((c >> 12) | 0xe0u);
