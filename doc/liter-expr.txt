@@ -159,10 +159,10 @@ about using 'test-expr'. Here are couple of simple 'test-expr' command lines:
   $ test-expr 'num' '"bar"'
   0
 
-  $ test-expr 'num' 012345678901234567890123456789
+  $ test-expr 'num' 123456789012345678901234567890
   1
 
-  $ test-expr 'uint(64)' 012345678901234567890123456789
+  $ test-expr 'uint(64)' 123456789012345678901234567890
   0
 
   $ test-expr '/^a+b+$/ && #`a` < #`b`' '"ab"'
