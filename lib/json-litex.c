@@ -5959,8 +5959,8 @@ static bool json_litex_expr_builtin_func_uint(
     return JSON_LITEX_EXPR_BUILTIN_FUNC_UINT(a->num);
 }
 
-// $ adjust-func() { ssed -R '1s/^const\s+char\s*\*\s*([a-z0-9_]+\()/static const char*\n\t\1\n\t\t/'; }
-// $ cut -d $'\t' -f1 time-zones.txt|gen-func -f json_litex_expr_parse_time_zone -r- -m-|adjust-func
+// $ adjust-func() { ssed -nR '1s/^(const\s+char\s*\*)\s*([a-z0-9_]+\()/static \1\n\t\2\n\t\t/;s/(return\s+)("[A-Z]+");$/\1p; \/\/ \2/;H;$!b;g;s/^\n//;s/\s+\&\&\s+\*p == 0//g;s/\n\s+if \(\*p == 0\)\n\s(\s*return)/\n\1/g;s/(\n\s+return)([^\n]+)\1 NULL;/\1\2/g;p'; }
+// $ cut -d $'\t' -f1 time-zones.txt|gen-func -f json_litex_expr_parse_time_zone -r- -s|adjust-func
 
 static const char*
     json_litex_expr_parse_time_zone(
