@@ -17,11 +17,12 @@
 # 
 --- lib/Makefile
 +++ lib/Makefile
-@@ -21,6 +21,8 @@
+@@ -21,6 +21,9 @@
  
  GCC_STD := gnu99
  CFLAGS := -Wall -Wextra \
 +          -Wno-gnu-designator \
++          -Wno-unused-local-typedef \
 +          -Wno-tautological-constant-out-of-range-compare \
            -std=${GCC_STD} -g -I. -I.. \
            -fPIC -fvisibility=hidden \
@@ -48,11 +49,12 @@
  #define BIT_SET_INIT_AUTO(v)                \
 --- lib/bit-set.mk
 +++ lib/bit-set.mk
-@@ -19,6 +19,8 @@
+@@ -19,6 +19,9 @@
  
  GCC_STD := gnu99
  CFLAGS := -Wall -Wextra \
 +          -Wno-gnu-designator \
++          -Wno-unused-local-typedef \
 +          -Wno-tautological-constant-out-of-range-compare \
            -std=${GCC_STD} -g -I. -I.. \
            -fdata-sections -ffunction-sections -Wl,--gc-sections \
@@ -88,7 +90,7 @@
      PRINTF(1)
 --- lib/json-litex.c
 +++ lib/json-litex.c
-@@ -2757,9 +2757,12 @@
+@@ -2758,9 +2758,12 @@
          t = bin->right;
          bin->right = bin->left;
          bin->left = t;
@@ -101,7 +103,7 @@
      }
  
      a = json_litex_expr_ast_gen_code_visit(
-@@ -2772,7 +2775,10 @@
+@@ -2773,7 +2776,10 @@
      json_litex_expr_backpatch_ast_attr(
              expr, &a);
  
@@ -112,7 +114,7 @@
  
      return JSON_LITEX_EXPR_AST_ATTR(
          true, 0, 0);
-@@ -3292,8 +3298,11 @@
+@@ -3293,8 +3299,11 @@
      r = JSON_LITEX_EXPR_AST_STACK_POP();
      l = JSON_LITEX_EXPR_AST_STACK_TOP_REF();
  
@@ -124,7 +126,7 @@
  
      return true;
  }
-@@ -7193,7 +7202,10 @@
+@@ -7172,7 +7181,10 @@
           json_litex_print_repr_opts_quotes + 0 ==
              pretty_print_repr_print_quotes);
  
@@ -135,7 +137,7 @@
  }
  
  union json_litex_node_pack_t
-@@ -10647,8 +10659,11 @@
+@@ -10624,8 +10636,11 @@
          SHR_ERR(wrong_lib_version) ==
          DYN_ERR(wrong_lib_version) + 1);
  
@@ -149,17 +151,18 @@
          ASSERT(error->sym < 2);
 --- lib/json-litex.mk
 +++ lib/json-litex.mk
-@@ -37,6 +37,7 @@
+@@ -37,6 +37,8 @@
  
  GCC_STD := gnu99
  CFLAGS := -Wall -Wextra \
++          -Wno-unused-local-typedef \
 +          -Wno-tautological-constant-out-of-range-compare \
            -std=${GCC_STD} -g -I. -I.. -I${PCRE2_INCLUDE} \
            -fPIC -fvisibility=hidden -shared -fdata-sections -ffunction-sections \
            -Wl,--gc-sections -Wl,--entry=json_litex_filter_main \
 --- lib/json-type.c
 +++ lib/json-type.c
-@@ -6805,7 +6805,10 @@
+@@ -6794,7 +6794,10 @@
          json_type_any_array_type + 0 ==
          json_type_ruler_basic_array_type);
  
@@ -170,7 +173,7 @@
  
      JSON_TYPE_LIB_STACK_PUSH_NODE(n);
  }
-@@ -9141,8 +9144,11 @@
+@@ -9130,8 +9133,11 @@
          SHR_ERR(wrong_lib_version) ==
          DYN_ERR(wrong_lib_version) + 1);
  
@@ -184,32 +187,68 @@
          ASSERT(error->sym < 2);
 --- lib/test-common.mk
 +++ lib/test-common.mk
-@@ -25,6 +25,8 @@
+@@ -25,6 +25,9 @@
  
  GCC_STD := gnu99
  CFLAGS := -Wall -Wextra \
 +          -Wno-gnu-designator \
++          -Wno-unused-local-typedef \
 +          -Wno-tautological-constant-out-of-range-compare \
            -std=${GCC_STD} -g -I. -I.. \
            -fdata-sections -ffunction-sections -Wl,--gc-sections \
            -fPIC -fvisibility=hidden \
 --- lib/test-filter.mk
 +++ lib/test-filter.mk
-@@ -19,6 +19,7 @@
+@@ -19,6 +19,8 @@
  
  GCC_STD := gnu99
  CFLAGS := -Wall -Wextra \
++          -Wno-unused-local-typedef \
 +          -Wno-tautological-constant-out-of-range-compare \
            -std=${GCC_STD} -g -I. -I.. \
            -fPIC -fvisibility=hidden -shared \
            -fdata-sections -ffunction-sections -Wl,--gc-sections \
+@@ -33,6 +35,9 @@
+ DEP  := test-filter
+ BIN  := ${PROGRAM}
+ 
+-include common.mk
++ifdef SANITIZE
++override undefine SANITIZE
++endif
+ 
++include common.mk
+ 
+--- lib/test-litex.mk
++++ lib/test-litex.mk
+@@ -42,6 +42,8 @@
+ GCC := gcc
+ GCC_STD := gnu99
+ CFLAGS := -Wall -Wextra \
++          -Wno-unused-local-typedef \
++          -Wno-tautological-constant-out-of-range-compare \
+           -std=${GCC_STD} -I. -I.. \
+           -fPIC -fvisibility=hidden -g -shared \
+           -fdata-sections -ffunction-sections -Wl,--gc-sections \
+--- lib/test-type.mk
++++ lib/test-type.mk
+@@ -24,6 +24,8 @@
+ GCC := gcc
+ GCC_STD := gnu99
+ CFLAGS := -Wall -Wextra \
++          -Wno-unused-local-typedef \
++          -Wno-tautological-constant-out-of-range-compare \
+           -std=${GCC_STD} -I. -I.. \
+           -fPIC -fvisibility=hidden -g -shared \
+           -fdata-sections -ffunction-sections -Wl,--gc-sections \
 --- src/Makefile
 +++ src/Makefile
-@@ -22,6 +22,8 @@
+@@ -22,6 +22,9 @@
  
  GCC_STD := gnu99
  CFLAGS := -Wall -Wextra \
 +          -Wno-gnu-designator \
++          -Wno-unused-local-typedef \
 +          -Wno-tautological-constant-out-of-range-compare \
            -std=${GCC_STD} -g -I.. -I. \
            -DPROGRAM=${PROGRAM} \
