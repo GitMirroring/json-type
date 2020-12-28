@@ -340,12 +340,14 @@ enum json_litex_expr_builtin_func_arg_type_t
     json_litex_expr_builtin_func_arg_str
 };
 
-#define JSON_LITEX_EXPR_BUILTIN_FUNC_ARG_IS(a, n, k) \
+#define JSON_LITEX_EXPR_BUILTIN_FUNC_ARG_IS(f, k, n) \
     ({                                               \
         ASSERT(k < SIZE_BIT);                        \
         STATIC(TYPEOF_IS_SIZET(k));                  \
-        (((size_t) json_litex_expr_builtin_func_arg_ \
-            ## n) << k) == ((SZ(1) << k) & (a));     \
+        STATIC(TYPEOF_IS(f, const struct             \
+            json_litex_expr_builtin_func_t*));       \
+        json_litex_expr_builtin_func_arg_ ## n ==    \
+            (((f)->args >> k) & SZ(1));              \
     })
 
 struct json_litex_expr_builtin_func_t
@@ -2285,7 +2287,7 @@ static bool json_litex_expr_flat_impl_call_builtin(
                  const_num:
             CASE(const_num):
                 if (!JSON_LITEX_EXPR_BUILTIN_FUNC_ARG_IS(
-                        f->args, num, k)) {
+                        f, k, num)) {
                     struct json_litex_expr_flat_attr_t* a =
                         JSON_LITEX_EXPR_FLAT_STACK_TOP_N_REF(
                             (n_args - 1) - k);
@@ -2297,7 +2299,7 @@ static bool json_litex_expr_flat_impl_call_builtin(
                  const_str:
             CASE(const_str):
                 if (!JSON_LITEX_EXPR_BUILTIN_FUNC_ARG_IS(
-                        f->args, str, k)) {
+                        f, k, str)) {
                     struct json_litex_expr_flat_attr_t* a =
                         JSON_LITEX_EXPR_FLAT_STACK_TOP_N_REF(
                             (n_args - 1) - k);
@@ -3235,7 +3237,7 @@ static bool json_litex_expr_ast_impl_call_builtin(
                  const_num:
             CASE(const_num):
                 if (!JSON_LITEX_EXPR_BUILTIN_FUNC_ARG_IS(
-                        f->args, num, k))
+                        f, k, num))
                     return JSON_LITEX_EXPR_BUILTIN_FUNC_ERROR(
                         b, arg_type, p->pos, k);
                 break;
@@ -3243,7 +3245,7 @@ static bool json_litex_expr_ast_impl_call_builtin(
                  const_str:
             CASE(const_str):
                 if (!JSON_LITEX_EXPR_BUILTIN_FUNC_ARG_IS(
-                        f->args, str, k))
+                        f, k, str))
                     return JSON_LITEX_EXPR_BUILTIN_FUNC_ERROR(
                         b, arg_type, p->pos, k);
                 break;
@@ -3820,9 +3822,9 @@ static void json_litex_expr_print_error_desc(
 
         fprintf(file, "builtin function '%s': "
             "arg #%zu type mismatch: expected a %s", b->name, k + 1,
-              JSON_LITEX_EXPR_BUILTIN_FUNC_ARG_IS(f->args, num, k)
+              JSON_LITEX_EXPR_BUILTIN_FUNC_ARG_IS(f, k, num)
             ? "number"
-            : JSON_LITEX_EXPR_BUILTIN_FUNC_ARG_IS(f->args, str, k)
+            : JSON_LITEX_EXPR_BUILTIN_FUNC_ARG_IS(f, k, str)
             ? "string"
             : ({ ASSERT(false); "???"; }));
         break;
