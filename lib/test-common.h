@@ -31,7 +31,7 @@ void error(const char* fmt, ...)
     PRINTF(1)
     NORETURN;
 
-typedef bool (*options_done_func_t)(void*,
+typedef void (*options_done_func_t)(void*,
     size_t);
 typedef bool (*options_parse_func_t)(void*,
     int, const char*);
