@@ -1141,7 +1141,6 @@ static const struct json_litex_expr_def_t*
             compiler->expr,
             PTR_UCHAR_CAST_CONST(
                 compiler->opt->expr),
-            strlen(compiler->opt->expr),
             &p, 1, &d)) {
         expr_compiler_print_error_desc(
             compiler);

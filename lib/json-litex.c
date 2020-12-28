@@ -960,7 +960,6 @@ struct json_litex_expr_t
     pcre2_general_context*                pcre2_gc;
     pcre2_compile_context*                pcre2_cc;
     struct json_litex_expr_impl_t         impl;
-    struct json_litex_expr_range_t        input;
     const uchar_t*                        input_ptr;
     struct json_text_pos_t                input_pos;
     json_litex_expr_update_pos_func_t     update_pos;
@@ -3728,7 +3727,6 @@ static void json_litex_expr_clear(
     json_litex_expr_nodes_vector_clear(
         &expr->nodes);
 
-    JSON_LITEX_EXPR_CLEAR(input);
     JSON_LITEX_EXPR_CLEAR(input_ptr);
     JSON_LITEX_EXPR_CLEAR(input_pos);
     JSON_LITEX_EXPR_CLEAR(update_pos);
@@ -3920,26 +3918,18 @@ static bool json_litex_expr_next_token(
     const uchar_t* p;
     size_t t, n = 0;
 
-    ASSERT(
-        expr->input_ptr <=
-        expr->input.end);
-
-    for (p = expr->input_ptr;
-         p < expr->input.end;
-         p ++,
-         n ++) {
-        if (!ISASCII(*p) ||
-            !ISSPACE(*p))
-            break;
-
+    p = expr->input_ptr;
+    while (ISSPACE(*p)) {
         if (!expr->is_raw)
             n += escapes[*p];
+        p ++;
+        n ++;
     }
 
     expr->update_pos(expr, n);
     expr->input_ptr = p;
 
-    if (p >= expr->input.end) {
+    if (*p == 0) {
         expr->token.type = TOK(eos);
         expr->token.lexeme = RANGE(p, p);
         expr->token.pos = expr->input_pos;
@@ -3960,27 +3950,27 @@ static bool json_litex_expr_next_token(
         case TOK(or):
         case TOK(and):
         case TOK(eq):
-            if (q >= expr->input.end || *q != *p)
+            if (*q != *p)
                 return ERROR(invalid_operator);
             q ++;
             break;
 
         case TOK(not):
-            if (q < expr->input.end && *q == '=') {
+            if (*q == '=') {
                 t = TOK(ne);
                 q ++;
             }
             break;
 
         case TOK(lt):
-            if (q < expr->input.end && *q == '=') {
+            if (*q == '=') {
                 t = TOK(le);
                 q ++;
             }
             break;
 
         case TOK(gt):
-            if (q < expr->input.end && *q == '=') {
+            if (*q == '=') {
                 t = TOK(ge);
                 q ++;
             }
@@ -4005,15 +3995,12 @@ static bool json_litex_expr_next_token(
             if (t == TOK(rex))
                 FNV_HASH_INIT(h);
 
-            while (q < expr->input.end) {
+            while (*q) {
                 if (!expr->is_raw && ISASCII(*q))
                     n += escapes[*q];
 
                 if (*q == c) {
-                    const uchar_t* r = q + 1;
-
-                    if (r >= expr->input.end ||
-                        *r != c)
+                    if (q[1] != c)
                         break;
                     if (t == TOK(rex))
                         FNV_HASH_ADD(h, *q);
@@ -4027,7 +4014,7 @@ static bool json_litex_expr_next_token(
             }
             d = PTR_DIFF(q, p);
 
-            if (q >= expr->input.end) {
+            if (*q == 0) {
                 ASSERT_SIZE_ADD_NO_OVERFLOW(
                     d, n);
                 return ERROR_POS(
@@ -4040,23 +4027,6 @@ static bool json_litex_expr_next_token(
                     ? ERROR(empty_string)
                     : ERROR(empty_regex);
 
-            // stev: an important general assuption
-            // about litex strings and regexes: they
-            // aren't supposed to contain NUL chars:
-#if 0
-            // stev: no need to generate an error:
-            // (1) normal JSON strings contain NUL
-            // chars in escaped form '\u0000' only;
-            // but JSON parser's config parameter
-            // 'json_disallow_unicode_esc_config'
-            // was already enabled below;
-            // (2) raw JSON strings cannot contain
-            // NUL chars by definition (see source
-            // file 'lib/json.c')
-            if ((r = memchr(p, 0, d)))
-                return ERROR_POS(embedded_null, r);
-#endif
-
             ASSERT(*q == c);
             q ++;
 
@@ -4064,8 +4034,7 @@ static bool json_litex_expr_next_token(
                 const uchar_t* r = q;
                 size_t o = 0;
 
-                while (q < expr->input.end &&
-                       ISALPHA(*q)) {
+                while (ISALPHA(*q)) {
                     size_t b = opts[*q];
 
                     if (b == 0) {
@@ -4449,30 +4418,38 @@ static void json_litex_expr_update_pos(
     expr->input_pos.col += len;
 }
 
+// stev: an important general assumption
+// about litex expressions: these aren't
+// supposed to contain NUL chars:
+// (1) normal JSON strings contain NUL
+// chars in escaped form '\u0000' only;
+// but JSON parser's config parameter
+// 'json_disallow_unicode_esc_config'
+// was already enabled below;
+// (2) raw JSON strings cannot contain
+// NUL chars by definition (see source
+// file 'lib/json.c')
+
 static bool json_litex_expr_compile(
-    struct json_litex_expr_t* expr,
-    const uchar_t* text, size_t len,
+    struct json_litex_expr_t* expr, const uchar_t* text,
     const struct json_text_pos_t* pos, size_t offset,
     const struct json_litex_expr_def_t** result)
 {
     ASSERT(text != NULL);
     ASSERT(offset > 0);
-    ASSERT(len > 0);
+    ASSERT(*text);
 
 #ifdef JSON_DEBUG
     PRINT_DEBUG_BEGIN_COND(> 1, "expr=");
     pretty_print_string(
-        stderr, text, len,
+        stderr, text, strulen(text),
         pretty_print_string_quotes);
     PRINT_DEBUG_END();
 #endif
 
     json_litex_expr_clear(expr);
 
-    expr->input_ptr =
-    expr->input.beg =
-    expr->input.end = text;
-    expr->input.end += len;
+    expr->input_ptr = text;
     expr->input_pos = *pos;
 
     // stev: account for string
@@ -10157,21 +10134,16 @@ static bool json_litex_lib_gen_string_attrs(
 {
     struct json_litex_lib_text_impl_t* impl;
     const struct json_litex_node_t* p;
-    const uchar_t* s;
-    size_t l, o;
 
     impl = JSON_LITEX_LIB_IMPL_AS(text);
-
     p = JSON_LITEX_TO_NODE_CONST(string, string);
-    s = string->val;
-    l = strulen(s);
-
-    // stev: raw strings begin with 'r"' DELIM '('
-    o = string->delim != NULL
-        ? strulen(string->delim) + 3 : 1;
 
     if (!json_litex_expr_compile(
-            impl->expr, s, l, &p->pos, o, result))
+            impl->expr, string->val, &p->pos,
+            // stev: raw strings begin with 'r"' DELIM '('
+            string->delim != NULL
+            ? strulen(string->delim) + 3 : 1,
+            result))
         return JSON_LITEX_LIB_EXPR_ERROR();
 
     return true;
