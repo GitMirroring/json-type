@@ -199,13 +199,10 @@ struct json_token_literal_part_t
 enum json_token_number_state_t
 {
     json_token_number_start_state,
-    json_token_number_integer_state,
-    json_token_number_integer2_state,
     json_token_number_fractional_state,
-    json_token_number_fractional2_state,
     json_token_number_exponent_state,
     json_token_number_exponent2_state,
-    json_token_number_exponent3_state,
+    json_token_number_digits_state,
     json_token_number_digitsn_state,
     json_token_number_digits2_state,
     json_token_number_digits2n_state,
@@ -224,13 +221,10 @@ static const char* json_token_number_state_get_name(
 {
     static const char* const names[] = {
         CASE_STATE(start),
-        CASE_STATE(integer),
-        CASE_STATE(integer2),
         CASE_STATE(fractional),
-        CASE_STATE(fractional2),
         CASE_STATE(exponent),
         CASE_STATE(exponent2),
-        CASE_STATE(exponent3),
+        CASE_STATE(digits),
         CASE_STATE(digitsn),
         CASE_STATE(digits2),
         CASE_STATE(digits2n),
@@ -803,17 +797,12 @@ static bool json_parse_number_token(
         case JSON_NUM_STATE(start):
             ASSERT(muf->len == 0);
             ASSERT(ch == '-' || IS_DIGIT(ch));
-
-            part->state = JSON_NUM_STATE(integer);
-            goto next_state;
-
-        case JSON_NUM_STATE(integer):
-            part->state = JSON_NUM_STATE(integer2);
+            part->state = JSON_NUM_STATE(digits);
             if (ch != '-')
                 goto next_state;
             break;
 
-        case JSON_NUM_STATE(integer2):
+        case JSON_NUM_STATE(digits):
             if (!IS_DIGIT(ch)) {
                 part->state = JSON_NUM_STATE(error);
                 goto loop_out;
@@ -859,38 +848,22 @@ static bool json_parse_number_token(
             break;
 
         case JSON_NUM_STATE(fractional):
-            part->state = ch == '.'
-                ? JSON_NUM_STATE(fractional2)
-                : JSON_NUM_STATE(exponent);
-            goto next_state;
-
-        case JSON_NUM_STATE(fractional2):
             if (ch != '.') {
-                part->state = JSON_NUM_STATE(error);
-                goto loop_out;
+                part->state = JSON_NUM_STATE(exponent);
+                goto next_state;
             }
             part->state = JSON_NUM_STATE(digits2);
             break;
 
         case JSON_NUM_STATE(exponent):
-            if (ch == 'e' || ch == 'E') {
-                part->state = JSON_NUM_STATE(exponent2);
-                goto next_state;
-            }
-            else {
+            if (ch != 'e' && ch != 'E') {
                 done = true;
                 goto loop_out;
             }
-
-        case JSON_NUM_STATE(exponent2):
-            if (ch != 'e' && ch != 'E') {
-                part->state = JSON_NUM_STATE(error);
-                goto loop_out;
-            }
-            part->state = JSON_NUM_STATE(exponent3);
+            part->state = JSON_NUM_STATE(exponent2);
             break;
 
-        case JSON_NUM_STATE(exponent3):
+        case JSON_NUM_STATE(exponent2):
             part->state = JSON_NUM_STATE(digits3);
             if (ch != '-' && ch != '+')
                 goto next_state;
@@ -944,7 +917,6 @@ static bool json_parse_number_end_token(struct json_obj_t* obj)
         muf = val->buf;
 
         JSON_MEM_BUF_APPEND(muf, CH(0));
-
         obj->current_tok.part.type = json_token_complete_part;
         return true;
     }
