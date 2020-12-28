@@ -24,6 +24,20 @@
 --------------------------------------------------------------------------------
 
 $ date
+Fri Dec  6 18:55:17 EET 2019
+
+$ json -F -- json-litex.so -D <<< '{"abc":"0","xyz":"1"}' >/dev/null && echo OK
+OK
+$
+
+# stev: BUG: the command below shouldn't produce any failed assertion:
+$ json -F -- json-litex.so -D -q strcmp <<< '{"abc":"0","xyz":"1"}' >/dev/null && echo OK
+json-litex.so: fatal error: assertion failed: json-litex.c:8948:json_litex_object_attr_gen_def: a == b
+$
+
+--------------------------------------------------------------------------------
+
+$ date
 Fri Feb  8 08:38:33 EET 2019
 
 # stev: BUG: as per RFC7159, Section 7, strings must allow plain ASCII DEL chars:
