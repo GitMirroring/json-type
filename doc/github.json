@@ -157,6 +157,10 @@
                                             "type": "number"
                                         },
                                         {
+                                            "name": "node_id",
+                                            "type": "string"
+                                        },
+                                        {
                                             "name": "avatar_url",
                                             "type": "string"
                                         },
@@ -238,6 +242,10 @@
                                         {
                                             "name": "id",
                                             "type": "number"
+                                        },
+                                        {
+                                            "name": "node_id",
+                                            "type": "string"
                                         },
                                         {
                                             "name": "avatar_url",
