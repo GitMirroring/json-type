@@ -1938,18 +1938,24 @@ next_state:
 enum json_parse_status_t json_parse(
     struct json_obj_t* obj, const uchar_t* buf, size_t len)
 {
-    if (JSON_STATUS_IS(ok))
-        return JSON_PARSE_RETURN(json_do_parse(obj, buf, len, false));
-    else
-        return JSON_PARSE_RETURN(JSON_CURRENT_STATUS());
+    enum json_parse_status_t r;
+
+    r = JSON_STATUS_IS(ok)
+        ? json_do_parse(obj, buf, len, false)
+        : JSON_CURRENT_STATUS();
+
+    return JSON_PARSE_RETURN(r);
 }
 
 enum json_parse_status_t json_parse_done(struct json_obj_t* obj)
 {
-    if (JSON_STATUS_IS(ok))
-        return JSON_PARSE_RETURN(json_do_parse(obj, NULL, 0, true));
-    else
-        return JSON_PARSE_RETURN(JSON_CURRENT_STATUS());
+    enum json_parse_status_t r;
+
+    r = JSON_STATUS_IS(ok)
+        ? json_do_parse(obj, NULL, 0, true)
+        : JSON_CURRENT_STATUS();
+
+    return JSON_PARSE_RETURN(r);
 }
 
 struct json_obj_t* json_obj_create(
