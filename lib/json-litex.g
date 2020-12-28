@@ -40,8 +40,8 @@
 # character '/' or '\'' -- a similar escape
 # rule applies: any REX that needs contain
 # the character that it starts with has to
-# to double each instance of that char for
-# to make that instance part of REX itself.
+# double each instance of that char for to
+# make that instance part of REX itself.
 
 # Grammar rules:
 
