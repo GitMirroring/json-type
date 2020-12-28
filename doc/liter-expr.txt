@@ -526,7 +526,7 @@ by adding literal expression contraints checking to the JSON output of Github.
 
 The file 'doc/github-litex.json' is a text path library file which can be used
 in tandem with 'doc/github.json' for querying one of Github's web services API.
-(This is true for at least today, Wed Sep 12 10:22:08 EEST 2018.)
+(This is true for at least today, Sat Dec 26 11:18:01 EET 2020.)
 
 First, check whether Github's JSON output corresponding to the most recent 100
 commits of GCC that this web site is mirroring satisfies the specifications of
