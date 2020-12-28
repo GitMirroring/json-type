@@ -555,6 +555,7 @@ static struct test_filter_t* test_filter_create(
     test->obj = obj == NULL
         ? (struct json_handler_obj_t) {NULL, NULL}
         : *obj;
+    test->error.type = test_filter_error_type_none;
 
     if (!test_options_parse(&test->opts, opts, &e))
         return TEST_FILTER_ERROR_ARG(opts, e);
