@@ -10785,8 +10785,8 @@ static const struct json_litex_node_t*
 #ifdef JSON_DEBUG
     struct timeval t0, t1;
 #endif
+    const char* l = NULL;
     bool e = false;
-    const char* l;
 
     JSON_LITEX_LIB_SIZES_VALIDATE(sizes);
 
