@@ -141,6 +141,8 @@ static void json_filter_lib_done(
 
     if (filter->state >= json_filter_state_loaded)
         dyn_lib_done(&filter->lib);
+
+    free(filter->error.msg);
 }
 
 #define OPTS() \
@@ -194,7 +196,6 @@ void json_filter_lib_destroy(
     struct json_filter_lib_t* filter)
 {
     json_filter_lib_done(filter);
-    free(filter->error.msg);
     free(filter);
 }
 
