@@ -8989,6 +8989,9 @@ static void json_litex_object_attr_gen_def(
         t->val);
 
     b = json_litex_func_trie_gen_code(func, &o, file);
+
+    if (JSON_LITEX_GEN_DEF_OPTS_IS(strcmp))
+        b &= ~trie_gen_code_attrs_has_equal;
     ASSERT(a == b);
 
     fprintf(file,

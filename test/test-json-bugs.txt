@@ -688,4 +688,14 @@ $
 $ echo -e '"\x7f"'|json -VOl
 $
 
+--[ 43 ]------------------------------------------------------------------------
+
+$ json -F -- json-litex.so -D <<< '{"abc":"0","xyz":"1"}' >/dev/null && echo OK
+OK
+# [FIXED]
+# the command below shouldn't produce any failed assertion
+$ json -F -- json-litex.so -D -q strcmp <<< '{"abc":"0","xyz":"1"}' >/dev/null && echo OK
+OK
+$
+
 
