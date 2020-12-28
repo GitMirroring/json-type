@@ -931,9 +931,10 @@ static bool json_type_ruler_dict_expr_next_token(
     struct json_type_ruler_dict_expr_t* expr)
 {
     static const uchar_t escapes[128] = {
-        ['"'] = 1,  ['\\'] = 1, ['/'] = 1,
-        ['\b'] = 1, ['\f'] = 1, ['\n'] = 1,
-        ['\r'] = 1, ['\t'] = 1
+        ['"'] = 1,  ['\\'] = 1,
+        ['\b'] = 1, ['\f'] = 1,
+        ['\n'] = 1, ['\r'] = 1,
+        ['\t'] = 1
     };
     static const size_t tokens[128] = {
         ['|'] = TOK(or),
