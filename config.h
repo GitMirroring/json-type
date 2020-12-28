@@ -115,8 +115,8 @@
 //       defined ptr_extend pattern. Do not rely on sign extension.
 //
 // Note that I only looked into the GCC documentation of versions
-// between v4.0.0 and v7.2.0.
-#if GCC_VERSION < 40000 || GCC_VERSION > 70200
+// between v4.0.0 and v8.2.1.
+#if GCC_VERSION < 40000 || GCC_VERSION > 80201
 #define CONFIG_PTR_TO_INT_IDENTOP 0
 #else
 #define CONFIG_PTR_TO_INT_IDENTOP 1
