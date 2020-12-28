@@ -488,7 +488,7 @@ The content of a raw string literal, 'raw_chars' is any sequence of characters
 not containing the closing sequence `) delim "'.
 
 One difference between Json-Type's raw string literals and those of C++11 is
-that the latter's start with capital letter 'R', while the former's start with
+that the latter starts with capital letter 'R', while the former starts with
 lower-case letter 'r'. The other difference is to be seen below: Json-Type is
 rejecting raw string literals embedding NUL characters.
 
