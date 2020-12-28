@@ -11566,7 +11566,7 @@ static bool json_type_check_node(
                         n = JSON_TYPE_TRIE_NODE_AS_VAL(t);
                         ASSERT(n != NULL);
                         s = JSON_TYPE_NODE_AS_CONST(n, array);
-                        ASSERT(q != NULL);
+                        ASSERT(s != NULL);
                         r = JSON_TYPE_ARRAY_NODE_AS_CONST(s, open);
                         ASSERT(r != NULL);
 
