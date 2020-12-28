@@ -738,7 +738,6 @@ struct json_type_ruler_dict_expr_token_t
 struct json_type_ruler_dict_expr_t
 {
     const struct json_type_ruler_t*          ruler;
-    struct json_type_ruler_dict_expr_range_t input;
     const uchar_t*                           input_ptr;
     struct json_text_pos_t                   input_pos;
     struct json_type_ruler_dict_expr_token_t token;
@@ -869,6 +868,18 @@ struct json_type_ruler_dict_expr_t
 #define RANGE_LEN     JSON_TYPE_RULER_DICT_EXPR_RANGE_LEN
 #define RANGE         JSON_TYPE_RULER_DICT_EXPR_RANGE
 
+// stev: an important general assumption
+// about dict expressions: these aren't
+// supposed to contain NUL chars:
+// (1) normal JSON strings contain NUL
+// chars in escaped form '\u0000' only;
+// but JSON parser's config parameter
+// 'json_disallow_unicode_esc_config'
+// was already enabled below;
+// (2) raw JSON strings cannot contain
+// NUL chars by definition (see source
+// file 'lib/json.c')
+
 static void json_type_ruler_dict_expr_init(
     struct json_type_ruler_dict_expr_t* expr,
     const struct json_type_ruler_t* ruler,
@@ -887,12 +898,7 @@ static void json_type_ruler_dict_expr_init(
     memset(expr, 0, sizeof(*expr));
 
     expr->ruler = ruler;
-
-    expr->input_ptr =
-    expr->input.beg =
-    expr->input.end = node->buf.ptr;
-    expr->input.end += node->buf.size;
-
+    expr->input_ptr = node->buf.ptr;
     a = JSON_AST_TO_NODE_CONST(node, string);
     expr->input_pos = a->pos;
 
@@ -945,19 +951,11 @@ static bool json_type_ruler_dict_expr_next_token(
     const uchar_t* p;
     size_t t, n = 0;
 
-    ASSERT(
-        expr->input_ptr <=
-        expr->input.end);
-
-    for (p = expr->input_ptr;
-         p < expr->input.end;
-         p ++,
-         n ++) {
-        if (!ISASCII(*p) ||
-            !ISSPACE(*p))
-            break;
-
+    p = expr->input_ptr;
+    while (ISSPACE(*p)) {
         n += escapes[*p];
+        p ++;
+        n ++;
     }
 
     ASSERT_SIZE_ADD_NO_OVERFLOW(
@@ -965,7 +963,7 @@ static bool json_type_ruler_dict_expr_next_token(
     expr->input_pos.col += n;
     expr->input_ptr = p;
 
-    if (p >= expr->input.end) {
+    if (*p == 0) {
         expr->token.type = TOK(eos);
         expr->token.lexeme = RANGE(p, p);
         expr->token.pos = expr->input_pos;
@@ -981,8 +979,7 @@ static bool json_type_ruler_dict_expr_next_token(
         switch (t) {
 
         case TOK(or):
-            if (q < expr->input.end &&
-                *q == '|') {
+            if (*q == '|') {
                 t = TOK(alt);
                 q ++;
             }
@@ -997,25 +994,20 @@ static bool json_type_ruler_dict_expr_next_token(
 
         case TOK(key):
             if (*p == '`') {
-                while (q < expr->input.end) {
+                while (*q) {
                     if (ISASCII(*q))
                         n += escapes[*q];
 
                     if (*q == '`') {
-                        const uchar_t* r = q + 1;
-
-                        if (r >= expr->input.end ||
-                            *r != '`')
+                        if (q[1] != '`')
                             break;
-
                         q ++;
                     }
-
                     q ++;
                 }
                 d = PTR_DIFF(q, p);
 
-                if (q >= expr->input.end) {
+                if (*q == 0) {
                     ASSERT_SIZE_ADD_NO_OVERFLOW(
                         d, n);
                     return ERROR_POS(
@@ -1030,11 +1022,7 @@ static bool json_type_ruler_dict_expr_next_token(
                 q ++;
             }
             else {
-                while (q < expr->input.end) {
-                    if (!ISASCII(*q)
-                        || !(ISALNUM(*q) || *q == '_'))
-                        break;
-
+                while (ISALNUM(*q) || *q == '_') {
                     ASSERT(!escapes[*q]);
                     q ++;
                 }
