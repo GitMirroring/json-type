@@ -698,4 +698,122 @@ $ json -F -- json-litex.so -D -q strcmp <<< '{"abc":"0","xyz":"1"}' >/dev/null &
 OK
 $
 
+--[ 44 ]------------------------------------------------------------------------
+
+$ json() { local n=''; [ "$1" == '--null' ] && { n=' >/dev/null'; shift; }; eval "set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --verbose $@$n"; }
+$ echo -e 't\xc2\xa0'|json -S -uV
+t\u00a0\n
+$ echo -e 't\xc2'|json --null -S -uV
+json: error: <stdin>:1:3: invalid utf-8 encoding
+json: error: <stdin>:1:3: t\xc2
+json: error: <stdin>:1:3:      ^
+command failed: echo -e 't\xc2'|json --null -S -uV
+$ echo -e 't\xa0'|json --null -S -uV
+json: error: <stdin>:1:2: invalid utf-8 encoding
+json: error: <stdin>:1:2: t\xa0
+json: error: <stdin>:1:2:  ^
+command failed: echo -e 't\xa0'|json --null -S -uV
+$ echo -e '\t\xc2\xa0'|json -S -uV
+\t\u00a0\n
+$ echo -e '\t\xc2'|json --null -S -uV
+json: error: <stdin>:1:3: invalid utf-8 encoding
+json: error: <stdin>:1:3: \t\xc2
+json: error: <stdin>:1:3:       ^
+command failed: echo -e '\t\xc2'|json --null -S -uV
+$ echo -e '\t\xa0'|json --null -S -uV
+json: error: <stdin>:1:2: invalid utf-8 encoding
+json: error: <stdin>:1:2: \t\xa0
+json: error: <stdin>:1:2:   ^
+command failed: echo -e '\t\xa0'|json --null -S -uV
+$ echo -e '\xe2\x80\xa0\xc3\xa0'|json -S -uV
+\u2020\u00e0\n
+$ echo -e '\xe2\x80\xa0\xc3'|json --null -S -uV
+json: error: <stdin>:1:5: invalid utf-8 encoding
+json: error: <stdin>:1:5: \xe2\x80\xa0\xc3
+json: error: <stdin>:1:5:                 ^
+command failed: echo -e '\xe2\x80\xa0\xc3'|json --null -S -uV
+$ echo -e '\xe2\x80\xa0\xa0'|json --null -S -uV
+json: error: <stdin>:1:4: invalid utf-8 encoding
+json: error: <stdin>:1:4: \xe2\x80\xa0\xa0
+json: error: <stdin>:1:4:             ^
+command failed: echo -e '\xe2\x80\xa0\xa0'|json --null -S -uV
+$ echo -e '\xf0\x90\x80\x80\xc3\xa0'|json -S -uV
+json: error: <stdin>:1:1: non-BMP utf-8 encoding
+json: error: <stdin>:1:1: \xf0\x90\x80\x80\xc3\xa0
+json: error: <stdin>:1:1: ^
+command failed: echo -e '\xf0\x90\x80\x80\xc3\xa0'|json -S -uV
+$ echo -e '\xf0\x90\x80\x80\xc3\xa0'|json -S -uV -s
+\ud800\udc00\u00e0\n
+$ echo -e '\xf0\x90\x80\x80\xc3'|json --null -S -uV -s
+json: error: <stdin>:1:6: invalid utf-8 encoding
+json: error: <stdin>:1:6: \xf0\x90\x80\x80\xc3
+json: error: <stdin>:1:6:                     ^
+command failed: echo -e '\xf0\x90\x80\x80\xc3'|json --null -S -uV -s
+$ echo -e '\xf0\x90\x80\x80\xa0'|json --null -S -uV -s
+json: error: <stdin>:1:5: invalid utf-8 encoding
+json: error: <stdin>:1:5: \xf0\x90\x80\x80\xa0
+json: error: <stdin>:1:5:                 ^
+command failed: echo -e '\xf0\x90\x80\x80\xa0'|json --null -S -uV -s
+$ echo -e '"t\xc2\xa0"'|json -O -luV && echo OK
+OK
+$ echo -e '"t\xc2"'|json -O -luV
+json: error: <stdin>:1:4: lex error: invalid utf-8 encoding
+json: error: <stdin>:1:4: "t\xc2"
+json: error: <stdin>:1:4:       ^
+command failed: echo -e '"t\xc2"'|json -O -luV
+$ echo -e '"t\xa0"'|json -O -luV
+json: error: <stdin>:1:3: lex error: invalid utf-8 encoding
+json: error: <stdin>:1:3: "t\xa0"
+json: error: <stdin>:1:3:   ^
+command failed: echo -e '"t\xa0"'|json -O -luV
+$ echo -e '"\\t\xc2\xa0"'|json -O -luV && echo OK
+OK
+# [FIXED]
+# 'json' should indicate the error position at 1:5 not 1:4
+$ echo -e '"\\t\xc2"'|json -O -luV
+json: error: <stdin>:1:5: lex error: invalid utf-8 encoding
+json: error: <stdin>:1:5: "\\t\xc2"
+json: error: <stdin>:1:5:         ^
+command failed: echo -e '"\\t\xc2"'|json -O -luV
+# [FIXED]
+# 'json' should indicate the error position at 1:4 not 1:3
+$ echo -e '"\\t\xa0"'|json -O -luV
+json: error: <stdin>:1:4: lex error: invalid utf-8 encoding
+json: error: <stdin>:1:4: "\\t\xa0"
+json: error: <stdin>:1:4:     ^
+command failed: echo -e '"\\t\xa0"'|json -O -luV
+$ echo -e '"\\u2020\xc3\xa0"'|json -O -luV && echo OK
+OK
+# [FIXED]
+# 'json' should indicate the error position at 1:9 not 1:4
+$ echo -e '"\\u2020\xc3"'|json -O -luV
+json: error: <stdin>:1:9: lex error: invalid utf-8 encoding
+json: error: <stdin>:1:9: "\\u2020\xc3"
+json: error: <stdin>:1:9:             ^
+command failed: echo -e '"\\u2020\xc3"'|json -O -luV
+# [FIXED]
+# 'json' should indicate the error position at 1:8 not 1:3
+$ echo -e '"\\u2020\xa0"'|json -O -luV
+json: error: <stdin>:1:8: lex error: invalid utf-8 encoding
+json: error: <stdin>:1:8: "\\u2020\xa0"
+json: error: <stdin>:1:8:         ^
+command failed: echo -e '"\\u2020\xa0"'|json -O -luV
+$ echo -e '"\\ud800\\udc00\xc3\xa0"'|json -O -luV -s && echo OK
+OK
+# [FIXED]
+# 'json' should indicate the error position at 1:15 not 1:7
+$ echo -e '"\\ud800\\udc00\xc3"'|json -O -luV -s
+json: error: <stdin>:1:15: lex error: invalid utf-8 encoding
+json: error: <stdin>:1:15: "\\ud800\\udc00\xc3"
+json: error: <stdin>:1:15:                    ^
+command failed: echo -e '"\\ud800\\udc00\xc3"'|json -O -luV -s
+# [FIXED]
+# 'json' should indicate the error position at 1:14 not 1:6
+$ echo -e '"\\ud800\\udc00\xa0"'|json -O -luV -s
+json: error: <stdin>:1:14: lex error: invalid utf-8 encoding
+json: error: <stdin>:1:14: "\\ud800\\udc00\xa0"
+json: error: <stdin>:1:14:                ^
+command failed: echo -e '"\\ud800\\udc00\xa0"'|json -O -luV -s
+$
+
 

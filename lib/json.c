@@ -299,6 +299,7 @@ struct json_token_string_part_t
 {
     enum json_token_string_state_t state;
     struct json_surrogate_pair_t surrogates; 
+    size_t offs;
     size_t pos;
 };
 
@@ -504,11 +505,11 @@ static void json_token_string_part_print_debug(
         PART_VALUE(string);
 
     print_debug_fmt(
-        "{.state=%s .surrogates={.high=0x%zx .low=0x%zx} .pos=%zu}",
+        "{.state=%s .surrogates={.high=0x%zx .low=0x%zx} .offs=%zu .pos=%zu}",
             json_token_string_state_get_name(val->state),
             UINT_TO_SIZE(val->surrogates.high),
             UINT_TO_SIZE(val->surrogates.low),
-            val->pos);
+            val->offs, val->pos);
 }
 
 static void json_token_rstring_part_print_debug(
@@ -647,9 +648,7 @@ static inline void json_mem_buf_reset(struct json_mem_buf_t* buf)
 #define JSON_MEM_BUF_REMOVE(buf, n)  MEM_BUF_REMOVE(buf, n)
 
 static enum json_code_point_type_t json_mem_buf_encode_utf8(
-    struct json_mem_buf_t* buf,
-    struct json_surrogate_pair_t* surrogates,
-    size_t pos)
+    struct json_mem_buf_t* buf, struct json_token_string_part_t* part)
 {
     enum json_code_point_type_t r;
     size_t w;
@@ -658,31 +657,35 @@ static enum json_code_point_type_t json_mem_buf_encode_utf8(
     ASSERT(buf->size >= buf->len);
 
     // stev: pos is inside buf, at 4 bytes from the end
-    ASSERT(buf->len == SIZE_ADD(pos, SZ(4)));
+    ASSERT(buf->len == SIZE_ADD(part->pos, SZ(4)));
 
     STATIC(json_basic_plane_code_point == 0);
 
     if (!(r = json_encode_utf8(
-                surrogates, buf->ptr + pos, &w))) {
+                &part->surrogates, buf->ptr + part->pos, &w))) {
         ASSERT(w <= SZ(4) && w > 0);
-        buf->len -= SZ(4) - w;
+        w = SZ(4) - w;
+
+        part->offs += w;
+        buf->len -= w;
     }
 
     return r;
 }
 
 static void json_mem_buf_encode_utf8_surrogate_pair(
-    struct json_mem_buf_t* buf,
-    const struct json_surrogate_pair_t* surrogates,
-    size_t pos)
+    struct json_mem_buf_t* buf, struct json_token_string_part_t* part)
 {
     // stev: main invariant of buf
     ASSERT(buf->size >= buf->len);
 
-    // stev: pos is inside buf, at 8 bytes from the end
-    ASSERT(buf->len == SIZE_ADD(pos, SZ(8)));
+    // stev: pos is inside buf, at 4 bytes from the end
+    ASSERT(buf->len == SIZE_ADD(part->pos, SZ(4)));
 
-    json_encode_utf8_surrogate_pair(surrogates, buf->ptr + pos);
+    json_encode_utf8_surrogate_pair(
+        &part->surrogates, buf->ptr + SIZE_SUB(part->pos, SZ(4)));
+
+    part->offs += SZ(4);
     buf->len -= SZ(4);
 }
 
@@ -1022,8 +1025,10 @@ static bool json_parse_string_token(
                 goto loop_out;
             }
             else
-            if (ch == '\\')
+            if (ch == '\\') {
                 part->state = JSON_STR_STATE(esc_char);
+                part->offs ++;
+            }
             else
             if (ch != '"')
                 JSON_MEM_BUF_APPEND(muf, ch);
@@ -1038,6 +1043,7 @@ static bool json_parse_string_token(
                     goto loop_out;
                 }
                 part->state = JSON_STR_STATE(hexa1);
+                part->offs ++;
             }
             else
             if (!IS_ASCII(ch) || (ch = unescape[ch]) == 0) {
@@ -1056,6 +1062,7 @@ static bool json_parse_string_token(
                 goto loop_out;
             }
             part->state = JSON_STR_STATE(esc_char2);
+            part->offs ++;
             break;
 
         case JSON_STR_STATE(esc_char2):
@@ -1064,6 +1071,7 @@ static bool json_parse_string_token(
                 goto loop_out;
             }
             part->state = JSON_STR_STATE(hexa5);
+            part->offs ++;
             break;
 
         case JSON_STR_STATE(hexa1) ... JSON_STR_STATE(hexa8):
@@ -1093,8 +1101,7 @@ static bool json_parse_string_token(
             else {
                 enum json_code_point_type_t t;
 
-                t = json_mem_buf_encode_utf8(
-                        muf, &part->surrogates, part->pos);
+                t = json_mem_buf_encode_utf8(muf, part);
 
                 if (part->state == JSON_STR_STATE(hexa4)) {
                     if (t == json_basic_plane_code_point)
@@ -1111,10 +1118,7 @@ static bool json_parse_string_token(
                 else { // part->state == JSON_STR_STATE(hexa8)
                     if (t == json_low_surrogate_code_point) {
                         json_mem_buf_encode_utf8_surrogate_pair(
-                            muf,
-                            &part->surrogates,
-                            SIZE_SUB(part->pos, SZ(4)));
-
+                            muf, part);
                         part->state = JSON_STR_STATE(plain_char);
                     }
                     else {
@@ -1147,6 +1151,9 @@ loop_out:
         if (JSON_OBJECT_CONF(validate_utf8) &&
             !json_mem_buf_validate_utf8(muf, &pos)) {
             struct json_token_pos_t err = obj->current_tok.pos;
+
+            ASSERT_SIZE_ADD_NO_OVERFLOW(err.col, part->offs);
+            err.col += part->offs;
 
             ASSERT_SIZE_INC_NO_OVERFLOW(pos);
             ASSERT_SIZE_ADD_NO_OVERFLOW(err.col, pos + 1);
@@ -1451,26 +1458,24 @@ parse_out:
 
 #define JSON_PARSE_LITERAL_BUF_PART_INIT_NUMBER()
 
-#define JSON_PARSE_LITERAL_BUF_PART_INIT_STRING()         \
-    ({                                                    \
-        obj->current_tok.part.string.surrogates.high = 0; \
-        obj->current_tok.part.string.surrogates.low = 0;  \
-        obj->current_tok.part.string.pos = 0;             \
-        obj->current_tok.is_raw_str = false;              \
+#define JSON_PARSE_LITERAL_BUF_PART_INIT_STRING() \
+    ({                                            \
+        obj->current_tok.is_raw_str = false;      \
     })
 
 #define JSON_PARSE_LITERAL_BUF_PART_INIT_RSTRING() \
     ({                                             \
-        obj->current_tok.part.rstring.ptr = NULL;  \
-        obj->current_tok.part.rstring.pos = 0;     \
         obj->current_tok.is_raw_str = true;        \
     })
 
-#define JSON_PARSE_LITERAL_BUF_PART_INIT(m, p)                            \
-    ({                                                                    \
-        obj->current_tok.part.type = json_token_ ## p ## _part;           \
-        obj->current_tok.part.p.state = json_token_ ## p ## _start_state; \
-        JSON_PARSE_LITERAL_BUF_PART_INIT_ ## m();                         \
+#define JSON_PARSE_LITERAL_BUF_PART_INIT(m, p)         \
+    ({                                                 \
+        obj->current_tok.part.type =                   \
+            json_token_ ## p ## _part;                 \
+        STATIC(json_token_ ## p ## _start_state == 0); \
+        memset(&obj->current_tok.part.p,               \
+            0, sizeof(obj->current_tok.part.p));       \
+        JSON_PARSE_LITERAL_BUF_PART_INIT_ ## m();      \
     })
 
 #define JSON_PARSE_LITERAL_BUF_PART(m, n, p)                \
