@@ -471,6 +471,13 @@ static void json_token_val_print_debug(
         &(part->n);              \
     })
 
+static void json_token_complete_part_print_debug(
+    const struct json_token_part_t* part)
+{
+    ASSERT(PART_TYPE_IS(complete));
+    print_debug_fmt("{}");
+}
+
 static void json_token_literal_part_print_debug(
     const struct json_token_part_t* part)
 {
@@ -529,8 +536,8 @@ static void json_token_rstring_part_print_debug(
             val->ptr, val->pos);
 }
 
-#define CASE_PART2(n, f) [json_token_ ## n ## _part] = { .name = #n, .func = f }
-#define CASE_PART(n)     CASE_PART2(n, json_token_ ## n ## _part_print_debug)
+#define CASE_PART(n) [json_token_ ## n ## _part] = { \
+    .name = #n, .func = json_token_ ## n ## _part_print_debug }
 
 static void json_token_part_print_debug(const struct json_token_part_t* part)
 {
@@ -540,7 +547,7 @@ static void json_token_part_print_debug(const struct json_token_part_t* part)
         void (*func)(const struct json_token_part_t*);
     };
     static const struct part_info_t infos[] = {
-        CASE_PART2(complete, NULL),
+        CASE_PART(complete),
         CASE_PART(literal),
         CASE_PART(number),
         CASE_PART(string),
@@ -550,10 +557,10 @@ static void json_token_part_print_debug(const struct json_token_part_t* part)
 
     print_debug_str("{.type=");
 
-    if ((p = ARRAY_NULL_ELEM_REF(infos, part->type))) {
+    if ((p = ARRAY_NULL_ELEM_REF(infos, part->type)) &&
+        p->name && p->func) {
         print_debug_fmt("%s ", p->name);
-        if (p->func)
-            p->func(part);
+        p->func(part);
     }
     else
         print_debug_fmt("%d", part->type);
