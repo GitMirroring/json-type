@@ -29,7 +29,7 @@ u=""
 diff -u$u -L text-litex-lib.old <(echo \
 '$ [ -n "$JSON_LITEX_TEST_PCRE2_LIB" ] || JSON_LITEX_TEST_PCRE2_LIB="/usr/local/lib"
 $ json-litex() { set -o pipefail && LD_LIBRARY_PATH=../lib:"$JSON_LITEX_TEST_PCRE2_LIB" ../src/json --literal-value -VF -- ../lib/json-litex.so -A "$@"|sed -r '\''s/"size":[0-9]+,"bytes":\["[0-9a-f]+"(,"[0-9a-f]+")*\]//;s/("lookup":"0x)[0-9a-f]+(")/\1...\2/g'\''|LD_LIBRARY_PATH=../lib ../src/json --literal-value --from-ast-print --verbose --no-error; }
-$ json-litex -P ../lib/test-litex.json
+$ json-litex -P libs/test-litex/test-litex.json
 {
     "a": {
         "b": [
@@ -45,7 +45,7 @@ $ json-litex -P ../lib/test-litex.json
         "d": "null || date(`%Y-%m-%d`)"
     }
 }
-$ json-litex -A ../lib/test-litex.json
+$ json-litex -A libs/test-litex/test-litex.json
 {
     "rexes": {
         "size": 2,
@@ -375,10 +375,10 @@ $ json-litex -A ../lib/test-litex.json
     }
 }
 $ json-litex() { set -o pipefail && LD_LIBRARY_PATH=../lib:"$JSON_LITEX_TEST_PCRE2_LIB" ../src/json -VF -- ../lib/json-litex.so "$@"; }
-$ json-litex -V ../lib/test-litex.json
+$ json-litex -V libs/test-litex/test-litex.json
 $ json-litex() { set -o pipefail && LD_LIBRARY_PATH=../lib:"$JSON_LITEX_TEST_PCRE2_LIB" ../src/json -VF -- ../lib/json-litex.so "$@"|LD_LIBRARY_PATH=../lib ../src/json --parse-only --verbose; }
-$ json-litex -P ../lib/test-litex.json
-$ json-litex -A ../lib/test-litex.json'
+$ json-litex -P libs/test-litex/test-litex.json
+$ json-litex -A libs/test-litex/test-litex.json'
 ) -L text-litex-lib.new <(
 echo '$ [ -n "$JSON_LITEX_TEST_PCRE2_LIB" ] || JSON_LITEX_TEST_PCRE2_LIB="/usr/local/lib"'
 [ -n "$JSON_LITEX_TEST_PCRE2_LIB" ] || JSON_LITEX_TEST_PCRE2_LIB="/usr/local/lib" 2>&1 ||
@@ -388,32 +388,32 @@ echo '$ json-litex() { set -o pipefail && LD_LIBRARY_PATH=../lib:"$JSON_LITEX_TE
 json-litex() { set -o pipefail && LD_LIBRARY_PATH=../lib:"$JSON_LITEX_TEST_PCRE2_LIB" ../src/json --literal-value -VF -- ../lib/json-litex.so -A "$@"|sed -r 's/"size":[0-9]+,"bytes":\["[0-9a-f]+"(,"[0-9a-f]+")*\]//;s/("lookup":"0x)[0-9a-f]+(")/\1...\2/g'|LD_LIBRARY_PATH=../lib ../src/json --literal-value --from-ast-print --verbose --no-error; } 2>&1 ||
 echo 'command failed: json-litex() { set -o pipefail && LD_LIBRARY_PATH=../lib:"$JSON_LITEX_TEST_PCRE2_LIB" ../src/json --literal-value -VF -- ../lib/json-litex.so -A "$@"|sed -r '\''s/"size":[0-9]+,"bytes":\["[0-9a-f]+"(,"[0-9a-f]+")*\]//;s/("lookup":"0x)[0-9a-f]+(")/\1...\2/g'\''|LD_LIBRARY_PATH=../lib ../src/json --literal-value --from-ast-print --verbose --no-error; }'
 
-echo '$ json-litex -P ../lib/test-litex.json'
-json-litex -P ../lib/test-litex.json 2>&1 ||
-echo 'command failed: json-litex -P ../lib/test-litex.json'
+echo '$ json-litex -P libs/test-litex/test-litex.json'
+json-litex -P libs/test-litex/test-litex.json 2>&1 ||
+echo 'command failed: json-litex -P libs/test-litex/test-litex.json'
 
-echo '$ json-litex -A ../lib/test-litex.json'
-json-litex -A ../lib/test-litex.json 2>&1 ||
-echo 'command failed: json-litex -A ../lib/test-litex.json'
+echo '$ json-litex -A libs/test-litex/test-litex.json'
+json-litex -A libs/test-litex/test-litex.json 2>&1 ||
+echo 'command failed: json-litex -A libs/test-litex/test-litex.json'
 
 echo '$ json-litex() { set -o pipefail && LD_LIBRARY_PATH=../lib:"$JSON_LITEX_TEST_PCRE2_LIB" ../src/json -VF -- ../lib/json-litex.so "$@"; }'
 json-litex() { set -o pipefail && LD_LIBRARY_PATH=../lib:"$JSON_LITEX_TEST_PCRE2_LIB" ../src/json -VF -- ../lib/json-litex.so "$@"; } 2>&1 ||
 echo 'command failed: json-litex() { set -o pipefail && LD_LIBRARY_PATH=../lib:"$JSON_LITEX_TEST_PCRE2_LIB" ../src/json -VF -- ../lib/json-litex.so "$@"; }'
 
-echo '$ json-litex -V ../lib/test-litex.json'
-json-litex -V ../lib/test-litex.json 2>&1 ||
-echo 'command failed: json-litex -V ../lib/test-litex.json'
+echo '$ json-litex -V libs/test-litex/test-litex.json'
+json-litex -V libs/test-litex/test-litex.json 2>&1 ||
+echo 'command failed: json-litex -V libs/test-litex/test-litex.json'
 
 echo '$ json-litex() { set -o pipefail && LD_LIBRARY_PATH=../lib:"$JSON_LITEX_TEST_PCRE2_LIB" ../src/json -VF -- ../lib/json-litex.so "$@"|LD_LIBRARY_PATH=../lib ../src/json --parse-only --verbose; }'
 json-litex() { set -o pipefail && LD_LIBRARY_PATH=../lib:"$JSON_LITEX_TEST_PCRE2_LIB" ../src/json -VF -- ../lib/json-litex.so "$@"|LD_LIBRARY_PATH=../lib ../src/json --parse-only --verbose; } 2>&1 ||
 echo 'command failed: json-litex() { set -o pipefail && LD_LIBRARY_PATH=../lib:"$JSON_LITEX_TEST_PCRE2_LIB" ../src/json -VF -- ../lib/json-litex.so "$@"|LD_LIBRARY_PATH=../lib ../src/json --parse-only --verbose; }'
 
-echo '$ json-litex -P ../lib/test-litex.json'
-json-litex -P ../lib/test-litex.json 2>&1 ||
-echo 'command failed: json-litex -P ../lib/test-litex.json'
+echo '$ json-litex -P libs/test-litex/test-litex.json'
+json-litex -P libs/test-litex/test-litex.json 2>&1 ||
+echo 'command failed: json-litex -P libs/test-litex/test-litex.json'
 
-echo '$ json-litex -A ../lib/test-litex.json'
-json-litex -A ../lib/test-litex.json 2>&1 ||
-echo 'command failed: json-litex -A ../lib/test-litex.json'
+echo '$ json-litex -A libs/test-litex/test-litex.json'
+json-litex -A libs/test-litex/test-litex.json 2>&1 ||
+echo 'command failed: json-litex -A libs/test-litex/test-litex.json'
 )
 

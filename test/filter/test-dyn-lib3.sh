@@ -29,68 +29,68 @@ u=""
 diff -u$u -L dyn-lib3.old <(echo \
 '$ json0() { LD_LIBRARY_PATH=../lib ../src/json "$@"; }
 $ json() { json0 -F "$@"; }
-$ json ../lib/test-type.so
-json: error: ../lib/test-type.so: filter library: '\''filter_get_version'\'' symbol not found
-command failed: json ../lib/test-type.so
-$ json -- ../lib/test-type.so
-json: error: ../lib/test-type.so: filter library: '\''filter_get_version'\'' symbol not found
-command failed: json -- ../lib/test-type.so
-$ json -- ../lib/test-type.so a b c
-json: error: ../lib/test-type.so: filter library: '\''filter_get_version'\'' symbol not found
-command failed: json -- ../lib/test-type.so a b c
-$ json -- ../lib/test-type.so -- ./foo.so
+$ json libs/test-type/test-type.so
+json: error: libs/test-type/test-type.so: filter library: '\''filter_get_version'\'' symbol not found
+command failed: json libs/test-type/test-type.so
+$ json -- libs/test-type/test-type.so
+json: error: libs/test-type/test-type.so: filter library: '\''filter_get_version'\'' symbol not found
+command failed: json -- libs/test-type/test-type.so
+$ json -- libs/test-type/test-type.so a b c
+json: error: libs/test-type/test-type.so: filter library: '\''filter_get_version'\'' symbol not found
+command failed: json -- libs/test-type/test-type.so a b c
+$ json -- libs/test-type/test-type.so -- ./foo.so
 json: warning: action `-F|--filterlib-exec'\'': multiple filter command line arguments groups given
-json: error: ../lib/test-type.so: filter library: '\''filter_get_version'\'' symbol not found
-command failed: json -- ../lib/test-type.so -- ./foo.so
-$ json -- ../lib/test-type.so a b c -- ./foo.so d e
+json: error: libs/test-type/test-type.so: filter library: '\''filter_get_version'\'' symbol not found
+command failed: json -- libs/test-type/test-type.so -- ./foo.so
+$ json -- libs/test-type/test-type.so a b c -- ./foo.so d e
 json: warning: action `-F|--filterlib-exec'\'': multiple filter command line arguments groups given
-json: error: ../lib/test-type.so: filter library: '\''filter_get_version'\'' symbol not found
-command failed: json -- ../lib/test-type.so a b c -- ./foo.so d e
-$ json -V ../lib/test-type.so
-json: error: ../lib/test-type.so: filter library: '\''filter_get_version'\'' symbol not found: dlsym failed: ../lib/test-type.so: undefined symbol: test_type_filter_get_version
-command failed: json -V ../lib/test-type.so
-$ json -V -- ../lib/test-type.so
-json: error: ../lib/test-type.so: filter library: '\''filter_get_version'\'' symbol not found: dlsym failed: ../lib/test-type.so: undefined symbol: test_type_filter_get_version
-command failed: json -V -- ../lib/test-type.so
-$ json -V -- ../lib/test-type.so a b c
-json: error: ../lib/test-type.so: filter library: '\''filter_get_version'\'' symbol not found: dlsym failed: ../lib/test-type.so: undefined symbol: test_type_filter_get_version
-command failed: json -V -- ../lib/test-type.so a b c
-$ json -V -- ../lib/test-type.so -- ./foo.so
+json: error: libs/test-type/test-type.so: filter library: '\''filter_get_version'\'' symbol not found
+command failed: json -- libs/test-type/test-type.so a b c -- ./foo.so d e
+$ json -V libs/test-type/test-type.so
+json: error: libs/test-type/test-type.so: filter library: '\''filter_get_version'\'' symbol not found: dlsym failed: libs/test-type/test-type.so: undefined symbol: test_type_filter_get_version
+command failed: json -V libs/test-type/test-type.so
+$ json -V -- libs/test-type/test-type.so
+json: error: libs/test-type/test-type.so: filter library: '\''filter_get_version'\'' symbol not found: dlsym failed: libs/test-type/test-type.so: undefined symbol: test_type_filter_get_version
+command failed: json -V -- libs/test-type/test-type.so
+$ json -V -- libs/test-type/test-type.so a b c
+json: error: libs/test-type/test-type.so: filter library: '\''filter_get_version'\'' symbol not found: dlsym failed: libs/test-type/test-type.so: undefined symbol: test_type_filter_get_version
+command failed: json -V -- libs/test-type/test-type.so a b c
+$ json -V -- libs/test-type/test-type.so -- ./foo.so
 json: warning: action `-F|--filterlib-exec'\'': multiple filter command line arguments groups given
-json: error: ../lib/test-type.so: filter library: '\''filter_get_version'\'' symbol not found: dlsym failed: ../lib/test-type.so: undefined symbol: test_type_filter_get_version
-command failed: json -V -- ../lib/test-type.so -- ./foo.so
-$ json -V -- ../lib/test-type.so a b c -- ./foo.so d e
+json: error: libs/test-type/test-type.so: filter library: '\''filter_get_version'\'' symbol not found: dlsym failed: libs/test-type/test-type.so: undefined symbol: test_type_filter_get_version
+command failed: json -V -- libs/test-type/test-type.so -- ./foo.so
+$ json -V -- libs/test-type/test-type.so a b c -- ./foo.so d e
 json: warning: action `-F|--filterlib-exec'\'': multiple filter command line arguments groups given
-json: error: ../lib/test-type.so: filter library: '\''filter_get_version'\'' symbol not found: dlsym failed: ../lib/test-type.so: undefined symbol: test_type_filter_get_version
-command failed: json -V -- ../lib/test-type.so a b c -- ./foo.so d e
+json: error: libs/test-type/test-type.so: filter library: '\''filter_get_version'\'' symbol not found: dlsym failed: libs/test-type/test-type.so: undefined symbol: test_type_filter_get_version
+command failed: json -V -- libs/test-type/test-type.so a b c -- ./foo.so d e
 $ json() { json0 -f "$@" <<< '\'''\''; }
-$ json -- ../lib/test-type.so
-json: error: ../lib/test-type.so: filter library: '\''filter_get_version'\'' symbol not found
-command failed: json -- ../lib/test-type.so
-$ json -- ../lib/test-type.so a b c
-json: error: ../lib/test-type.so: filter library: '\''filter_get_version'\'' symbol not found
-command failed: json -- ../lib/test-type.so a b c
-$ json -- ../lib/test-type.so -- ./foo.so
-json: error: ../lib/test-type.so: filter library #1: '\''filter_get_version'\'' symbol not found
-command failed: json -- ../lib/test-type.so -- ./foo.so
-$ json -- ../lib/test-type.so a b c -- ./foo.so d e
-json: error: ../lib/test-type.so: filter library #1: '\''filter_get_version'\'' symbol not found
-command failed: json -- ../lib/test-type.so a b c -- ./foo.so d e
-$ json -V ../lib/test-type.so
+$ json -- libs/test-type/test-type.so
+json: error: libs/test-type/test-type.so: filter library: '\''filter_get_version'\'' symbol not found
+command failed: json -- libs/test-type/test-type.so
+$ json -- libs/test-type/test-type.so a b c
+json: error: libs/test-type/test-type.so: filter library: '\''filter_get_version'\'' symbol not found
+command failed: json -- libs/test-type/test-type.so a b c
+$ json -- libs/test-type/test-type.so -- ./foo.so
+json: error: libs/test-type/test-type.so: filter library #1: '\''filter_get_version'\'' symbol not found
+command failed: json -- libs/test-type/test-type.so -- ./foo.so
+$ json -- libs/test-type/test-type.so a b c -- ./foo.so d e
+json: error: libs/test-type/test-type.so: filter library #1: '\''filter_get_version'\'' symbol not found
+command failed: json -- libs/test-type/test-type.so a b c -- ./foo.so d e
+$ json -V libs/test-type/test-type.so
 json: error: option `-f|--filter-libs'\'' requires at least one filter command line arguments group
-command failed: json -V ../lib/test-type.so
-$ json -V -- ../lib/test-type.so
-json: error: ../lib/test-type.so: filter library: '\''filter_get_version'\'' symbol not found: dlsym failed: ../lib/test-type.so: undefined symbol: test_type_filter_get_version
-command failed: json -V -- ../lib/test-type.so
-$ json -V -- ../lib/test-type.so a b c
-json: error: ../lib/test-type.so: filter library: '\''filter_get_version'\'' symbol not found: dlsym failed: ../lib/test-type.so: undefined symbol: test_type_filter_get_version
-command failed: json -V -- ../lib/test-type.so a b c
-$ json -V -- ../lib/test-type.so -- ./foo.so
-json: error: ../lib/test-type.so: filter library #1: '\''filter_get_version'\'' symbol not found: dlsym failed: ../lib/test-type.so: undefined symbol: test_type_filter_get_version
-command failed: json -V -- ../lib/test-type.so -- ./foo.so
-$ json -V -- ../lib/test-type.so a b c -- ./foo.so d e
-json: error: ../lib/test-type.so: filter library #1: '\''filter_get_version'\'' symbol not found: dlsym failed: ../lib/test-type.so: undefined symbol: test_type_filter_get_version
-command failed: json -V -- ../lib/test-type.so a b c -- ./foo.so d e'
+command failed: json -V libs/test-type/test-type.so
+$ json -V -- libs/test-type/test-type.so
+json: error: libs/test-type/test-type.so: filter library: '\''filter_get_version'\'' symbol not found: dlsym failed: libs/test-type/test-type.so: undefined symbol: test_type_filter_get_version
+command failed: json -V -- libs/test-type/test-type.so
+$ json -V -- libs/test-type/test-type.so a b c
+json: error: libs/test-type/test-type.so: filter library: '\''filter_get_version'\'' symbol not found: dlsym failed: libs/test-type/test-type.so: undefined symbol: test_type_filter_get_version
+command failed: json -V -- libs/test-type/test-type.so a b c
+$ json -V -- libs/test-type/test-type.so -- ./foo.so
+json: error: libs/test-type/test-type.so: filter library #1: '\''filter_get_version'\'' symbol not found: dlsym failed: libs/test-type/test-type.so: undefined symbol: test_type_filter_get_version
+command failed: json -V -- libs/test-type/test-type.so -- ./foo.so
+$ json -V -- libs/test-type/test-type.so a b c -- ./foo.so d e
+json: error: libs/test-type/test-type.so: filter library #1: '\''filter_get_version'\'' symbol not found: dlsym failed: libs/test-type/test-type.so: undefined symbol: test_type_filter_get_version
+command failed: json -V -- libs/test-type/test-type.so a b c -- ./foo.so d e'
 ) -L dyn-lib3.new <(
 echo '$ json0() { LD_LIBRARY_PATH=../lib ../src/json "$@"; }'
 json0() { LD_LIBRARY_PATH=../lib ../src/json "$@"; } 2>&1 ||
@@ -100,84 +100,84 @@ echo '$ json() { json0 -F "$@"; }'
 json() { json0 -F "$@"; } 2>&1 ||
 echo 'command failed: json() { json0 -F "$@"; }'
 
-echo '$ json ../lib/test-type.so'
-json ../lib/test-type.so 2>&1 ||
-echo 'command failed: json ../lib/test-type.so'
+echo '$ json libs/test-type/test-type.so'
+json libs/test-type/test-type.so 2>&1 ||
+echo 'command failed: json libs/test-type/test-type.so'
 
-echo '$ json -- ../lib/test-type.so'
-json -- ../lib/test-type.so 2>&1 ||
-echo 'command failed: json -- ../lib/test-type.so'
+echo '$ json -- libs/test-type/test-type.so'
+json -- libs/test-type/test-type.so 2>&1 ||
+echo 'command failed: json -- libs/test-type/test-type.so'
 
-echo '$ json -- ../lib/test-type.so a b c'
-json -- ../lib/test-type.so a b c 2>&1 ||
-echo 'command failed: json -- ../lib/test-type.so a b c'
+echo '$ json -- libs/test-type/test-type.so a b c'
+json -- libs/test-type/test-type.so a b c 2>&1 ||
+echo 'command failed: json -- libs/test-type/test-type.so a b c'
 
-echo '$ json -- ../lib/test-type.so -- ./foo.so'
-json -- ../lib/test-type.so -- ./foo.so 2>&1 ||
-echo 'command failed: json -- ../lib/test-type.so -- ./foo.so'
+echo '$ json -- libs/test-type/test-type.so -- ./foo.so'
+json -- libs/test-type/test-type.so -- ./foo.so 2>&1 ||
+echo 'command failed: json -- libs/test-type/test-type.so -- ./foo.so'
 
-echo '$ json -- ../lib/test-type.so a b c -- ./foo.so d e'
-json -- ../lib/test-type.so a b c -- ./foo.so d e 2>&1 ||
-echo 'command failed: json -- ../lib/test-type.so a b c -- ./foo.so d e'
+echo '$ json -- libs/test-type/test-type.so a b c -- ./foo.so d e'
+json -- libs/test-type/test-type.so a b c -- ./foo.so d e 2>&1 ||
+echo 'command failed: json -- libs/test-type/test-type.so a b c -- ./foo.so d e'
 
-echo '$ json -V ../lib/test-type.so'
-json -V ../lib/test-type.so 2>&1 ||
-echo 'command failed: json -V ../lib/test-type.so'
+echo '$ json -V libs/test-type/test-type.so'
+json -V libs/test-type/test-type.so 2>&1 ||
+echo 'command failed: json -V libs/test-type/test-type.so'
 
-echo '$ json -V -- ../lib/test-type.so'
-json -V -- ../lib/test-type.so 2>&1 ||
-echo 'command failed: json -V -- ../lib/test-type.so'
+echo '$ json -V -- libs/test-type/test-type.so'
+json -V -- libs/test-type/test-type.so 2>&1 ||
+echo 'command failed: json -V -- libs/test-type/test-type.so'
 
-echo '$ json -V -- ../lib/test-type.so a b c'
-json -V -- ../lib/test-type.so a b c 2>&1 ||
-echo 'command failed: json -V -- ../lib/test-type.so a b c'
+echo '$ json -V -- libs/test-type/test-type.so a b c'
+json -V -- libs/test-type/test-type.so a b c 2>&1 ||
+echo 'command failed: json -V -- libs/test-type/test-type.so a b c'
 
-echo '$ json -V -- ../lib/test-type.so -- ./foo.so'
-json -V -- ../lib/test-type.so -- ./foo.so 2>&1 ||
-echo 'command failed: json -V -- ../lib/test-type.so -- ./foo.so'
+echo '$ json -V -- libs/test-type/test-type.so -- ./foo.so'
+json -V -- libs/test-type/test-type.so -- ./foo.so 2>&1 ||
+echo 'command failed: json -V -- libs/test-type/test-type.so -- ./foo.so'
 
-echo '$ json -V -- ../lib/test-type.so a b c -- ./foo.so d e'
-json -V -- ../lib/test-type.so a b c -- ./foo.so d e 2>&1 ||
-echo 'command failed: json -V -- ../lib/test-type.so a b c -- ./foo.so d e'
+echo '$ json -V -- libs/test-type/test-type.so a b c -- ./foo.so d e'
+json -V -- libs/test-type/test-type.so a b c -- ./foo.so d e 2>&1 ||
+echo 'command failed: json -V -- libs/test-type/test-type.so a b c -- ./foo.so d e'
 
 echo '$ json() { json0 -f "$@" <<< '\'''\''; }'
 json() { json0 -f "$@" <<< ''; } 2>&1 ||
 echo 'command failed: json() { json0 -f "$@" <<< '\'''\''; }'
 
-echo '$ json -- ../lib/test-type.so'
-json -- ../lib/test-type.so 2>&1 ||
-echo 'command failed: json -- ../lib/test-type.so'
+echo '$ json -- libs/test-type/test-type.so'
+json -- libs/test-type/test-type.so 2>&1 ||
+echo 'command failed: json -- libs/test-type/test-type.so'
 
-echo '$ json -- ../lib/test-type.so a b c'
-json -- ../lib/test-type.so a b c 2>&1 ||
-echo 'command failed: json -- ../lib/test-type.so a b c'
+echo '$ json -- libs/test-type/test-type.so a b c'
+json -- libs/test-type/test-type.so a b c 2>&1 ||
+echo 'command failed: json -- libs/test-type/test-type.so a b c'
 
-echo '$ json -- ../lib/test-type.so -- ./foo.so'
-json -- ../lib/test-type.so -- ./foo.so 2>&1 ||
-echo 'command failed: json -- ../lib/test-type.so -- ./foo.so'
+echo '$ json -- libs/test-type/test-type.so -- ./foo.so'
+json -- libs/test-type/test-type.so -- ./foo.so 2>&1 ||
+echo 'command failed: json -- libs/test-type/test-type.so -- ./foo.so'
 
-echo '$ json -- ../lib/test-type.so a b c -- ./foo.so d e'
-json -- ../lib/test-type.so a b c -- ./foo.so d e 2>&1 ||
-echo 'command failed: json -- ../lib/test-type.so a b c -- ./foo.so d e'
+echo '$ json -- libs/test-type/test-type.so a b c -- ./foo.so d e'
+json -- libs/test-type/test-type.so a b c -- ./foo.so d e 2>&1 ||
+echo 'command failed: json -- libs/test-type/test-type.so a b c -- ./foo.so d e'
 
-echo '$ json -V ../lib/test-type.so'
-json -V ../lib/test-type.so 2>&1 ||
-echo 'command failed: json -V ../lib/test-type.so'
+echo '$ json -V libs/test-type/test-type.so'
+json -V libs/test-type/test-type.so 2>&1 ||
+echo 'command failed: json -V libs/test-type/test-type.so'
 
-echo '$ json -V -- ../lib/test-type.so'
-json -V -- ../lib/test-type.so 2>&1 ||
-echo 'command failed: json -V -- ../lib/test-type.so'
+echo '$ json -V -- libs/test-type/test-type.so'
+json -V -- libs/test-type/test-type.so 2>&1 ||
+echo 'command failed: json -V -- libs/test-type/test-type.so'
 
-echo '$ json -V -- ../lib/test-type.so a b c'
-json -V -- ../lib/test-type.so a b c 2>&1 ||
-echo 'command failed: json -V -- ../lib/test-type.so a b c'
+echo '$ json -V -- libs/test-type/test-type.so a b c'
+json -V -- libs/test-type/test-type.so a b c 2>&1 ||
+echo 'command failed: json -V -- libs/test-type/test-type.so a b c'
 
-echo '$ json -V -- ../lib/test-type.so -- ./foo.so'
-json -V -- ../lib/test-type.so -- ./foo.so 2>&1 ||
-echo 'command failed: json -V -- ../lib/test-type.so -- ./foo.so'
+echo '$ json -V -- libs/test-type/test-type.so -- ./foo.so'
+json -V -- libs/test-type/test-type.so -- ./foo.so 2>&1 ||
+echo 'command failed: json -V -- libs/test-type/test-type.so -- ./foo.so'
 
-echo '$ json -V -- ../lib/test-type.so a b c -- ./foo.so d e'
-json -V -- ../lib/test-type.so a b c -- ./foo.so d e 2>&1 ||
-echo 'command failed: json -V -- ../lib/test-type.so a b c -- ./foo.so d e'
+echo '$ json -V -- libs/test-type/test-type.so a b c -- ./foo.so d e'
+json -V -- libs/test-type/test-type.so a b c -- ./foo.so d e 2>&1 ||
+echo 'command failed: json -V -- libs/test-type/test-type.so a b c -- ./foo.so d e'
 )
 

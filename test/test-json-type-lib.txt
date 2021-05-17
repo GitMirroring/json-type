@@ -273212,7 +273212,7 @@ $
 
 --[ text-type-lib ]-------------------------------------------------------------
 
-$ json -TA ../lib/test-type.json
+$ json -TA libs/test-type/test-type.json
 [
     {
         "name": "foo",
@@ -273220,18 +273220,18 @@ $ json -TA ../lib/test-type.json
     }
 ]
 $ json() { LD_LIBRARY_PATH=../lib ../src/json "$@"; }
-$ json -Tv ../lib/test-type.json
-$ json -Tc ../lib/test-type.json
+$ json -Tv libs/test-type/test-type.json
+$ json -Tc libs/test-type/test-type.json
 $ json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json -V "$@"|LD_LIBRARY_PATH=../lib ../src/json --parse-only --verbose; }
-$ json -Tp ../lib/test-type.json 
-$ json -Ta ../lib/test-type.json 
+$ json -Tp libs/test-type/test-type.json 
+$ json -Ta libs/test-type/test-type.json 
 $
 
 --[ sobj-type-lib ]-------------------------------------------------------------
 
-$ ../lib/test-type.so|sed -r '1s/[0-9]+\.[0-9]+\.[0-9]+/x.y.z/'
+$ libs/test-type/test-type.so|sed -r '1s/[0-9]+\.[0-9]+\.[0-9]+/x.y.z/'
 test-type.so: library version: x.y.z
-$ json -TA ../lib/test-type.so
+$ json -TA libs/test-type/test-type.so
 [
     {
         "name": "foo",
@@ -273239,11 +273239,11 @@ $ json -TA ../lib/test-type.so
     }
 ]
 $ json() { LD_LIBRARY_PATH=../lib ../src/json "$@"; }
-$ json -Tv ../lib/test-type.so
-$ json -Tc ../lib/test-type.so
+$ json -Tv libs/test-type/test-type.so
+$ json -Tc libs/test-type/test-type.so
 $ json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json -V "$@"|LD_LIBRARY_PATH=../lib ../src/json --parse-only --verbose; }
-$ json -Tp ../lib/test-type.so 
-$ json -Ta ../lib/test-type.so 
+$ json -Tp libs/test-type/test-type.so 
+$ json -Ta libs/test-type/test-type.so 
 $
 
 

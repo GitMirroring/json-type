@@ -22,20 +22,19 @@ TARGETS = default test clean allclean all litex test-litex
 default all:
 	cd lib && $(MAKE) $@
 	cd src && $(MAKE) $@
-	cd lib && ${MAKE} -f test-type.mk $@
+	cd test/libs && ${MAKE} $@
 
 clean allclean:
 	cd lib && $(MAKE) $@
 	cd src && $(MAKE) $@
-	cd lib && ${MAKE} -f test-type.mk $@
-	cd lib && ${MAKE} -f test-litex.mk $@
+	cd test/libs && ${MAKE} $@
 
 test:
 	cd test && ./test.sh
 
 litex:
 	cd lib && ${MAKE} $@
-	cd lib && ${MAKE} -f test-litex.mk
+	cd test/libs && ${MAKE} $@
 
 test-litex:
 	cd test && \

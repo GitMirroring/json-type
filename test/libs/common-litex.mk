@@ -19,22 +19,43 @@
 
 default: all
 
+JSON_TYPE_HOME := ../../..
+
 MODULE := $(basename $(firstword ${MAKEFILE_LIST}))
+MODULE_LITEX := $(subst -,_,$(patsubst %-litex,%,${MODULE}))
+
+PCRE2_HOME := /usr/local
+PCRE2_LIB := ${PCRE2_HOME}/lib
+
+PCRE2_VERSION := 1031
+
+ifneq (${MAKECMDGOALS},clean)
+ifneq (${MAKECMDGOALS},allclean)
+PCRE2_VERSION_CHECK := $(shell \
+	bash -c '. ${JSON_TYPE_HOME}/libpcre2-version.sh && \
+		libpcre2-version-check "${PCRE2_LIB}" ${PCRE2_VERSION}' 2>&1)
+
+ifneq (${PCRE2_VERSION_CHECK},)
+$(error ${PCRE2_VERSION_CHECK})
+endif
+endif
+endif
 
 GCC := gcc
 GCC_STD := gnu99
-CFLAGS := -Wall -Wextra \
-          -std=${GCC_STD} -I. -I.. \
+CFLAGS := -Wall -Wextra -std=${GCC_STD} -I. \
+          -I${JSON_TYPE_HOME} -I${JSON_TYPE_HOME}/lib \
           -fPIC -fvisibility=hidden -g -shared \
           -fdata-sections -ffunction-sections -Wl,--gc-sections \
           -Wl,--entry=${subst -,_,${MODULE}}_main \
           -DMODULE=${subst -,_,${MODULE}} \
+          -DMODULE_LITEX=${MODULE_LITEX} \
           -DMODULE_DEF=\"${MODULE}.def\" \
           -DPROGRAM=${MODULE}.so \
           -DJSON_NO_LIB_MAIN
 
 DEF  := ${MODULE}.def
-SRCS := ${MODULE}.c common.c
+SRCS := ${MODULE}.c ${JSON_TYPE_HOME}/lib/common.c
 BIN  := ${MODULE}.so
 DEP  := .depend-${MODULE}
 
@@ -50,7 +71,8 @@ ${BIN}: ${SRCS}
 # building rules
 
 ${MODULE}.def: ${MODULE}.json
-	LD_LIBRARY_PATH=. ../src/json -Td ${MODULE}.json > ${MODULE}.def 
+	LD_LIBRARY_PATH=${JSON_TYPE_HOME}/lib:${PCRE2_LIB} ${JSON_TYPE_HOME}/src/json -VF -- \
+		${JSON_TYPE_HOME}/lib/json-litex.so -D ${MODULE}.json > ${MODULE}.def
 
 ${BIN}:
 	${GCC} ${CFLAGS} ${SRCS} -o $@

@@ -30,7 +30,7 @@ diff -u$u -L text-litex-lib.old <(echo \
 '$ [ -n "$JSON_LITEX_TEST_PCRE2_LIB" ] || JSON_LITEX_TEST_PCRE2_LIB="/usr/local/lib"
 $ json-litex() { set -o pipefail && LD_LIBRARY_PATH=../lib:"$JSON_LITEX_TEST_PCRE2_LIB" ../src/json --literal-value --parse-only -Vf -- ../lib/json-litex.so "$@"; }
 $ shopt -s expand_aliases
-$ alias json-litex='\''json-litex -p ../lib/test-litex.json'\''
+$ alias json-litex='\''json-litex -p libs/test-litex/test-litex.json'\''
 $ json-litex <<< '\''{}'\''
 $ json-litex <<< '\''{"a":null}'\''
 json: error: <stdin>:1:6: filter library: path check error: unexpected JSON literal
@@ -82,9 +82,9 @@ echo '$ shopt -s expand_aliases'
 shopt -s expand_aliases 2>&1 ||
 echo 'command failed: shopt -s expand_aliases'
 
-echo '$ alias json-litex='\''json-litex -p ../lib/test-litex.json'\'''
-alias json-litex='json-litex -p ../lib/test-litex.json' 2>&1 ||
-echo 'command failed: alias json-litex='\''json-litex -p ../lib/test-litex.json'\'''
+echo '$ alias json-litex='\''json-litex -p libs/test-litex/test-litex.json'\'''
+alias json-litex='json-litex -p libs/test-litex/test-litex.json' 2>&1 ||
+echo 'command failed: alias json-litex='\''json-litex -p libs/test-litex/test-litex.json'\'''
 
 echo '$ json-litex <<< '\''{}'\'''
 json-litex <<< '{}' 2>&1 ||

@@ -40,8 +40,6 @@ EXCP := debug-impl.c \
         test-gen-expr.c \
         test-filter.c \
         test-common.c \
-        test-litex.c \
-        test-type.c \
         test-trie.c \
         test-expr.c \
         test-gen.c

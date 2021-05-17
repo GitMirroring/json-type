@@ -5863,7 +5863,7 @@ $
 
 --[ text-litex-lib ]------------------------------------------------------------
 
-$ json-litex ../lib/test-litex.json
+$ json-litex libs/test-litex/test-litex.json
 \#include "json-litex.h"
 \#if 0
 enum {
@@ -6155,7 +6155,7 @@ $
 
 --[ sobj-litex-lib ]------------------------------------------------------------
 
-$ json-litex ../lib/test-litex.so
+$ json-litex libs/test-litex/test-litex.so
 \#include "json-litex.h"
 static const uchar_t __0[] = {
 };

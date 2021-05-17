@@ -373,7 +373,7 @@ $
 --[ text-litex-lib ]------------------------------------------------------------
 
 $ shopt -s expand_aliases
-$ alias json-litex='json-litex -p ../lib/test-litex.json'
+$ alias json-litex='json-litex -p libs/test-litex/test-litex.json'
 $ json-litex <<< '{}'
 $ json-litex <<< '{"a":null}'
 json: error: <stdin>:1:6: filter library: path check error: unexpected JSON literal
@@ -417,7 +417,7 @@ $
 --[ sobj-litex-lib ]------------------------------------------------------------
 
 $ shopt -s expand_aliases
-$ alias json-litex='json-litex -p ../lib/test-litex.so'
+$ alias json-litex='json-litex -p libs/test-litex/test-litex.so'
 $ json-litex <<< '{}'
 $ json-litex <<< '{"a":null}'
 json: error: <stdin>:1:6: filter library: path check error: unexpected JSON literal

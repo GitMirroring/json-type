@@ -28,7 +28,7 @@ u=""
 
 diff -u$u -L text-type-lib.old <(echo \
 '$ json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --literal-value --from-ast-print --verbose --no-error; }
-$ json -TA ../lib/test-type.json
+$ json -TA libs/test-type/test-type.json
 [
     {
         "name": "foo",
@@ -36,42 +36,42 @@ $ json -TA ../lib/test-type.json
     }
 ]
 $ json() { LD_LIBRARY_PATH=../lib ../src/json "$@"; }
-$ json -Tv ../lib/test-type.json
-$ json -Tc ../lib/test-type.json
+$ json -Tv libs/test-type/test-type.json
+$ json -Tc libs/test-type/test-type.json
 $ json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json -V "$@"|LD_LIBRARY_PATH=../lib ../src/json --parse-only --verbose; }
-$ json -Tp ../lib/test-type.json
-$ json -Ta ../lib/test-type.json'
+$ json -Tp libs/test-type/test-type.json
+$ json -Ta libs/test-type/test-type.json'
 ) -L text-type-lib.new <(
 echo '$ json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --literal-value --from-ast-print --verbose --no-error; }'
 json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --literal-value --from-ast-print --verbose --no-error; } 2>&1 ||
 echo 'command failed: json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json --literal-value -V -TA "$@"|LD_LIBRARY_PATH=../lib ../src/json --literal-value --from-ast-print --verbose --no-error; }'
 
-echo '$ json -TA ../lib/test-type.json'
-json -TA ../lib/test-type.json 2>&1 ||
-echo 'command failed: json -TA ../lib/test-type.json'
+echo '$ json -TA libs/test-type/test-type.json'
+json -TA libs/test-type/test-type.json 2>&1 ||
+echo 'command failed: json -TA libs/test-type/test-type.json'
 
 echo '$ json() { LD_LIBRARY_PATH=../lib ../src/json "$@"; }'
 json() { LD_LIBRARY_PATH=../lib ../src/json "$@"; } 2>&1 ||
 echo 'command failed: json() { LD_LIBRARY_PATH=../lib ../src/json "$@"; }'
 
-echo '$ json -Tv ../lib/test-type.json'
-json -Tv ../lib/test-type.json 2>&1 ||
-echo 'command failed: json -Tv ../lib/test-type.json'
+echo '$ json -Tv libs/test-type/test-type.json'
+json -Tv libs/test-type/test-type.json 2>&1 ||
+echo 'command failed: json -Tv libs/test-type/test-type.json'
 
-echo '$ json -Tc ../lib/test-type.json'
-json -Tc ../lib/test-type.json 2>&1 ||
-echo 'command failed: json -Tc ../lib/test-type.json'
+echo '$ json -Tc libs/test-type/test-type.json'
+json -Tc libs/test-type/test-type.json 2>&1 ||
+echo 'command failed: json -Tc libs/test-type/test-type.json'
 
 echo '$ json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json -V "$@"|LD_LIBRARY_PATH=../lib ../src/json --parse-only --verbose; }'
 json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json -V "$@"|LD_LIBRARY_PATH=../lib ../src/json --parse-only --verbose; } 2>&1 ||
 echo 'command failed: json() { set -o pipefail && LD_LIBRARY_PATH=../lib ../src/json -V "$@"|LD_LIBRARY_PATH=../lib ../src/json --parse-only --verbose; }'
 
-echo '$ json -Tp ../lib/test-type.json'
-json -Tp ../lib/test-type.json 2>&1 ||
-echo 'command failed: json -Tp ../lib/test-type.json'
+echo '$ json -Tp libs/test-type/test-type.json'
+json -Tp libs/test-type/test-type.json 2>&1 ||
+echo 'command failed: json -Tp libs/test-type/test-type.json'
 
-echo '$ json -Ta ../lib/test-type.json'
-json -Ta ../lib/test-type.json 2>&1 ||
-echo 'command failed: json -Ta ../lib/test-type.json'
+echo '$ json -Ta libs/test-type/test-type.json'
+json -Ta libs/test-type/test-type.json 2>&1 ||
+echo 'command failed: json -Ta libs/test-type/test-type.json'
 )
 

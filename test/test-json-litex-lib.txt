@@ -16021,7 +16021,7 @@ $
 
 --[ text-litex-lib ]------------------------------------------------------------
 
-$ json-litex -P ../lib/test-litex.json
+$ json-litex -P libs/test-litex/test-litex.json
 {
     "a": {
         "b": [
@@ -16037,7 +16037,7 @@ $ json-litex -P ../lib/test-litex.json
         "d": "null || date(`%Y-%m-%d`)"
     }
 }
-$ json-litex -A ../lib/test-litex.json
+$ json-litex -A libs/test-litex/test-litex.json
 {
     "rexes": {
         "size": 2,
@@ -16367,17 +16367,17 @@ $ json-litex -A ../lib/test-litex.json
     }
 }
 $ json-litex() { set -o pipefail && LD_LIBRARY_PATH=../lib:"$JSON_LITEX_TEST_PCRE2_LIB" ../src/json -VF -- ../lib/json-litex.so "$@"; }
-$ json-litex -V ../lib/test-litex.json
+$ json-litex -V libs/test-litex/test-litex.json
 $ json-litex() { set -o pipefail && LD_LIBRARY_PATH=../lib:"$JSON_LITEX_TEST_PCRE2_LIB" ../src/json -VF -- ../lib/json-litex.so "$@"|LD_LIBRARY_PATH=../lib ../src/json --parse-only --verbose; }
-$ json-litex -P ../lib/test-litex.json
-$ json-litex -A ../lib/test-litex.json
+$ json-litex -P libs/test-litex/test-litex.json
+$ json-litex -A libs/test-litex/test-litex.json
 $
 
 --[ sobj-litex-lib ]------------------------------------------------------------
 
-$ ../lib/test-litex.so|sed -r '1s/[0-9]+\.[0-9]+\.[0-9]+/x.y.z/'
+$ libs/test-litex/test-litex.so|sed -r '1s/[0-9]+\.[0-9]+\.[0-9]+/x.y.z/'
 test-litex.so: litex library version: x.y.z
-$ json-litex -P ../lib/test-litex.so
+$ json-litex -P libs/test-litex/test-litex.so
 {
     "a": {
         "b": [
@@ -16393,7 +16393,7 @@ $ json-litex -P ../lib/test-litex.so
         "d": "null || date(`%Y-%m-%d`)"
     }
 }
-$ json-litex -A ../lib/test-litex.so
+$ json-litex -A libs/test-litex/test-litex.so
 {
     "rexes": {
         "size": 2,
@@ -16640,10 +16640,10 @@ $ json-litex -A ../lib/test-litex.so
     }
 }
 $ json-litex() { set -o pipefail && LD_LIBRARY_PATH=../lib:"$JSON_LITEX_TEST_PCRE2_LIB" ../src/json -VF -- ../lib/json-litex.so "$@"; }
-$ json-litex -V ../lib/test-litex.so
+$ json-litex -V libs/test-litex/test-litex.so
 $ json-litex() { set -o pipefail && LD_LIBRARY_PATH=../lib:"$JSON_LITEX_TEST_PCRE2_LIB" ../src/json -VF -- ../lib/json-litex.so "$@"|LD_LIBRARY_PATH=../lib ../src/json --parse-only --verbose; }
-$ json-litex -P ../lib/test-litex.so
-$ json-litex -A ../lib/test-litex.so
+$ json-litex -P libs/test-litex/test-litex.so
+$ json-litex -A libs/test-litex/test-litex.so
 $
 
 
