@@ -86,7 +86,9 @@ for t in \
     41 \
     42 \
     43 \
-    44
+    44 \
+    45 \
+    46
 do
     test -z "$q" &&
     printf >&2 "%-$((w + 6))s " "test: bugs:$t"

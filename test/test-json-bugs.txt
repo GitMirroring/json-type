@@ -816,4 +816,97 @@ json: error: <stdin>:1:14:                ^
 command failed: echo -e '"\\ud800\\udc00\xa0"'|json -O -luV -s
 $
 
+--[ 45 ]------------------------------------------------------------------------
+
+$ json -VO -d '{"type":"list","args":[{"type":"object","args":[{"name":"foo","type":{"type":"object","args":[]}}]},{"type":"object","args":[{"name":"foo","type":{"type":"array","args":[]}}]}]}' <<< '{"foo":{}}' && echo OK
+OK
+$ json -VO -d '{"type":"object","args":[{"name":"foo","type":{"type":"list","args":[{"type":"object","args":[{"name":"bar","type":{"type":"object","args":[]}}]},{"type":"object","args":[{"name":"bar","type":{"type":"array","args":[]}}]}]}}]}' <<< '{"foo":{"bar":{}}}' && echo OK
+OK
+$ json -VO -d '{"type":"list","args":[{"type":"array","args":{"type":"object","args":[]}},{"type":"array","args":{"type":"array","args":[]}}]}' <<< '[{}]' && echo OK
+OK
+$ json -VO -d '{"type":"list","args":[{"type":"object","args":[{"name":"foo","type":{"type":"dict","args":[]}}]},{"type":"object","args":[{"name":"foo","type":{"type":"array","args":[]}}]}]}' <<< '{"foo":[]}' && echo OK
+OK
+$ json -VO -d '{"type":"object","args":[{"name":"foo","type":{"type":"list","args":[{"type":"object","args":[{"name":"bar","type":{"type":"dict","args":[]}}]},{"type":"object","args":[{"name":"bar","type":{"type":"array","args":[]}}]}]}}]}' <<< '{"foo":{"bar":[]}}' && echo OK
+OK
+$ json -VO -d '{"type":"list","args":[{"type":"array","args":{"type":"dict","args":[]}},{"type":"array","args":{"type":"array","args":[]}}]}' <<< '[[]]' && echo OK
+OK
+# [FIXED]
+# the commands below shouldn't produce any type check error
+$ json -VO -d '{"type":"list","args":[{"type":"object","args":[{"name":"foo","type":{"type":"dict","args":[]}}]},{"type":"object","args":[{"name":"foo","type":{"type":"array","args":[]}}]}]}' <<< '{"foo":{}}' && echo OK
+OK
+$ json -VO -d '{"type":"object","args":[{"name":"foo","type":{"type":"list","args":[{"type":"object","args":[{"name":"bar","type":{"type":"dict","args":[]}}]},{"type":"object","args":[{"name":"bar","type":{"type":"array","args":[]}}]}]}}]}' <<< '{"foo":{"bar":{}}}' && echo OK
+OK
+$ json -VO -d '{"type":"list","args":[{"type":"array","args":{"type":"dict","args":[]}},{"type":"array","args":{"type":"array","args":[]}}]}' <<< '[{}]' && echo OK
+OK
+$
+
+--[ 46 ]------------------------------------------------------------------------
+
+$ json -Tc <<< '{"type":"list","args":[{"type":"object","args":[{"name":"foo","type":{"type":"dict","args":[]}}]},{"type":"object","args":[{"name":"foo","type":{"type":"array","args":[]}}]}]}' && echo OK
+OK
+$ json -Tc <<< '{"type":"object","args":[{"name":"foo","type":{"type":"list","args":[{"type":"object","args":[{"name":"bar","type":{"type":"dict","args":[]}}]},{"type":"object","args":[{"name":"bar","type":{"type":"array","args":[]}}]}]}}]}' && echo OK
+OK
+$ json -Tc <<< '{"type":"list","args":[{"type":"array","args":{"type":"dict","args":[]}},{"type":"array","args":{"type":"array","args":[]}}]}' && echo OK
+OK
+$ json -Tc -V <<< '{"type":"list","args":[{"type":"object","args":[{"name":"foo","type":{"type":"dict","args":[]}}]},{"type":"object","args":[{"name":"foo","type":{"type":"dict","args":[]}}]}]}'
+json: error: <stdin>:1:99: attribute error: invalid "list" type object: duplicated 'object' entry (previous defined at 1:24)
+json: error: <stdin>:1:99: e":{"type":"dict","args":[]}}]},{"type":"object","args":[{"name":
+json: error: <stdin>:1:99:                                 ^
+command failed: json -Tc -V <<< '{"type":"list","args":[{"type":"object","args":[{"name":"foo","type":{"type":"dict","args":[]}}]},{"type":"object","args":[{"name":"foo","type":{"type":"dict","args":[]}}]}]}'
+$ json -Tc -V <<< '{"type":"list","args":[{"type":"array","args":{"type":"dict","args":[]}},{"type":"array","args":{"type":"dict","args":[]}}]}'
+json: error: <stdin>:1:74: attribute error: invalid "list" type object: duplicated 'open array' entry (previous defined at 1:24)
+json: error: <stdin>:1:74: rgs":{"type":"dict","args":[]}},{"type":"array","args":{"type":"d
+json: error: <stdin>:1:74:                                 ^
+command failed: json -Tc -V <<< '{"type":"list","args":[{"type":"array","args":{"type":"dict","args":[]}},{"type":"array","args":{"type":"dict","args":[]}}]}'
+$ json -Tc -V <<< '{"type":"list","args":[{"type":"array","args":[{"type":"dict","args":[]}]},{"type":"array","args":[{"type":"dict","args":[]}]}]}'
+json: error: <stdin>:1:76: attribute error: invalid "list" type object: duplicated 'closed array' entry (previous defined at 1:24)
+json: error: <stdin>:1:76: s":[{"type":"dict","args":[]}]},{"type":"array","args":[{"type":"
+json: error: <stdin>:1:76:                                 ^
+command failed: json -Tc -V <<< '{"type":"list","args":[{"type":"array","args":[{"type":"dict","args":[]}]},{"type":"array","args":[{"type":"dict","args":[]}]}]}'
+# [FIXED]
+# the type defs below should have been rejected
+$ json -Tc -V <<< '{"type":"list","args":[{"type":"object","args":[{"name":"foo","type":{"type":"dict","args":[]}}]},{"type":"object","args":[{"name":"foo","type":{"type":"object","args":[]}}]}]}' && echo OK
+json: error: <stdin>:1:70: attribute error: invalid "list" type object: object argument ambiguity (the other is at 1:145)
+json: error: <stdin>:1:70: t","args":[{"name":"foo","type":{"type":"dict","args":[]}}]},{"ty
+json: error: <stdin>:1:70:                                 ^
+command failed: json -Tc -V <<< '{"type":"list","args":[{"type":"object","args":[{"name":"foo","type":{"type":"dict","args":[]}}]},{"type":"object","args":[{"name":"foo","type":{"type":"object","args":[]}}]}]}' && echo OK
+$ json -Tc -V <<< '{"type":"object","args":[{"name":"foo","type":{"type":"list","args":[{"type":"object","args":[{"name":"bar","type":{"type":"dict","args":[]}}]},{"type":"object","args":[{"name":"bar","type":{"type":"object","args":[]}}]}]}}]}' && echo OK
+json: error: <stdin>:1:116: attribute error: invalid "list" type object: object argument ambiguity (the other is at 1:191)
+json: error: <stdin>:1:116: t","args":[{"name":"bar","type":{"type":"dict","args":[]}}]},{"ty
+json: error: <stdin>:1:116:                                 ^
+command failed: json -Tc -V <<< '{"type":"object","args":[{"name":"foo","type":{"type":"list","args":[{"type":"object","args":[{"name":"bar","type":{"type":"dict","args":[]}}]},{"type":"object","args":[{"name":"bar","type":{"type":"object","args":[]}}]}]}}]}' && echo OK
+$ json -Tc -V <<< '{"type":"list","args":[{"type":"array","args":{"type":"dict","args":[]}},{"type":"array","args":{"type":"object","args":[]}}]}' && echo OK
+json: error: <stdin>:1:47: attribute error: invalid "list" type object: array argument ambiguity (the other is at 1:97)
+json: error: <stdin>:1:47: ,"args":[{"type":"array","args":{"type":"dict","args":[]}},{"type
+json: error: <stdin>:1:47:                                 ^
+command failed: json -Tc -V <<< '{"type":"list","args":[{"type":"array","args":{"type":"dict","args":[]}},{"type":"array","args":{"type":"object","args":[]}}]}' && echo OK
+$ json -Tc -V <<< '{"type":"list","args":[{"type":"array","args":{"type":"dict","args":[]}},{"type":"array","args":["object"]}]}' && echo OK 
+json: error: <stdin>:1:47: attribute error: invalid "list" type object: array ambiguity (the other defined at 1:74)
+json: error: <stdin>:1:47: ,"args":[{"type":"array","args":{"type":"dict","args":[]}},{"type
+json: error: <stdin>:1:47:                                 ^
+command failed: json -Tc -V <<< '{"type":"list","args":[{"type":"array","args":{"type":"dict","args":[]}},{"type":"array","args":["object"]}]}' && echo OK
+$ json -Tc -V <<< '{"type":"list","args":[{"type":"array","args":{"type":"dict","args":[]}},{"type":"array","args":"object"}]}' && echo OK 
+json: error: <stdin>:1:47: attribute error: invalid "list" type object: array argument ambiguity (the other is at 1:97)
+json: error: <stdin>:1:47: ,"args":[{"type":"array","args":{"type":"dict","args":[]}},{"type
+json: error: <stdin>:1:47:                                 ^
+command failed: json -Tc -V <<< '{"type":"list","args":[{"type":"array","args":{"type":"dict","args":[]}},{"type":"array","args":"object"}]}' && echo OK
+# [FIXED]
+# the type defs below should have been rejected too
+$ json -Tc -V <<< '{"type":"list","args":[{"type":"object","args":[{"name":"foo","type":{"type":"dict","args":[]}}]},{"type":"object","args":[{"name":"foo","type":{"type":"dict","args":[{"name":"bar","type":"type"}]}}]}]}' && echo OK
+json: error: <stdin>:1:145: attribute error: invalid "list" type object: object argument ambiguity (the other is at 1:70)
+json: error: <stdin>:1:145: t","args":[{"name":"foo","type":{"type":"dict","args":[{"name":"b
+json: error: <stdin>:1:145:                                 ^
+command failed: json -Tc -V <<< '{"type":"list","args":[{"type":"object","args":[{"name":"foo","type":{"type":"dict","args":[]}}]},{"type":"object","args":[{"name":"foo","type":{"type":"dict","args":[{"name":"bar","type":"type"}]}}]}]}' && echo OK
+$ json -Tc -V <<< '{"type":"list","args":[{"type":"array","args":{"type":"dict","args":[]}},{"type":"array","args":{"type":"dict","args":[{"name":"bar","type":"type"}]}}]}' && echo OK
+json: error: <stdin>:1:97: attribute error: invalid "list" type object: array argument ambiguity (the other is at 1:47)
+json: error: <stdin>:1:97: gs":[]}},{"type":"array","args":{"type":"dict","args":[{"name":"b
+json: error: <stdin>:1:97:                                 ^
+command failed: json -Tc -V <<< '{"type":"list","args":[{"type":"array","args":{"type":"dict","args":[]}},{"type":"array","args":{"type":"dict","args":[{"name":"bar","type":"type"}]}}]}' && echo OK
+$ json -Tc -V <<< '{"type":"list","args":[{"type":"array","args":[{"type":"dict","args":[]}]},{"type":"array","args":[{"type":"dict","args":[{"name":"bar","type":"type"}]}]}]}' && echo OK
+json: error: <stdin>:1:100: attribute error: invalid "list" type object: array argument ambiguity (the other is at 1:48)
+json: error: <stdin>:1:100: ":[]}]},{"type":"array","args":[{"type":"dict","args":[{"name":"b
+json: error: <stdin>:1:100:                                 ^
+command failed: json -Tc -V <<< '{"type":"list","args":[{"type":"array","args":[{"type":"dict","args":[]}]},{"type":"array","args":[{"type":"dict","args":[{"name":"bar","type":"type"}]}]}]}' && echo OK
+$
+
 

@@ -2085,6 +2085,17 @@ static const char* json_type_lib_shared_lib_error_type_get_desc(
 #define JSON_TYPE_NODE_IS_CONST(p, n) \
     JSON_TYPE_NODE_IS_(const, p, n)
 
+#define JSON_TYPE_NODE_IS_OR_(q, p, ...) \
+    (                                    \
+        VA_ARGS_REPEAT_ARG2(||, q, p,    \
+            JSON_TYPE_NODE_IS_,          \
+            ## __VA_ARGS__)              \
+    )
+#define JSON_TYPE_NODE_IS_OR(p, ...) \
+    JSON_TYPE_NODE_IS_OR_(, p, ## __VA_ARGS__)
+#define JSON_TYPE_NODE_IS_OR_CONST(p, ...) \
+    JSON_TYPE_NODE_IS_OR_(const, p, ## __VA_ARGS__)
+
 #define JSON_TYPE_NODE_AS_(q, p, n)          \
     ({                                       \
         ASSERT(JSON_TYPE_NODE_IS_(q, p, n)); \
@@ -4674,9 +4685,11 @@ static enum trie_sym_cmp_t json_type_trie_sym_cmp(
             (p->type == a->type - 1)
 
 #undef  CASE2
-#define CASE2(n)                             \
-    case json_type_any_ ## n ## _type:       \
-        return JSON_TYPE_NODE_IS_CONST(t, n)               
+#define CASE2(n, ...)                   \
+    case json_type_any_ ## n ## _type:  \
+        return VA_ARGS_REPEAT_ARG(||,   \
+            t, JSON_TYPE_NODE_IS_CONST, \
+            n, ## __VA_ARGS__)
 
 static bool json_type_node_match(
     const struct json_type_node_t* x,
@@ -4709,8 +4722,12 @@ static bool json_type_node_match(
           a = JSON_TYPE_NODE_AS_IF_CONST(y, any);
 
     if (a == NULL)
-        return json_type_node_cmp(x, y) ==
-            trie_sym_cmp_eq;
+        return
+            (JSON_TYPE_NODE_IS_CONST(x, dict) &&
+             JSON_TYPE_NODE_IS_OR_CONST(y, object, dict)) ||
+            (JSON_TYPE_NODE_IS_CONST(y, dict) &&
+             JSON_TYPE_NODE_IS_OR_CONST(x, object, dict)) ||
+            (json_type_node_cmp(x, y) == trie_sym_cmp_eq);
 
     if (a->type == json_type_any_type_type)
         return true;
@@ -4729,7 +4746,7 @@ static bool json_type_node_match(
     CASE1(boolean);
     CASE1(number);
     CASE1(string);
-    CASE2(object);
+    CASE2(object, dict);
     CASE2(array);
     default:
         UNEXPECT_VAR("%d", a->type);
@@ -11282,7 +11299,7 @@ static enum json_type_check_error_type_t
         UNEXPECT_VAR("%p", s);                     \
     } while (0)
 
-#define JSON_TYPE_TRIE_IS_SYM_FUNC_(m, n, t)                    \
+#define JSON_TYPE_TRIE_IS_SYM_FUNC_(m, n, t, ...)               \
 static bool json_type ## n ## trie_is_ ## t ## _sym(            \
     const void* obj UNUSED,                                     \
     const struct json_type ## n ## trie_node_t* node)           \
@@ -11292,19 +11309,23 @@ static bool json_type ## n ## trie_is_ ## t ## _sym(            \
     if (JSON_TYPE ## m ## TRIE_SYM_IS_NULL(node->sym))          \
         return false;                                           \
     if ((v = JSON_TYPE ## m ## TRIE_SYM_AS_IF_NODE(node->sym))) \
-        return JSON_TYPE_NODE_IS_CONST(v, t);                   \
+        return VA_ARGS_REPEAT_ARG(||, v,                        \
+            JSON_TYPE_NODE_IS_CONST,                            \
+            t, ## __VA_ARGS__);                                 \
     else                                                        \
         JSON_TYPE ## m ## TRIE_SYM_UNEXPECT_TYPE(node->sym);    \
 }
-#define JSON_TYPE_OBJECT_TRIE_IS_SYM_FUNC(t) \
-    JSON_TYPE_TRIE_IS_SYM_FUNC_(_OBJECT_, _object_, t)
-#define JSON_TYPE_TRIE_IS_SYM_FUNC(t) \
-    JSON_TYPE_TRIE_IS_SYM_FUNC_(_, _, t)
+#define JSON_TYPE_OBJECT_TRIE_IS_SYM_FUNC(t, ...)      \
+    JSON_TYPE_TRIE_IS_SYM_FUNC_(_OBJECT_, _object_, t, \
+        ## __VA_ARGS__)
+#define JSON_TYPE_TRIE_IS_SYM_FUNC(t, ...) \
+    JSON_TYPE_TRIE_IS_SYM_FUNC_(_, _, t,   \
+        ## __VA_ARGS__)
 
-JSON_TYPE_OBJECT_TRIE_IS_SYM_FUNC(object)
+JSON_TYPE_OBJECT_TRIE_IS_SYM_FUNC(object, dict)
 JSON_TYPE_OBJECT_TRIE_IS_SYM_FUNC(array)
 
-JSON_TYPE_TRIE_IS_SYM_FUNC(object)
+JSON_TYPE_TRIE_IS_SYM_FUNC(object, dict)
 JSON_TYPE_TRIE_IS_SYM_FUNC(array)
 
 #define JSON_TYPE_TRIE_LOOKUP_FIRST_NODE_(n, t, v, r)       \
