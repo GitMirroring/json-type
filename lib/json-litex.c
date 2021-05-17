@@ -7887,8 +7887,20 @@ static void json_litex_rex_def_gen_ptr(
     ASSERT(def->size > 0);
 
     JSON_LITEX_PTR_SPACE_INSERT(&def->codes.code);
+
     if (def->elems != NULL)
         JSON_LITEX_PTR_SPACE_INSERT(def->elems);
+    else {
+        // stev: a sobj path library may well
+        // not have 'def->elems' defined; in
+        // this case increment 'space->index'
+        // such that all the names generated
+        // by 'json_litex_*_gen_def' to match
+        // precisely those generated in case
+        // 'def->elems' existed
+        space->index ++;
+    }
+
     JSON_LITEX_PTR_SPACE_INSERT(def);
 }
 

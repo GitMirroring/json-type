@@ -58,7 +58,7 @@ $ json-litex -A libs/test-litex/test-litex.so
         "elems": null
     },
     "node": {
-        "id": 33,
+        "id": 34,
         "type": "object",
         "node": {
             "size": 2,
@@ -69,7 +69,7 @@ $ json-litex -A libs/test-litex/test-litex.so
                         "delim": null
                     },
                     "val": {
-                        "id": 22,
+                        "id": 23,
                         "type": "object",
                         "node": {
                             "size": 1,
@@ -80,13 +80,13 @@ $ json-litex -A libs/test-litex/test-litex.so
                                         "delim": null
                                     },
                                     "val": {
-                                        "id": 18,
+                                        "id": 19,
                                         "type": "array",
                                         "node": {
                                             "size": 2,
                                             "args": [
                                                 {
-                                                    "id": 4,
+                                                    "id": 5,
                                                     "type": "string",
                                                     "node": {
                                                         "val": "/^[[:ascii:]]*$/ && #`\n` <= 1",
@@ -117,11 +117,11 @@ $ json-litex -A libs/test-litex/test-litex.so
                                                             }
                                                         ]
                                                     },
-                                                    "parent": 18,
+                                                    "parent": 19,
                                                     "path": null
                                                 },
                                                 {
-                                                    "id": 15,
+                                                    "id": 16,
                                                     "type": "object",
                                                     "node": {
                                                         "size": 1,
@@ -132,7 +132,7 @@ $ json-litex -A libs/test-litex/test-litex.so
                                                                     "delim": null
                                                                 },
                                                                 "val": {
-                                                                    "id": 11,
+                                                                    "id": 12,
                                                                     "type": "object",
                                                                     "node": {
                                                                         "size": 1,
@@ -143,7 +143,7 @@ $ json-litex -A libs/test-litex/test-litex.so
                                                                                     "delim": null
                                                                                 },
                                                                                 "val": {
-                                                                                    "id": 7,
+                                                                                    "id": 8,
                                                                                     "type": "string",
                                                                                     "node": {
                                                                                         "val": "null || /^x+y+$/ && #`x` < #`y`",
@@ -182,7 +182,7 @@ $ json-litex -A libs/test-litex/test-litex.so
                                                                                             }
                                                                                         ]
                                                                                     },
-                                                                                    "parent": 11,
+                                                                                    "parent": 12,
                                                                                     "path": 0
                                                                                 }
                                                                             }
@@ -192,7 +192,7 @@ $ json-litex -A libs/test-litex/test-litex.so
                                                                         "lookup": "0x...",
                                                                         "root": null
                                                                     },
-                                                                    "parent": 15,
+                                                                    "parent": 16,
                                                                     "path": 0
                                                                 }
                                                             }
@@ -202,16 +202,16 @@ $ json-litex -A libs/test-litex/test-litex.so
                                                         "lookup": "0x...",
                                                         "root": null
                                                     },
-                                                    "parent": 18,
+                                                    "parent": 19,
                                                     "path": null
                                                 }
                                             ]
                                         },
                                         "attr": {
-                                            "string": 4,
-                                            "object": 15
+                                            "string": 5,
+                                            "object": 16
                                         },
-                                        "parent": 22,
+                                        "parent": 23,
                                         "path": 0
                                     }
                                 }
@@ -221,7 +221,7 @@ $ json-litex -A libs/test-litex/test-litex.so
                             "lookup": "0x...",
                             "root": null
                         },
-                        "parent": 33,
+                        "parent": 34,
                         "path": 0
                     }
                 },
@@ -231,7 +231,7 @@ $ json-litex -A libs/test-litex/test-litex.so
                         "delim": null
                     },
                     "val": {
-                        "id": 29,
+                        "id": 30,
                         "type": "object",
                         "node": {
                             "size": 1,
@@ -242,7 +242,7 @@ $ json-litex -A libs/test-litex/test-litex.so
                                         "delim": null
                                     },
                                     "val": {
-                                        "id": 25,
+                                        "id": 26,
                                         "type": "string",
                                         "node": {
                                             "val": "null || date(`%Y-%m-%d`)",
@@ -269,7 +269,7 @@ $ json-litex -A libs/test-litex/test-litex.so
                                                 }
                                             ]
                                         },
-                                        "parent": 29,
+                                        "parent": 30,
                                         "path": 0
                                     }
                                 }
@@ -279,7 +279,7 @@ $ json-litex -A libs/test-litex/test-litex.so
                             "lookup": "0x...",
                             "root": null
                         },
-                        "parent": 33,
+                        "parent": 34,
                         "path": 1
                     }
                 }
