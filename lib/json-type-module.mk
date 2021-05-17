@@ -38,7 +38,7 @@ CFLAGS := -Wall -Wextra -std=${GCC_STD} \
           -DJSON_NO_LIB_MAIN
 
 DEF  := ${MODULE}.def
-SRCS := ${MODULE}.c ${JSON_HOME}/lib/common.c
+SRCS := ${MODULE}.c ${JSON_TYPE_HOME}/lib/common.c
 BIN  := ${MODULE}.so
 DEP  := .depend-${MODULE}
 
