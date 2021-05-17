@@ -24,6 +24,99 @@
 --------------------------------------------------------------------------------
 
 $ date
+Sat Jan 23 11:35:28 EET 2021
+
+$ json -Tc <<< '{"type":"list","args":[{"type":"object","args":[{"name":"foo","type":{"type":"dict","args":[]}}]},{"type":"object","args":[{"name":"foo","type":{"type":"array","args":[]}}]}]}' && echo OK
+OK
+$
+
+$ json -Tc <<< '{"type":"object","args":[{"name":"foo","type":{"type":"list","args":[{"type":"object","args":[{"name":"bar","type":{"type":"dict","args":[]}}]},{"type":"object","args":[{"name":"bar","type":{"type":"array","args":[]}}]}]}}]}' && echo OK
+OK
+$
+
+$ json -Tc <<< '{"type":"list","args":[{"type":"array","args":{"type":"dict","args":[]}},{"type":"array","args":{"type":"array","args":[]}}]}' && echo OK
+OK
+$
+
+$ json -Tc -V <<< '{"type":"list","args":[{"type":"object","args":[{"name":"foo","type":{"type":"dict","args":[]}}]},{"type":"object","args":[{"name":"foo","type":{"type":"dict","args":[]}}]}]}'
+json: error: <stdin>:1:99: attribute error: invalid "list" type object: duplicated 'object' entry (previous defined at 1:24)
+json: error: <stdin>:1:99: e":{"type":"dict","args":[]}}]},{"type":"object","args":[{"name":
+json: error: <stdin>:1:99:                                 ^
+$
+
+$ json -Tc -V <<< '{"type":"list","args":[{"type":"array","args":{"type":"dict","args":[]}},{"type":"array","args":{"type":"dict","args":[]}}]}'
+json: error: <stdin>:1:74: attribute error: invalid "list" type object: duplicated 'open array' entry (previous defined at 1:24)
+json: error: <stdin>:1:74: rgs":{"type":"dict","args":[]}},{"type":"array","args":{"type":"d
+json: error: <stdin>:1:74:                                 ^
+$
+
+$ json -Tc -V <<< '{"type":"list","args":[{"type":"array","args":[{"type":"dict","args":[]}]},{"type":"array","args":[{"type":"dict","args":[]}]}]}'
+json: error: <stdin>:1:76: attribute error: invalid "list" type object: duplicated 'closed array' entry (previous defined at 1:24)
+json: error: <stdin>:1:76: s":[{"type":"dict","args":[]}]},{"type":"array","args":[{"type":"
+json: error: <stdin>:1:76:                                 ^
+$
+
+# stev: BUG: the type defs below should have been rejected:
+$ json -Tc -V <<< '{"type":"list","args":[{"type":"object","args":[{"name":"foo","type":{"type":"dict","args":[]}}]},{"type":"object","args":[{"name":"foo","type":{"type":"object","args":[]}}]}]}' && echo OK
+OK
+$ json -Tc -V <<< '{"type":"object","args":[{"name":"foo","type":{"type":"list","args":[{"type":"object","args":[{"name":"bar","type":{"type":"dict","args":[]}}]},{"type":"object","args":[{"name":"bar","type":{"type":"object","args":[]}}]}]}}]}' && echo OK
+OK
+$ json -Tc -V <<< '{"type":"list","args":[{"type":"array","args":{"type":"dict","args":[]}},{"type":"array","args":{"type":"object","args":[]}}]}' && echo OK
+OK
+$ json -Tc -V <<< '{"type":"list","args":[{"type":"array","args":{"type":"dict","args":[]}},{"type":"array","args":["object"]}]}' && echo OK 
+OK
+$ json -Tc -V <<< '{"type":"list","args":[{"type":"array","args":{"type":"dict","args":[]}},{"type":"array","args":"object"}]}' && echo OK 
+OK
+$
+
+# stev: BUG: the type defs below should have been rejected too:
+$ json -Tc -V <<< '{"type":"list","args":[{"type":"object","args":[{"name":"foo","type":{"type":"dict","args":[]}}]},{"type":"object","args":[{"name":"foo","type":{"type":"dict","args":[{"name":"bar","type":"type"}]}}]}]}' && echo OK
+OK
+$ json -Tc -V <<< '{"type":"list","args":[{"type":"array","args":{"type":"dict","args":[]}},{"type":"array","args":{"type":"dict","args":[{"name":"bar","type":"type"}]}}]}' && echo OK
+OK
+$ json -Tc -V <<< '{"type":"list","args":[{"type":"array","args":[{"type":"dict","args":[]}]},{"type":"array","args":[{"type":"dict","args":[{"name":"bar","type":"type"}]}]}]}' && echo OK
+OK
+$
+
+--------------------------------------------------------------------------------
+
+$ date
+Thu Jan 21 17:56:14 EET 2021
+
+$ json -VO -d '{"type":"list","args":[{"type":"object","args":[{"name":"foo","type":{"type":"object","args":[]}}]},{"type":"object","args":[{"name":"foo","type":{"type":"array","args":[]}}]}]}' <<< '{"foo":{}}' && echo OK
+OK
+$ json -VO -d '{"type":"object","args":[{"name":"foo","type":{"type":"list","args":[{"type":"object","args":[{"name":"bar","type":{"type":"object","args":[]}}]},{"type":"object","args":[{"name":"bar","type":{"type":"array","args":[]}}]}]}}]}' <<< '{"foo":{"bar":{}}}' && echo OK
+OK
+$ json -VO -d '{"type":"list","args":[{"type":"array","args":{"type":"object","args":[]}},{"type":"array","args":{"type":"array","args":[]}}]}' <<< '[{}]' && echo OK
+OK
+$
+
+$ json -VO -d '{"type":"list","args":[{"type":"object","args":[{"name":"foo","type":{"type":"dict","args":[]}}]},{"type":"object","args":[{"name":"foo","type":{"type":"array","args":[]}}]}]}' <<< '{"foo":[]}' && echo OK
+OK
+$ json -VO -d '{"type":"object","args":[{"name":"foo","type":{"type":"list","args":[{"type":"object","args":[{"name":"bar","type":{"type":"dict","args":[]}}]},{"type":"object","args":[{"name":"bar","type":{"type":"array","args":[]}}]}]}}]}' <<< '{"foo":{"bar":[]}}' && echo OK
+OK
+$ json -VO -d '{"type":"list","args":[{"type":"array","args":{"type":"dict","args":[]}},{"type":"array","args":{"type":"array","args":[]}}]}' <<< '[[]]' && echo OK
+OK
+$
+
+# stev: BUG: the commands below shouldn't produce any type check error:
+$ json -VO -d '{"type":"list","args":[{"type":"object","args":[{"name":"foo","type":{"type":"dict","args":[]}}]},{"type":"object","args":[{"name":"foo","type":{"type":"array","args":[]}}]}]}' <<< '{"foo":{}}' && echo OK
+json: error: <stdin>:1:8: type check error: type mismatch: expected a value of type `{"type":"array","args":[]}' or `{"type":"dict","args":[]}'
+json: error: <stdin>:1:8: {"foo":{}}
+json: error: <stdin>:1:8:        ^
+$ json -VO -d '{"type":"object","args":[{"name":"foo","type":{"type":"list","args":[{"type":"object","args":[{"name":"bar","type":{"type":"dict","args":[]}}]},{"type":"object","args":[{"name":"bar","type":{"type":"array","args":[]}}]}]}}]}' <<< '{"foo":{"bar":{}}}' && echo OK
+json: error: <stdin>:1:15: type check error: type mismatch: expected a value of type `{"type":"array","args":[]}' or `{"type":"dict","args":[]}'
+json: error: <stdin>:1:15: {"foo":{"bar":{}}}
+json: error: <stdin>:1:15:               ^
+$ json -VO -d '{"type":"list","args":[{"type":"array","args":{"type":"dict","args":[]}},{"type":"array","args":{"type":"array","args":[]}}]}' <<< '[{}]' && echo OK
+json: error: <stdin>:1:2: type check error: type mismatch: expected a value of type `{"type":"array","args":[]}' or `{"type":"dict","args":[]}' or, otherwise, no value at all
+json: error: <stdin>:1:2: [{}]
+json: error: <stdin>:1:2:  ^
+$
+
+--------------------------------------------------------------------------------
+
+$ date
 Fri Oct 30 16:19:56 EET 2020
 
 $ json() { local n=''; [ "$1" == '--null' ] && { n=' >/dev/null'; shift; }; eval "set -o pipefail && LD_LIBRARY_PATH=lib src/json --verbose $@$n"; }
