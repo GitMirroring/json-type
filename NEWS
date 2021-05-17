@@ -4,11 +4,13 @@ Released Json-Type v0.12.4
 
 Mon Dec 28 13:05:33 EET 2020
 
+Work done mostly in the back-end libraries:
+
 * found and fixed bugs #43 and #44 (see the BUGS file);
 * updated the type and litex definitions of Github's API;
-* symplified 'json.so's JSON number parser implementation;
-* symplified 'json.so's "dict" expression parser implementation;
-* symplified 'json-litex.so's litex expression parser implementation;
+* simplified 'json.so's JSON number parser implementation;
+* simplified 'json.so's "dict" expression parser implementation;
+* simplified 'json-litex.so's litex expression parser implementation;
 * refactored and fixed some code in the back-end libraries.
 
 Current version numbers:
