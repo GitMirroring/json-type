@@ -55,7 +55,7 @@ Therefore a few illustrating type definitions should be more than welcomed.
         ]
     }
 
-  * open array of number or open array of strings:
+  * open array of numbers or open array of strings:
 
     {
         "type": "list",
