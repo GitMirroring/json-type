@@ -1,0 +1,149 @@
+{
+	"commits": {
+		"sha": "/^[0-9a-f]{40}$/",
+		"node_id": "/^[a-z0-9]{78}[a-z0-9=]{2}$/I",
+		"commit": {
+			"author": {
+				"name": "/^[[:print:]\\p{L}]+$/I",
+				"email": "/^[[:print:]]*[a-z0-9._-]+@[a-z0-9._-]+$|^\\(no_default\\)$/I",
+				"date": "date(`%FT%TZ`)"
+			},
+			"committer": {
+				"name": "/^[[:print:]\\p{L}]+$/I",
+				"email": "/^[[:print:]]*[a-z0-9._-]+@[a-z0-9._-]+$|^\\(no_default\\)$/I",
+				"date": "date(`%FT%TZ`)"
+			},
+			"message": "string",
+			"tree": {
+				"sha": "/^[0-9a-f]{40}$/",
+				"url": r"(
+					'^https://api\.github\.com/repos/gcc-mirror/gcc/git/trees/[0-9a-f]{40}$'
+				)"
+			},
+			"url": r"(
+				'^https://api\.github\.com/repos/gcc-mirror/gcc/git/commits/[0-9a-f]{40}$'
+			)",
+			"comment_count": "uint(8)",
+			"verification": {
+				"verified": "bool",
+				"reason": "`unsigned`||`valid`||`unknown_key`",
+				"signature": "null || len > 0",
+				"payload": "null || len > 0"
+			}
+		},
+		"url": r"(
+			'^https://api\.github\.com/repos/gcc-mirror/gcc/commits/[0-9a-f]{40}$'
+		)",
+		"html_url": r"(
+			'^https://github\.com/gcc-mirror/gcc/commit/[0-9a-f]{40}$'
+		)",
+		"comments_url": r"(
+			'^https://api\.github\.com/repos/gcc-mirror/gcc/commits/[0-9a-f]{40}/comments$'
+		)",
+		"author": [
+			{
+				"login": "/^[a-z0-9_-]+$/I",
+				"id": "uint(32)",
+				"node_id": "/^[a-z0-9]{14,}[a-z0-9=]{2}$/I",
+				"avatar_url": r"(
+					'^https://avatars\d+\.githubusercontent\.com/u/\d+\?v=\d+$'
+				)",
+				"gravatar_id": "string && len == 0",
+				"url": r"(
+					'^https://api\.github\.com/users/[a-zA-Z0-9_-]+$'
+				)",
+				"html_url": r"(
+					'^https://github\.com/[a-zA-Z0-9_-]+$'
+				)",
+				"followers_url": r"(
+					'^https://api\.github\.com/users/[a-zA-Z0-9_-]+/followers$'
+				)",
+				"following_url": r"(
+					'^https://api\.github\.com/users/[a-zA-Z0-9_-]+/following\{/other_user\}$'
+				)",
+				"gists_url": r"(
+					'^https://api\.github\.com/users/[a-zA-Z0-9_-]+/gists\{/gist_id\}$'
+				)",
+				"starred_url": r"(
+					'^https://api\.github\.com/users/[a-zA-Z0-9_-]+/starred\{/owner\}\{/repo\}$'
+				)",
+				"subscriptions_url": r"(
+					'^https://api\.github\.com/users/[a-zA-Z0-9_-]+/subscriptions$'
+				)",
+				"organizations_url": r"(
+					'^https://api\.github\.com/users/[a-zA-Z0-9_-]+/orgs$'
+				)",
+				"repos_url": r"(
+					'^https://api\.github\.com/users/[a-zA-Z0-9_-]+/repos$'
+				)",
+				"events_url": r"(
+					'^https://api\.github\.com/users/[a-zA-Z0-9_-]+/events\{/privacy\}$'
+				)",
+				"received_events_url": r"(
+					'^https://api\.github\.com/users/[a-zA-Z0-9_-]+/received_events$'
+				)",
+				"type": "`User`",
+				"site_admin": "bool"
+			},
+			"null"
+		],
+		"committer": [
+			{
+				"login": "/^[a-z0-9_-]+$/I",
+				"id": "uint(32)",
+				"node_id": "/^[a-z0-9]{14,}[a-z0-9=]{2}$/I",
+				"avatar_url": r"(
+					'^https://avatars\d+\.githubusercontent\.com/u/\d+\?v=\d+$'
+				)",
+				"gravatar_id": "string && len == 0",
+				"url": r"(
+					'^https://api\.github\.com/users/[a-zA-Z0-9_-]+$'
+				)",
+				"html_url": r"(
+					'^https://github\.com/[a-zA-Z0-9_-]+$'
+				)",
+				"followers_url": r"(
+					'^https://api\.github\.com/users/[a-zA-Z0-9_-]+/followers$'
+				)",
+				"following_url": r"(
+					'^https://api\.github\.com/users/[a-zA-Z0-9_-]+/following\{/other_user\}$'
+				)",
+				"gists_url": r"(
+					'^https://api\.github\.com/users/[a-zA-Z0-9_-]+/gists\{/gist_id\}$'
+				)",
+				"starred_url": r"(
+					'^https://api\.github\.com/users/[a-zA-Z0-9_-]+/starred\{/owner\}\{/repo\}$'
+				)",
+				"subscriptions_url": r"(
+					'^https://api\.github\.com/users/[a-zA-Z0-9_-]+/subscriptions$'
+				)",
+				"organizations_url": r"(
+					'^https://api\.github\.com/users/[a-zA-Z0-9_-]+/orgs$'
+				)",
+				"repos_url": r"(
+					'^https://api\.github\.com/users/[a-zA-Z0-9_-]+/repos$'
+				)",
+				"events_url": r"(
+					'^https://api\.github\.com/users/[a-zA-Z0-9_-]+/events\{/privacy\}$'
+				)",
+				"received_events_url": r"(
+					'^https://api\.github\.com/users/[a-zA-Z0-9_-]+/received_events$'
+				)",
+				"type": "`User`",
+				"site_admin": "bool"
+			},
+			"null"
+		],
+		"parents": {
+			"sha": "/^[0-9a-f]{40}$/",
+			"url": r"(
+				'^https://api\.github\.com/repos/gcc-mirror/gcc/commits/[0-9a-f]{40}$'
+			)",
+			"html_url": r"(
+				'^https://github\.com/gcc-mirror/gcc/commit/[0-9a-f]{40}$'
+			)"
+		}
+	}
+}
+
+
