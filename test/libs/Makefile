@@ -20,9 +20,11 @@ TARGETS = default clean allclean all litex
 .PHONY: ${TARGETS}
 
 default all:
+	cd github && ${MAKE} -f github.mk $@
 	cd test-type && ${MAKE} -f test-type.mk $@
 
 clean allclean:
+	cd github && ${MAKE} -f github.mk $@
 	cd test-type && ${MAKE} -f test-type.mk $@
 	cd test-litex && ${MAKE} -f test-litex.mk $@
 	cd test-expr-dup && ${MAKE} -f test-expr-dup.mk $@

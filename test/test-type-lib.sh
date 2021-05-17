@@ -370,7 +370,9 @@ for t in \
     obj-type-basic3 \
     json-type \
     text-type-lib \
-    sobj-type-lib
+    sobj-type-lib \
+    github-text-lib \
+    github-sobj-lib
 do
     test -z "$q" &&
     printf >&2 "%-$((w + 6))s " "test: type-lib:$t"
