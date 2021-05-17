@@ -1,5 +1,24 @@
 --------------------------------------------------------------------------------
 
+Released Json-Type v0.12.5
+
+Mon May 17 11:18:10 EEST 2021
+
+Work done in the back-end libraries:
+
+* found and fixed bugs #45, #46 and #47 (see the BUGS file);
+* refactored some existing test cases;
+* added a few new test cases. 
+
+Current version numbers:
+
+- json:           0.9.2;
+- json.so:        0.12.5;
+- filter library: 0.1.0;
+- json-litex.so:  0.1.5.
+
+--------------------------------------------------------------------------------
+
 Released Json-Type v0.12.4
 
 Mon Dec 28 13:05:33 EET 2020
