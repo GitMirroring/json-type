@@ -1,4 +1,4 @@
-// Copyright (C) 2016, 2017, 2018, 2019, 2020  Stefan Vargyas
+// Copyright (C) 2016, 2017, 2018, 2019, 2020, 2021  Stefan Vargyas
 // 
 // This file is part of Json-Type.
 // 
@@ -123,7 +123,7 @@ static const char program[] = STRINGIFY(PROGRAM);
 static const char verdate[] = STRINGIFY(VERSION) " -- 2020-12-27 11:17"; // $ date +'%F %R'
 
 static const char license[] =
-"Copyright (C) 2016, 2017, 2018, 2019, 2020  Stefan Vargyas.\n"
+"Copyright (C) 2016, 2017, 2018, 2019, 2020, 2021  Stefan Vargyas.\n"
 "License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>.\n"
 "This is free software: you are free to change and redistribute it.\n"
 "There is NO WARRANTY, to the extent permitted by law.\n";
