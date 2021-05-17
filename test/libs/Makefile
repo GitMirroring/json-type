@@ -25,8 +25,10 @@ default all:
 clean allclean:
 	cd test-type && ${MAKE} -f test-type.mk $@
 	cd test-litex && ${MAKE} -f test-litex.mk $@
+	cd test-expr-dup && ${MAKE} -f test-expr-dup.mk $@
 
 litex:
 	cd test-litex && ${MAKE} -f test-litex.mk
+	cd test-expr-dup && ${MAKE} -f test-expr-dup.mk
 
 

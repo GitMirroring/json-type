@@ -44,6 +44,7 @@
 #include "pool-alloc.h"
 #include "pretty-print.h"
 #include "file-buf.h"
+#include "bit-set.h"
 #include "dyn-lib.h"
 #include "va-args.h"
 #include "su-size.h"
@@ -7496,25 +7497,33 @@ struct json_litex_ptr_space_t
     struct json_litex_ptr_treap_t map;
     struct json_litex_ptr_lhash_t hash;
     enum json_litex_gen_def_opts_t opts;
+    struct bit_set_t bits;
     bits_t has_prefix: 1;
     bits_t has_equal: 1;
     size_t index;
 };
 
+static void* json_litex_ptr_space_allocate(
+    struct json_litex_ptr_space_t* space,
+    size_t size, size_t align)
+{
+    void* n;
+
+    if (!(n = pool_alloc_allocate(
+            &space->pool, size, align)))
+        fatal_error("ptr-space pool alloc failed");
+
+    memset(n, 0, size);
+    return n;
+}
+
 static struct json_litex_ptr_treap_node_t*
     json_litex_ptr_space_new_treap_node(
         struct json_litex_ptr_space_t* space)
 {
-    struct json_litex_ptr_treap_node_t* n;
-
-    if (!(n = pool_alloc_allocate(&space->pool,
-            sizeof(struct json_litex_ptr_treap_node_t),
-            MEM_ALIGNOF(struct json_litex_ptr_treap_node_t))))
-        fatal_error("ptr-space pool alloc failed");
-
-    memset(n, 0, sizeof(*n));
-
-    return n;
+    return json_litex_ptr_space_allocate(
+        space, sizeof(struct json_litex_ptr_treap_node_t),
+        MEM_ALIGNOF(struct json_litex_ptr_treap_node_t));
 }
 
 static void json_litex_ptr_space_init(
@@ -7545,6 +7554,18 @@ static void json_litex_ptr_space_init(
         &space->hash, e);
 
     space->opts = opts;
+}
+
+#define JSON_LITEX_PTR_SPACE_ALLOCATE_BITSET(s) \
+    json_litex_ptr_space_allocate(space, s,     \
+        MEM_ALIGNOF(uchar_t))
+
+static void json_litex_ptr_space_init_bits(
+    struct json_litex_ptr_space_t* space)
+{
+    BIT_SET_INIT(&space->bits,
+        JSON_LITEX_PTR_SPACE_ALLOCATE_BITSET,
+        space->index);
 }
 
 static void json_litex_ptr_space_done(
@@ -7775,12 +7796,17 @@ static bool json_litex_def_validate(
 
 #define JSON_LITEX_PTR_SPACE_LOOKUP_EXPR_DEF(p)         \
     ({                                                  \
-        struct json_litex_ptr_lhash_node_t* __r = NULL; \
+        const struct json_litex_ptr_treap_node_t* __t;  \
+        struct json_litex_ptr_lhash_node_t* __l = NULL; \
         bool __b = json_litex_ptr_lhash_lookup(         \
-            &space->hash, ({ ASSERT(p); p; }), &__r);   \
+            &space->hash, ({ ASSERT(p); p; }), &__l);   \
         ASSERT(__b);                                    \
-        ASSERT(__r);                                    \
-        __r->key != (p) ? __r->val : NULL;              \
+        ASSERT(__l);                                    \
+        __t = __l->val;                                 \
+        ASSERT(__t);                                    \
+         !BIT_SET_TEST(&space->bits, __t->val)          \
+        ? BIT_SET_SET(&space->bits, __t->val), NULL     \
+        : __t;                                          \
     })
 
 #define JSON_LITEX_PTR_SPACE_GEN_PTR_INSERT_(p)         \
@@ -8753,6 +8779,8 @@ static void json_litex_def_gen_def(
     }
 
     json_litex_node_gen_ptr(def->node, space);
+
+    json_litex_ptr_space_init_bits(space);
     json_litex_node_gen_def(def->node, space, file);
 
     fputs(

@@ -909,4 +909,15 @@ json: error: <stdin>:1:100:                                 ^
 command failed: json -Tc -V <<< '{"type":"list","args":[{"type":"array","args":[{"type":"dict","args":[]}]},{"type":"array","args":[{"type":"dict","args":[{"name":"bar","type":"type"}]}]}]}' && echo OK
 $
 
+--[ 47 ]------------------------------------------------------------------------
+
+$ norm() { sed -r '\|^//\|^\s*$|d' ${1:+"$1"}; }
+# [FIXED]
+# this output shows a bug within 'lib/json-litex.c': the structures
+# 'json_litex_expr_node_t' '__0' and 'json_litex_expr_def_t' '__1' were
+# generated twice in the output of 'json-litex.so' invoked with `-D' on
+# a 'sobj' path library file
+$ diff -u1000 -Lold <(norm libs/test-expr-dup/test-expr-dup.def) -Lnew <(json -F -- json-litex.so -p libs/test-expr-dup/test-expr-dup.so -D|norm)
+$
+
 
