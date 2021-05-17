@@ -8,7 +8,7 @@
 Table of Contents
 -----------------
 
-0. Copyright
+0. Copyright & Licensing
 1. The Json-Type Library and Program
 2. Configuring Json-Type
 3. Building and Testing Json-Type
@@ -20,11 +20,12 @@ Table of Contents
    e. Check a compiled type library is matching a
       Json-Type library
    f. Make use of C++11-like raw string literals
-5. References
+5. Files Not Including Copyright and License Notices
+6. References
 
 
-0. Copyright
-============
+0. Copyright & Licensing
+========================
 
 This program is GPL-licensed free software. Its author is Stefan Vargyas. You
 can redistribute it and/or modify it under the terms of the GNU General Public
@@ -35,10 +36,9 @@ You should have received a copy of the GNU General Public License along with
 this program (look up for the file COPYING in the top directory of the source
 tree). If not, see http://gnu.org/licenses/gpl.html.
 
-Note that the following files -- which are not containing copyright and license
-notices -- are subject to the same copyright and license provisions as the rest
-of Json-Type is: 'doc/github.json', 'doc/github-litex.json', 'lib/test-type.json',
-'lib/test-litex.json' and 'test/json-type.json'.
+Note that the files listed in section 5 below -- files that are not containing
+copyright and license notices -- are subject to the same copyright and license
+provisions as the rest of Json-Type is.
 
 
 1. The Json-Type Library and Program
@@ -527,7 +527,28 @@ In this respect Json-Type functions differently than C++11, since the latter is
 allowing its raw strings to contain NUL characters.
 
 
-5. References
+5. Files Not Including Copyright and License Notices
+====================================================
+
+Below is the list of Json-Type's text files that do not contain copyright and
+license notices. These files are missing such notices due to technical reasons:
+JSON text files (as per the official specifications [1] and [2]) have no means
+of incorporating comments.
+
+As stated in the first section of this file, each of these files are subject
+to the same copyright and license notices as the rest of Json-Type is:
+
+  * doc/github.json
+  * doc/github-litex.json
+  * test/json-type.json
+  * test/libs/github/github.json
+  * test/libs/github-litex/github-litex.json
+  * test/libs/test-expr-dup/test-expr-dup.json
+  * test/libs/test-litex/test-litex.json
+  * test/libs/test-type/test-type.json
+
+
+6. References
 =============
 
 [1] The JavaScript Object Notation (JSON) Data Interchange Format
