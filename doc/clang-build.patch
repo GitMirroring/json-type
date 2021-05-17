@@ -90,7 +90,7 @@
      PRINTF(1)
 --- lib/json-litex.c
 +++ lib/json-litex.c
-@@ -2758,9 +2758,12 @@
+@@ -2759,9 +2759,12 @@
          t = bin->right;
          bin->right = bin->left;
          bin->left = t;
@@ -103,7 +103,7 @@
      }
  
      a = json_litex_expr_ast_gen_code_visit(
-@@ -2773,7 +2776,10 @@
+@@ -2774,7 +2777,10 @@
      json_litex_expr_backpatch_ast_attr(
              expr, &a);
  
@@ -114,7 +114,7 @@
  
      return JSON_LITEX_EXPR_AST_ATTR(
          true, 0, 0);
-@@ -3293,8 +3299,11 @@
+@@ -3294,8 +3300,11 @@
      r = JSON_LITEX_EXPR_AST_STACK_POP();
      l = JSON_LITEX_EXPR_AST_STACK_TOP_REF();
  
@@ -126,7 +126,7 @@
  
      return true;
  }
-@@ -7172,7 +7181,10 @@
+@@ -7173,7 +7182,10 @@
           json_litex_print_repr_opts_quotes + 0 ==
              pretty_print_repr_print_quotes);
  
@@ -137,7 +137,7 @@
  }
  
  union json_litex_node_pack_t
-@@ -10624,8 +10636,11 @@
+@@ -10664,8 +10676,11 @@
          SHR_ERR(wrong_lib_version) ==
          DYN_ERR(wrong_lib_version) + 1);
  
@@ -162,7 +162,7 @@
            -Wl,--gc-sections -Wl,--entry=json_litex_filter_main \
 --- lib/json-type.c
 +++ lib/json-type.c
-@@ -6794,7 +6794,10 @@
+@@ -6811,7 +6811,10 @@
          json_type_any_array_type + 0 ==
          json_type_ruler_basic_array_type);
  
@@ -173,7 +173,7 @@
  
      JSON_TYPE_LIB_STACK_PUSH_NODE(n);
  }
-@@ -9130,8 +9133,11 @@
+@@ -9147,8 +9150,11 @@
          SHR_ERR(wrong_lib_version) ==
          DYN_ERR(wrong_lib_version) + 1);
  
@@ -219,28 +219,28 @@
  
 +include common.mk
  
---- lib/test-litex.mk
-+++ lib/test-litex.mk
-@@ -42,6 +42,8 @@
- GCC := gcc
+--- test/libs/common-litex.mk
++++ test/libs/common-litex.mk
+@@ -45,6 +45,8 @@
  GCC_STD := gnu99
- CFLAGS := -Wall -Wextra \
+ CFLAGS := -Wall -Wextra -std=${GCC_STD} -I. \
+           -I${JSON_TYPE_HOME} -I${JSON_TYPE_HOME}/lib \
 +          -Wno-unused-local-typedef \
 +          -Wno-tautological-constant-out-of-range-compare \
-           -std=${GCC_STD} -I. -I.. \
            -fPIC -fvisibility=hidden -g -shared \
            -fdata-sections -ffunction-sections -Wl,--gc-sections \
---- lib/test-type.mk
-+++ lib/test-type.mk
-@@ -24,6 +24,8 @@
- GCC := gcc
+           -Wl,--entry=${subst -,_,${MODULE}}_main \
+--- test/libs/common-type.mk
++++ test/libs/common-type.mk
+@@ -27,6 +27,8 @@
  GCC_STD := gnu99
- CFLAGS := -Wall -Wextra \
+ CFLAGS := -Wall -Wextra -std=${GCC_STD} -I. \
+           -I${JSON_TYPE_HOME} -I${JSON_TYPE_HOME}/lib \
 +          -Wno-unused-local-typedef \
 +          -Wno-tautological-constant-out-of-range-compare \
-           -std=${GCC_STD} -I. -I.. \
            -fPIC -fvisibility=hidden -g -shared \
            -fdata-sections -ffunction-sections -Wl,--gc-sections \
+           -Wl,--entry=${subst -,_,${MODULE}}_main \
 --- src/Makefile
 +++ src/Makefile
 @@ -22,6 +22,9 @@
