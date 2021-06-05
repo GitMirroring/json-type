@@ -1,5 +1,25 @@
 --------------------------------------------------------------------------------
 
+Released Json-Type v0.12.6
+
+Sat Jun  5 11:14:52 EEST 2021
+
+Improved the documentation and done some work in the front-end program:
+
+* new command line options `--[no-]sort-keys' added to 'json';
+* documented the command line options `-J|--json2' (see the README
+  file, subsection 4.g, Extract (tabular) data from JSON input);
+* updated the web links in the README file.
+
+Current version numbers:
+
+- json:           0.9.3;
+- json.so:        0.12.5;
+- filter library: 0.1.0;
+- json-litex.so:  0.1.5.
+
+--------------------------------------------------------------------------------
+
 Released Json-Type v0.12.5
 
 Mon May 17 11:18:10 EEST 2021
