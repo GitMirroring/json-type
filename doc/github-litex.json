@@ -46,7 +46,7 @@
                 "id": "uint(32)",
                 "node_id": "/^[a-z0-9]{14,}[a-z0-9=]{2}$/I",
                 "avatar_url": r"(
-                    '^https://avatars\d+\.githubusercontent\.com/u/\d+\?v=\d+$'
+                    '^https://avatars\d*\.githubusercontent\.com/u/\d+\?v=\d+$'
                 )",
                 "gravatar_id": "string && len == 0",
                 "url": r"(
@@ -93,7 +93,7 @@
                 "id": "uint(32)",
                 "node_id": "/^[a-z0-9]{14,}[a-z0-9=]{2}$/I",
                 "avatar_url": r"(
-                    '^https://avatars\d+\.githubusercontent\.com/u/\d+\?v=\d+$'
+                    '^https://avatars\d*\.githubusercontent\.com/u/\d+\?v=\d+$'
                 )",
                 "gravatar_id": "string && len == 0",
                 "url": r"(
