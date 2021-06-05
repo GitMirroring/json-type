@@ -17,7 +17,7 @@ Table of Contents
    b. Obtain the type definition of given JSON input
    c. Ask 'json' to do type checking of given JSON input
    d. Make a compiled (shared object) type library
-   e. Check a compiled type library is matching a
+   e. Check a compiled type library is matching an
       Json-Type library
    f. Make use of C++11-like raw string literals
 5. Files Not Including Copyright and License Notices
@@ -444,8 +444,8 @@ The procedure for obtaining 'jsonrpc.so' is very simple, as follows:
 
   $ make -f jsonrpc.mk JSON_TYPE_HOME=...
 
-4.e. Check a compiled type library is matching a Json-Type library
-------------------------------------------------------------------
+4.e. Check a compiled type library is matching an Json-Type library
+-------------------------------------------------------------------
 
 Json-Type imposes that the pair of major and minor version numbers of a 'json.so'
 library running a given compiled type library must match precisely the pair of
