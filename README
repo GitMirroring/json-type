@@ -45,7 +45,7 @@ provisions as the rest of Json-Type is.
 ====================================
 
 The Json-Type library's and program's vocation is that of a fully-compliant
-RFC 7159 [1] and ECMA 404 [2] push parser -- including validation of UTF8
+RFC 8259 [1] and ECMA 404 [2] push parser -- including validation of UTF8
 encodings as per the Unicode Standard 8.0.0 [3] -- and, more importantly,
 that of a very efficient on-the-fly type checker of JSON input.
 
@@ -552,11 +552,11 @@ to the same copyright and license notices as the rest of Json-Type is:
 =============
 
 [1] The JavaScript Object Notation (JSON) Data Interchange Format
-    https://tools.ietf.org/html/rfc7159
+    https://datatracker.ietf.org/doc/html/rfc8259
 
-[2] Standard ECMA-404: The JSON Data Interchange Format
-    http://www.ecma-international.org/publications/standards/Ecma-404.htm
-    http://www.ecma-international.org/publications/files/ECMA-ST/ECMA-404.pdf
+[2] ECMA-404: The JSON Data Interchange Syntax
+    https://www.ecma-international.org/publications-and-standards/standards/ecma-404/
+    https://www.ecma-international.org/wp-content/uploads/ECMA-404_2nd_edition_december_2017.pdf
 
 [3] The Unicode Standard, Version 8.0.0
     http://www.unicode.org/versions/Unicode8.0.0
