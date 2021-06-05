@@ -17,6 +17,7 @@
 
 #include "config.h"
 
+#include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
 #include <ctype.h>
@@ -27,6 +28,14 @@
 #include "obj.h"
 #include "common.h"
 #include "json-printer.h"
+
+#define strucmp(a, b)                   \
+    (                                   \
+        STATIC(TYPEOF_IS_UCHAR_PTR(a)), \
+        STATIC(TYPEOF_IS_UCHAR_PTR(b)), \
+        strcmp((const char*) (a),       \
+               (const char*) (b))       \
+    )
 
 #ifdef DEBUG
 static void print_debug(struct obj_json_printer_t* this)
@@ -366,18 +375,31 @@ static void* pretty_node_string(struct obj_json_printer_t* this,
     return NULL;
 }
 
+static int obj_json_printer_object_key_cmp(
+    const struct json_ast_object_arg_t* x,
+    const struct json_ast_object_arg_t* y)
+{
+    return strucmp(x->key->buf.ptr, y->key->buf.ptr);
+}
+
 static void* pretty_node_object(struct obj_json_printer_t* this,
     const struct json_ast_object_node_t* node)
 {
     const struct json_ast_object_arg_t *p, *e;
     size_t n = node->size;
 
+    if (this->sort_keys)
+        qsort(node->args, node->size, sizeof(*node->args),
+            (int (*)(const void*, const void*))
+            obj_json_printer_object_key_cmp);
+
     pretty_object_start(this);
 
     for (p = node->args, e = p + n; p < e; p ++, n --) {
         if (this->raw_strings)
             this->ast_delim = p->key->delim;
-        pretty_object_key(this, p->key->buf.ptr, p->key->buf.size);
+        pretty_object_key(this,
+            p->key->buf.ptr, p->key->buf.size);
         ast_visit_node(this, p->val);
         if (n > 1)
             pretty_aggr_sep(this);
@@ -839,6 +861,7 @@ static void obj_json_printer_init(
          opts->print_type == options_pretty_print_type);
     this->print_dots = opts->print_dots;
     this->newline_sep = opts->newline_sep;
+    this->sort_keys = opts->sort_keys;
 #ifdef DEBUG
     this->debug = BITS_TRUNC_BITS(opts->debug_printer, debug_bits);
 #endif

@@ -65,38 +65,38 @@ static int lookup_long_opt(const char* p)
                 switch (*p ++) {
                 case 'a':
                     if (prefix(p, "st"))
-                        return 101;
+                        return 103;
                     return -1;
                 case 'b':
                     if (prefix(p, "ase"))
-                        return 98;
+                        return 100;
                     return -1;
                 case 'e':
                     if (prefix(p, "scape"))
-                        return 105;
+                        return 107;
                     return -1;
                 case 'o':
                     if (prefix(p, "bj"))
-                        return 100;
+                        return 102;
                     return -1;
                 case 'p':
                     if (prefix(p, "rinter"))
-                        return 99;
+                        return 101;
                     return -1;
                 case 't':
                     if (prefix("ype", p)) {
                         p += 3;
                         if (*p == 0)
-                            return 102;
+                            return 104;
                         if (*p ++ == '-') {
                             switch (*p ++) {
                             case 'l':
                                 if (prefix(p, "ib"))
-                                    return 103;
+                                    return 105;
                                 return -1;
                             case 'r':
                                 if (prefix(p, "uler"))
-                                    return 104;
+                                    return 106;
                             }
                         }
                     }
@@ -110,7 +110,7 @@ static int lookup_long_opt(const char* p)
             return -1;
         case 'u':
             if (prefix(p, "mp-options"))
-                return 49;
+                return 51;
         }
         return -1;
     case 'e':
@@ -127,9 +127,9 @@ static int lookup_long_opt(const char* p)
             if (prefix("ror", p)) {
                 p += 3;
                 if (*p == 0)
-                    return 53;
+                    return 55;
                 if (prefix(p, "-context-size"))
-                    return 64;
+                    return 66;
             }
             return -1;
         case 's':
@@ -173,15 +173,15 @@ static int lookup_long_opt(const char* p)
             p += 3;
             if (*p == 0)
 #ifndef DEBUG
-                return 99;
+                return 101;
 #else
-                return 108;
+                return 110;
 #endif
             if (prefix(p, "-sizes"))
 #ifndef DEBUG
-                return 98;
+                return 100;
 #else
-                return 107;
+                return 109;
 #endif
         }
         return -1;
@@ -191,7 +191,7 @@ static int lookup_long_opt(const char* p)
             switch (*p ++) {
             case 'b':
                 if (prefix(p, "uf-size"))
-                    return 60;
+                    return 62;
                 return -1;
             case 'f':
                 if (prefix(p, "ile"))
@@ -242,7 +242,7 @@ static int lookup_long_opt(const char* p)
                     switch (*p ++) {
                     case 'e':
                         if (prefix(p, "bug"))
-                            return 106;
+                            return 108;
                         return -1;
                     case 'o':
                         if (prefix(p, "ts"))
@@ -258,7 +258,7 @@ static int lookup_long_opt(const char* p)
                         return -1;
                     case 'r':
                         if (prefix(p, "ror"))
-                            return 54;
+                            return 56;
                         return -1;
                     case 's':
                         if (prefix(p, "cape-utf8"))
@@ -304,8 +304,15 @@ static int lookup_long_opt(const char* p)
                         return 22;
                     return -1;
                 case 's':
-                    if (prefix(p, "urrogate-pairs"))
-                        return 34;
+                    switch (*p ++) {
+                    case 'o':
+                        if (prefix(p, "rt-keys"))
+                            return 50;
+                        return -1;
+                    case 'u':
+                        if (prefix(p, "rrogate-pairs"))
+                            return 34;
+                    }
                     return -1;
                 case 't':
                     switch (*p ++) {
@@ -336,12 +343,12 @@ static int lookup_long_opt(const char* p)
                         return -1;
                     case 'e':
                         if (prefix(p, "rbose"))
-                            return 56;
+                            return 58;
                     }
                     return -1;
                 case 'w':
                     if (prefix(p, "arning"))
-                        return 52;
+                        return 54;
                 }
             }
         }
@@ -394,17 +401,17 @@ static int lookup_long_opt(const char* p)
                                     switch (*p ++) {
                                     case 'i':
                                         if (prefix(p, "nit"))
-                                            return 70;
+                                            return 72;
                                         return -1;
                                     case 'm':
                                         if (prefix(p, "ax"))
-                                            return 69;
+                                            return 71;
                                     }
                                 }
                                 return -1;
                             case 'p':
                                 if (prefix(p, "ool-size"))
-                                    return 73;
+                                    return 75;
                                 return -1;
                             case 's':
                                 if (prefix("tack-", p)) {
@@ -412,11 +419,11 @@ static int lookup_long_opt(const char* p)
                                     switch (*p ++) {
                                     case 'i':
                                         if (prefix(p, "nit"))
-                                            return 72;
+                                            return 74;
                                         return -1;
                                     case 'm':
                                         if (prefix(p, "ax"))
-                                            return 71;
+                                            return 73;
                                     }
                                 }
                             }
@@ -434,17 +441,17 @@ static int lookup_long_opt(const char* p)
                                         switch (*p ++) {
                                         case 'i':
                                             if (prefix(p, "nit"))
-                                                return 58;
+                                                return 60;
                                             return -1;
                                         case 'm':
                                             if (prefix(p, "ax"))
-                                                return 57;
+                                                return 59;
                                         }
                                     }
                                     return -1;
                                 case 'c':
                                     if (prefix(p, "ontext-size"))
-                                        return 63;
+                                        return 65;
                                 }
                             }
                             return -1;
@@ -454,18 +461,18 @@ static int lookup_long_opt(const char* p)
                                 switch (*p ++) {
                                 case 'i':
                                     if (prefix(p, "nit"))
-                                        return 97;
+                                        return 99;
                                     return -1;
                                 case 'm':
                                     if (prefix(p, "ax"))
-                                        return 96;
+                                        return 98;
                                 }
                             }
                         }
                         return -1;
                     case 'i':
                         if (prefix(p, "nput-buf-size"))
-                            return 59;
+                            return 61;
                         return -1;
                     case 'j':
                         if (prefix("son2-stack-", p)) {
@@ -473,11 +480,11 @@ static int lookup_long_opt(const char* p)
                             switch (*p ++) {
                             case 'i':
                                 if (prefix(p, "nit"))
-                                    return 62;
+                                    return 64;
                                 return -1;
                             case 'm':
                                 if (prefix(p, "ax"))
-                                    return 61;
+                                    return 63;
                             }
                         }
                         return -1;
@@ -491,35 +498,6 @@ static int lookup_long_opt(const char* p)
                                     switch (*p ++) {
                                     case 'i':
                                         if (prefix(p, "nit"))
-                                            return 89;
-                                        return -1;
-                                    case 'm':
-                                        if (prefix(p, "ax"))
-                                            return 88;
-                                    }
-                                }
-                                return -1;
-                            case 'o':
-                                if (prefix(p, "wn-pool-size"))
-                                    return 93;
-                                return -1;
-                            case 'p':
-                                switch (*p ++) {
-                                case 'o':
-                                    if (prefix(p, "ol-size"))
-                                        return 92;
-                                    return -1;
-                                case 't':
-                                    if (prefix(p, "r-space-size"))
-                                        return 94;
-                                }
-                                return -1;
-                            case 's':
-                                if (prefix("tack-", p)) {
-                                    p += 5;
-                                    switch (*p ++) {
-                                    case 'i':
-                                        if (prefix(p, "nit"))
                                             return 91;
                                         return -1;
                                     case 'm':
@@ -528,9 +506,38 @@ static int lookup_long_opt(const char* p)
                                     }
                                 }
                                 return -1;
+                            case 'o':
+                                if (prefix(p, "wn-pool-size"))
+                                    return 95;
+                                return -1;
+                            case 'p':
+                                switch (*p ++) {
+                                case 'o':
+                                    if (prefix(p, "ol-size"))
+                                        return 94;
+                                    return -1;
+                                case 't':
+                                    if (prefix(p, "r-space-size"))
+                                        return 96;
+                                }
+                                return -1;
+                            case 's':
+                                if (prefix("tack-", p)) {
+                                    p += 5;
+                                    switch (*p ++) {
+                                    case 'i':
+                                        if (prefix(p, "nit"))
+                                            return 93;
+                                        return -1;
+                                    case 'm':
+                                        if (prefix(p, "ax"))
+                                            return 92;
+                                    }
+                                }
+                                return -1;
                             case 't':
                                 if (prefix(p, "ext-max-size"))
-                                    return 95;
+                                    return 97;
                             }
                         }
                         return -1;
@@ -544,11 +551,11 @@ static int lookup_long_opt(const char* p)
                                     switch (*p ++) {
                                     case 'i':
                                         if (prefix(p, "nit"))
-                                            return 66;
+                                            return 68;
                                         return -1;
                                     case 'm':
                                         if (prefix(p, "ax"))
-                                            return 65;
+                                            return 67;
                                     }
                                 }
                                 return -1;
@@ -558,11 +565,11 @@ static int lookup_long_opt(const char* p)
                                     switch (*p ++) {
                                     case 'i':
                                         if (prefix(p, "nit"))
-                                            return 68;
+                                            return 70;
                                         return -1;
                                     case 'm':
                                         if (prefix(p, "ax"))
-                                            return 67;
+                                            return 69;
                                     }
                                 }
                             }
@@ -582,35 +589,6 @@ static int lookup_long_opt(const char* p)
                                             switch (*p ++) {
                                             case 'i':
                                                 if (prefix(p, "nit"))
-                                                    return 79;
-                                                return -1;
-                                            case 'm':
-                                                if (prefix(p, "ax"))
-                                                    return 78;
-                                            }
-                                        }
-                                        return -1;
-                                    case 'o':
-                                        if (prefix(p, "wn-pool-size"))
-                                            return 83;
-                                        return -1;
-                                    case 'p':
-                                        switch (*p ++) {
-                                        case 'o':
-                                            if (prefix(p, "ol-size"))
-                                                return 82;
-                                            return -1;
-                                        case 't':
-                                            if (prefix(p, "r-space-size"))
-                                                return 84;
-                                        }
-                                        return -1;
-                                    case 's':
-                                        if (prefix("tack-", p)) {
-                                            p += 5;
-                                            switch (*p ++) {
-                                            case 'i':
-                                                if (prefix(p, "nit"))
                                                     return 81;
                                                 return -1;
                                             case 'm':
@@ -619,9 +597,38 @@ static int lookup_long_opt(const char* p)
                                             }
                                         }
                                         return -1;
+                                    case 'o':
+                                        if (prefix(p, "wn-pool-size"))
+                                            return 85;
+                                        return -1;
+                                    case 'p':
+                                        switch (*p ++) {
+                                        case 'o':
+                                            if (prefix(p, "ol-size"))
+                                                return 84;
+                                            return -1;
+                                        case 't':
+                                            if (prefix(p, "r-space-size"))
+                                                return 86;
+                                        }
+                                        return -1;
+                                    case 's':
+                                        if (prefix("tack-", p)) {
+                                            p += 5;
+                                            switch (*p ++) {
+                                            case 'i':
+                                                if (prefix(p, "nit"))
+                                                    return 83;
+                                                return -1;
+                                            case 'm':
+                                                if (prefix(p, "ax"))
+                                                    return 82;
+                                            }
+                                        }
+                                        return -1;
                                     case 't':
                                         if (prefix(p, "ext-max-size"))
-                                            return 85;
+                                            return 87;
                                     }
                                 }
                                 return -1;
@@ -635,11 +642,11 @@ static int lookup_long_opt(const char* p)
                                             switch (*p ++) {
                                             case 'i':
                                                 if (prefix(p, "nit"))
-                                                    return 75;
+                                                    return 77;
                                                 return -1;
                                             case 'm':
                                                 if (prefix(p, "ax"))
-                                                    return 74;
+                                                    return 76;
                                             }
                                         }
                                         return -1;
@@ -649,11 +656,11 @@ static int lookup_long_opt(const char* p)
                                             switch (*p ++) {
                                             case 'i':
                                                 if (prefix(p, "nit"))
-                                                    return 77;
+                                                    return 79;
                                                 return -1;
                                             case 'm':
                                                 if (prefix(p, "ax"))
-                                                    return 76;
+                                                    return 78;
                                             }
                                         }
                                     }
@@ -665,11 +672,11 @@ static int lookup_long_opt(const char* p)
                                     switch (*p ++) {
                                     case 'i':
                                         if (prefix(p, "nit"))
-                                            return 87;
+                                            return 89;
                                         return -1;
                                     case 'm':
                                         if (prefix(p, "ax"))
-                                            return 86;
+                                            return 88;
                                     }
                                 }
                             }
@@ -677,6 +684,10 @@ static int lookup_long_opt(const char* p)
                     }
                 }
             }
+            return -1;
+        case 'o':
+            if (prefix(p, "rt-keys"))
+                return 49;
             return -1;
         case 'u':
             if (prefix(p, "rrogate-pairs"))
@@ -744,18 +755,18 @@ static int lookup_long_opt(const char* p)
                 switch (*p ++) {
                 case 'b':
                     if (prefix(p, "ose"))
-                        return 55;
+                        return 57;
                     return -1;
                 case 's':
                     if (prefix(p, "ion"))
-                        return 50;
+                        return 52;
                 }
             }
         }
         return -1;
     case 'w':
         if (prefix(p, "arning"))
-            return 51;
+            return 53;
     }
     return -1;
 }

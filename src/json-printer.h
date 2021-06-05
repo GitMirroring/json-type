@@ -37,6 +37,7 @@ struct obj_json_printer_t
     bits_t raw_strings: 1;
     bits_t print_dots: 1;
     bits_t newline_sep: 1;
+    bits_t sort_keys: 1;
 #ifdef DEBUG
     bits_t debug: debug_bits;
 #endif
