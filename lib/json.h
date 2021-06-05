@@ -415,6 +415,8 @@ struct json_esc_sizes_t
     size_t buf_init;
 };
 
+struct json_esc_t;
+
 JSON_API struct json_esc_t* json_esc_create(
     const struct json_esc_sizes_t* sizes);
 JSON_API void json_esc_destroy(struct json_esc_t* esc);
