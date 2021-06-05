@@ -20,6 +20,7 @@ Table of Contents
    e. Check a compiled type library is matching an
       Json-Type library
    f. Make use of C++11-like raw string literals
+   g. Extract (tabular) data from JSON input
 5. Files Not Including Copyright and License Notices
 6. References
 
@@ -525,6 +526,184 @@ raw string literals:
 
 In this respect Json-Type functions differently than C++11, since the latter is
 allowing its raw strings to contain NUL characters.
+
+4.g. Extract (tabular) data from JSON input
+-------------------------------------------
+
+A very important use case of Json-Type is the one subsuming to the usage of its
+main program 'json' with the action options `-J|--json2'.
+
+These action options produce an output that flattens the hierarchical structure
+of the JSON input provided to 'json' to a series of text lines of form:
+
+  (1) `PATH=VALUE',
+  (2) `PATH', or
+  (3) empty line
+
+Each literal of the input JSON text generates one or more lines of the first
+form, or, in case of `null' literals, one line of the second form, where VALUE
+is the complete or, if the literal is a string embedding newlines, a part of
+the representation of the respective JSON literal.
+
+The second form above pertains also to the arrays of the input JSON text. For
+each JSON array of that text, in between the groups of text lines generated for
+the elements of that array, a text line of form (2) is generated; the path on
+that line is the path under which the respective JSON array is located within
+the input JSON text. An JSON array located at the root of an JSON text has its
+path being the empty string; consequently, the corresponding text lines of form
+(2) that get generated will be empty lines.
+
+The third form applies to the case of inputs containing series of adjacent top
+level JSON values. For such kind of inputs, in between the groups of text lines
+generated for the top level input JSON values an empty line is generated.
+
+For example, in the case of the following JSON text:
+
+  $ json-text() { echo '
+      {
+          "foo": {
+              "bar": [
+                  {
+                      "a": null,
+                      "b": 11,
+                      "c": "The quick\tbrown"
+                  },
+                  {
+                      "a": false,
+                      "b": 22,
+                      "c": "\nfox\njumps"
+                  },
+                  {
+                      "a": true,
+                      "b": 33,
+                      "c": "over\nthe\tlazy\ndog\n"
+                  }
+              ]
+          }
+      }'
+  }
+
+the action options `-J|--json2' produce an output as shown:
+
+  $ json-text|json -J
+  /foo/bar/a
+  /foo/bar/b=11
+  /foo/bar/c=The quick	brown
+  /foo/bar
+  /foo/bar/a=0
+  /foo/bar/b=22
+  /foo/bar/c=
+  /foo/bar/c=fox
+  /foo/bar/c=jumps
+  /foo/bar
+  /foo/bar/a=1
+  /foo/bar/b=33
+  /foo/bar/c=over
+  /foo/bar/c=the	lazy
+  /foo/bar/c=dog
+
+For the `null' literals, the flattened representation is a line of text of the
+second form. The `null' literal seen above under the path `/foo/bar/a' generates
+the text line:
+
+  /foo/bar/a
+
+For any other kind of JSON literals, the line or, by case, lines generated on
+output will be of the first form.
+
+The JSON literals `false' and `true' are represented as a single text line, with
+the corresponding value being '0' or '1' respectively. For JSON number literals,
+as for boolean literals, the flattened representation is single text line, with
+the corresponding value being exactly the text of the literal itself.
+
+The flattened representation of input JSON string literals is more elaborated,
+because JSON strings may contain newline characters. If the respective string
+literal does not contain newlines, then its flattened representation has the
+corresponding value being the UTF-8 representation of the literal. Thus, the
+string literal `"The quick\tbrown"' seen above generates the text line:
+
+  /foo/bar/c=The quick	brown
+
+One would notice that the JSON escape-sequence `\t' within the string literal
+has been replaced with an actual tab character.
+
+For JSON string literals that contain newlines, the corresponding flattened
+representation is made of several lines of text: each sequence of non-newline
+characters followed by a newline character of that literal is represented as
+a separate line of text that has its value being the UTF-8 representation of
+that sequence of non-newline characters. The output of `json -J' above shows
+that the string literal `"\nfox\njumps"' above generates the following three
+lines of text:
+
+  /foo/bar/c=
+  /foo/bar/c=fox
+  /foo/bar/c=jumps
+
+The flattened textual representation of JSON text produced by the action options
+`-J|--json2' can meaningfully be processed further, for to extract tabular data
+(and any other kind of data for that matter) from a given JSON text.
+
+One should employ the omnipresent GNU/Linux power tools 'sed', 'grep' and 'awk'
+for the purpose of extracting data very efficiently through pipelines from the
+flattened representation of given JSON input. Json-Type includes a simple 'bash'
+shell script -- 'doc/json-table.sh' -- that, when sourced at the command line
+prompt, provides a shell function -- 'json-table' -- that extracts data from
+JSON texts that have data entries as elements of JSON arrays.
+
+  $ shopt -s extglob
+
+  $ . doc/json-table.sh
+
+The shell function 'json-table' has the following command line options:
+
+  $ funchelp -f doc/json-table.sh -c json-table --long-wrap-join=auto
+  actions:
+    -T|--table         produce table output (default)
+                         
+  options:
+    -e|--element=STR   the name of the JSON element to be extracted from input
+                         (this option is cumulative); multiline elements are
+                         specified by STR having a '+' at its end
+    -m|--multi-values  expect the input to contain empty lines separating
+                         adjacent JSON top level values
+    -n|--newline=STR   string used for replacing newline chars in multiline JSON
+                         elements (default: '|')
+    -p|--path=STR      absolute path to the target table in the flattened JSON
+                         input given
+    -t|--tab=STR       string used for replacing tab chars in JSON elements
+                         (default: ' ')
+
+The shell script reads from standard input a flattened representation of an JSON
+text and produces on standard output in tabular form the UTF-8 text of the data
+entries under the JSON array specified by the argument of options `-p|--path'.
+The data entry elements of interest are specified as a series of command line
+options `-e|--element', each such option given along with an argument that names
+the JSON element to be extracted from the input given.
+
+The example JSON text above has such data entries (JSON objects) as elements of
+the JSON array located under the path `/foo/bar'. This pipeline command extracts
+that data in tabular form:
+
+  $ json-text|json -J|json-table -p /foo/bar -e a -e b -e c+
+  	11	The quick brown
+  0	22	|fox|jumps
+  1	33	over|the lazy|dog
+
+In the JSON text produced by 'json-text' there are JSON string literals (under
+the path '/foo/bar/c') that embed newline characters. That is the reason for the
+command line above having the options `-e c+'. Replacing these two options with
+`-e c' would cause 'json-table' to produce an error:
+
+  $ json-text|json -J|json-table -p /foo/bar -e a -e b -e c
+  	11	The quick brown
+  json-table: error:8: duplicate element "c"
+
+The shell script 'doc/json-table.sh' uses only common GNU/Linux power tools. If
+one is interested to see the GNU 'awk' script that gets generated and ran by the
+shell function 'json-table', then should issue an 'json-table' command line that
+includes the option `-d':
+
+  $ json-table -p /foo/bar -e a -e b -e c -d|less
 
 
 5. Files Not Including Copyright and License Notices
