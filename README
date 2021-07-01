@@ -541,11 +541,10 @@ of the JSON input provided to 'json' to a series of text lines of form:
   (3) empty line
 
 Each literal of the input JSON text generates one or more lines of the first
-form, or, in case of `null' literals, one line of the second form, where VALUE
-is the complete or, if the literal is a string embedding newlines, a part of
-the representation of the respective JSON literal.
+form, where VALUE is the complete or, if the literal is a string containing
+newlines, a part of the representation of the respective JSON literal.
 
-The second form above pertains also to the arrays of the input JSON text. For
+The second form above pertains only to the arrays of the input JSON text. For
 each JSON array of that text, in between the groups of text lines generated for
 the elements of that array, a text line of form (2) is generated; the path on
 that line is the path under which the respective JSON array is located within
@@ -559,8 +558,8 @@ generated for the top level input JSON values an empty line is generated.
 
 For example, in the case of the following JSON text:
 
-  $ json-text() { echo '
-      {
+  $ json-text() { echo \
+      '{
           "foo": {
               "bar": [
                   {
@@ -586,7 +585,7 @@ For example, in the case of the following JSON text:
 the action options `-J|--json2' produce an output as shown:
 
   $ json-text|json -J
-  /foo/bar/a
+  /foo/bar/a=
   /foo/bar/b=11
   /foo/bar/c=The quick	brown
   /foo/bar
@@ -602,14 +601,11 @@ the action options `-J|--json2' produce an output as shown:
   /foo/bar/c=the	lazy
   /foo/bar/c=dog
 
-For the `null' literals, the flattened representation is a line of text of the
-second form. The `null' literal seen above under the path `/foo/bar/a' generates
-the text line:
+For the `null' literals, the flattened representation is a line of text, with
+its corresponding value being the empty string. The `null' literal seen above
+under the path `/foo/bar/a' generates the text line:
 
-  /foo/bar/a
-
-For any other kind of JSON literals, the line or, by case, lines generated on
-output will be of the first form.
+  /foo/bar/a=
 
 The JSON literals `false' and `true' are represented as a single text line, with
 the corresponding value being '0' or '1' respectively. For JSON number literals,
