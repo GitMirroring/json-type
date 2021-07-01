@@ -118,6 +118,12 @@ static void print_path_nl(struct obj_json2_t* this)
     print_chr('\n');
 }
 
+static void print_null(struct obj_json2_t* this)
+{
+    print_path(this);
+    print_str("=\n");
+}
+
 static void print_bool(struct obj_json2_t* this, bool val)
 {
     print_path(this);
@@ -163,7 +169,7 @@ static void print_string(
 
 static bool json2_null(struct obj_json2_t* this)
 {
-    print_path_nl(this);
+    print_null(this);
     return true;
 }
 
