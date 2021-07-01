@@ -70,7 +70,7 @@ library in 'exec' mode when issued with action options `-F|--filterlib-exec'.
 
 To exemplify these modes of operations, let run a couple of command lines using
 the 'lib/test-filter.so' library which is part of the test suite of Json-Type.
-Note that this library is build a result of running 'make' successfully in the
+Note that this library is build as result of running 'make' successfully in the
 top directory of the source tree or when issuing the following two commands:
 
   $ cd lib
