@@ -26,7 +26,7 @@
             "comment_count": "uint(8)",
             "verification": {
                 "verified": "bool",
-                "reason": "`unsigned`||`valid`||`unknown_key`",
+                "reason": "`unsigned`||`valid`||`unknown_key`||`unverified_email`",
                 "signature": "null || len > 0",
                 "payload": "null || len > 0"
             }
