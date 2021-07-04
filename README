@@ -88,9 +88,9 @@ for all the details.)
 
 Json-Type is written in modern C and was developed under a GNU/Linux environment
 using the GCC C compiler v4.3.4 and an experimental v4.8.0 build from sources
-(a version which wasn't yet supporting `-std=c11'). The newest GCC version with
-which Json-Type was tested is 8.2.1 (passing to GCC the option `-std=gnu11', it
-builds Json-Type cleanly).
+(a version which wasn't yet supporting `-std=c11'). The newest GCC versions with
+which Json-Type was tested are 9.3.1 and 10.2.1 (passing to GCC the command line
+option `-std=gnu11', it builds Json-Type cleanly).
 
 The development of Json-Type's test suite was based completely on GNU/Linux power
 tools: bash, coreutils, awk, sed and ssed (aka super-sed), grep, diff and patch
