@@ -387,7 +387,7 @@ static void shuffle(size_t keys[], size_t n)
         //            <=> 0 <= floor((j + 1) * u) <= j
         // stev: above we used the following:
         //   for all x in R and n in Z:
-        //   x < n + 1 <=> floor(x) < n + 1
+        //   x < n <=> floor(x) < n
 
         // stev: make 'k' be a random integer,
         // between 0 and 'j'
