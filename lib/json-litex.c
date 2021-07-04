@@ -2717,6 +2717,21 @@ static struct json_litex_expr_ast_attr_t
         json_litex_expr_ast_bin_op_ge ==   \
         0 + json_litex_expr_cmp_op_ge)
 
+#define JSON_LITEX_EXPR_CMP_OP_TO_AST_BIN_OP(v)  \
+    (                                            \
+        STATIC_AST_CMP_OP_EQ_EXPR_CMP_OP(),      \
+        STATIC(TYPEOF_IS(v,                      \
+            enum json_litex_expr_cmp_op_t)),     \
+        (enum json_litex_expr_ast_bin_op_t) (v)  \
+    )
+#define JSON_LITEX_EXPR_AST_BIN_OP_TO_CMP_OP(v)  \
+    (                                            \
+        STATIC_AST_CMP_OP_EQ_EXPR_CMP_OP(),      \
+        STATIC(TYPEOF_IS(v,                      \
+            enum json_litex_expr_ast_bin_op_t)), \
+        (enum json_litex_expr_cmp_op_t) (v)      \
+    )
+
 #define BIN_OP(n) \
     json_litex_expr_ast_bin_op_ ## n
 
@@ -2727,6 +2742,7 @@ static struct json_litex_expr_ast_attr_t
 {
     struct json_litex_expr_ast_node_t* t;
     struct json_litex_expr_ast_attr_t a;
+    enum json_litex_expr_cmp_op_t o;
 
     STATIC(
         BIN_OP(eq) == 0 &&
@@ -2737,8 +2753,6 @@ static struct json_litex_expr_ast_attr_t
         BIN_OP(gt) + 1 == BIN_OP(ge));
 
     STATIC(TYPEOF_IS_UNSIGNED_INT(bin->op));
-
-    STATIC_AST_CMP_OP_EQ_EXPR_CMP_OP();
 
     ASSERT(bin->op <= BIN_OP(ge));
 
@@ -2756,12 +2770,13 @@ static struct json_litex_expr_ast_attr_t
             bin->right, count_str) &&
         !JSON_LITEX_EXPR_AST_NODE_IS(
             bin->right, count_rex)) {
+        o = JSON_LITEX_EXPR_CMP_OP_REVERSE(bin->op);
+
         t = bin->right;
         bin->right = bin->left;
         bin->left = t;
         bin->op =
-            JSON_LITEX_EXPR_CMP_OP_REVERSE(
-                bin->op);
+            JSON_LITEX_EXPR_CMP_OP_TO_AST_BIN_OP(o);
     }
 
     a = json_litex_expr_ast_gen_code_visit(
@@ -2774,7 +2789,9 @@ static struct json_litex_expr_ast_attr_t
     json_litex_expr_backpatch_ast_attr(
             expr, &a);
 
-    JSON_LITEX_EXPR_GEN_NODE(cmp_op, bin->op);
+    o = JSON_LITEX_EXPR_AST_BIN_OP_TO_CMP_OP(
+            bin->op);
+    JSON_LITEX_EXPR_GEN_NODE(cmp_op, o);
 
     return JSON_LITEX_EXPR_AST_ATTR(
         true, 0, 0);
@@ -3289,13 +3306,12 @@ static bool json_litex_expr_ast_impl_cmp_op(
 {
     struct json_litex_expr_ast_node_t **l, *r;
 
-    STATIC_AST_CMP_OP_EQ_EXPR_CMP_OP();
-
     r = JSON_LITEX_EXPR_AST_STACK_POP();
     l = JSON_LITEX_EXPR_AST_STACK_TOP_REF();
 
     *l = JSON_LITEX_EXPR_AST_IMPL_NEW_NODE_POS(
-            bin_op, right = r, left = *l, op = val);
+            bin_op, right = r, left = *l, op =
+            JSON_LITEX_EXPR_CMP_OP_TO_AST_BIN_OP(val));
 
     return true;
 }
@@ -7161,19 +7177,25 @@ enum json_litex_print_repr_opts_t
     (VA_ARGS_REPEAT(|, JSON_LITEX_PRINT_REPR_OPTS_, \
         __VA_ARGS__))
 
+#define JSON_LITEX_PRINT_REPR_OPTS_TO_REPR_FLAGS(v)  \
+    (                                                \
+        STATIC(                                      \
+            json_litex_print_repr_opts_non_print + 0 \
+            == pretty_print_repr_quote_non_print &&  \
+            json_litex_print_repr_opts_quotes + 0    \
+            == pretty_print_repr_print_quotes),      \
+        STATIC(TYPEOF_IS(v,                          \
+            enum json_litex_print_repr_opts_t)),     \
+        (enum pretty_print_repr_flags_t) (v)         \
+    )
+
 static void json_litex_print_repr(
     const uchar_t* str,
     enum json_litex_print_repr_opts_t opts,
     FILE* file)
 {
-    STATIC(
-         json_litex_print_repr_opts_non_print + 0 ==
-            pretty_print_repr_quote_non_print &&
-
-         json_litex_print_repr_opts_quotes + 0 ==
-            pretty_print_repr_print_quotes);
-
-    pretty_print_repr(file, str, strulen(str), opts);
+    pretty_print_repr(file, str, strulen(str),
+        JSON_LITEX_PRINT_REPR_OPTS_TO_REPR_FLAGS(opts));
 }
 
 union json_litex_node_pack_t
@@ -10664,8 +10686,8 @@ static enum json_litex_lib_shared_lib_error_type_t
         SHR_ERR(wrong_lib_version) ==
         DYN_ERR(wrong_lib_version) + 1);
 
-    enum json_litex_lib_shared_lib_error_type_t r =
-        error->type;
+    STATIC(TYPEOF_IS_UNSIGNED_INT(error->type));
+    size_t r = error->type;
 
     if (error->type == DYN_ERR(symbol_not_found)) {
         ASSERT(error->sym < 2);
@@ -10675,7 +10697,8 @@ static enum json_litex_lib_shared_lib_error_type_t
     if (error->type == DYN_ERR(wrong_lib_version))
         r ++;
 
-    return r;
+    return
+        (enum json_litex_lib_shared_lib_error_type_t) r;
 
 #undef DYN_ERR
 #undef SHR_ERR
@@ -12224,17 +12247,21 @@ static void json_litex_dump_opts(
 
 static void json_litex_usage_sizes(void)
 {
-    enum {
-        BUF   = su_size_param_su,
-        STACK = su_size_param_su,
-        POOL  = su_size_param_su,
-        PLAIN = su_size_param_plain,
-    };
     static const struct su_size_param_t params[] = {
+#define BUF   su_size_param_su
+#define STACK su_size_param_su
+#define POOL  su_size_param_su
+#define PLAIN su_size_param_plain
+
 #undef  CASE
 #define CASE(type, id, name, pad, desc, min, max, def) \
         { type, name, desc, min, max, def },
 #include "json-litex-sizes.def"
+
+#undef PLAIN
+#undef POOL
+#undef STACK
+#undef BUF
     };
 
     su_size_print_sizes(params, ARRAY_SIZE(params), stdout);

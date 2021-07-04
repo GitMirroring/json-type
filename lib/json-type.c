@@ -6782,6 +6782,34 @@ static struct json_type_defs_t* json_type_lib_new_defs(
     return d;
 }
 
+#define JSON_TYPE_RULER_BASIC_TYPE_TO_ANY_NODE_TYPE(v) \
+    (                                                  \
+        STATIC(                                        \
+            json_type_any_type_type + 0 ==             \
+            json_type_ruler_basic_type_type &&         \
+                                                       \
+            json_type_any_null_type + 0 ==             \
+            json_type_ruler_basic_null_type &&         \
+                                                       \
+            json_type_any_boolean_type + 0 ==          \
+            json_type_ruler_basic_boolean_type &&      \
+                                                       \
+            json_type_any_number_type + 0 ==           \
+            json_type_ruler_basic_number_type &&       \
+                                                       \
+            json_type_any_string_type + 0 ==           \
+            json_type_ruler_basic_string_type &&       \
+                                                       \
+            json_type_any_object_type + 0 ==           \
+            json_type_ruler_basic_object_type &&       \
+                                                       \
+            json_type_any_array_type + 0 ==            \
+            json_type_ruler_basic_array_type),         \
+        STATIC(TYPEOF_IS(v,                            \
+            enum json_type_ruler_basic_type_t)),       \
+        (enum json_type_any_node_type_t) (v)           \
+    )
+
 static void json_type_lib_rules_basic_type(
     struct json_type_lib_t* lib,
     const struct json_text_pos_t* pos,
@@ -6789,29 +6817,8 @@ static void json_type_lib_rules_basic_type(
 {
     const struct json_type_node_t* n;
 
-    STATIC(
-        json_type_any_type_type + 0 ==
-        json_type_ruler_basic_type_type &&
-
-        json_type_any_null_type + 0 ==
-        json_type_ruler_basic_null_type &&
-
-        json_type_any_boolean_type + 0 ==
-        json_type_ruler_basic_boolean_type &&
-
-        json_type_any_number_type + 0 ==
-        json_type_ruler_basic_number_type &&
-
-        json_type_any_string_type + 0 ==
-        json_type_ruler_basic_string_type &&
-
-        json_type_any_object_type + 0 ==
-        json_type_ruler_basic_object_type &&
-
-        json_type_any_array_type + 0 ==
-        json_type_ruler_basic_array_type);
-
-    n = json_type_lib_new_any_node(lib, pos, val);
+    n = json_type_lib_new_any_node(lib, pos,
+        JSON_TYPE_RULER_BASIC_TYPE_TO_ANY_NODE_TYPE(val));
 
     JSON_TYPE_LIB_STACK_PUSH_NODE(n);
 }
@@ -9147,8 +9154,8 @@ static enum json_type_lib_shared_lib_error_type_t
         SHR_ERR(wrong_lib_version) ==
         DYN_ERR(wrong_lib_version) + 1);
 
-    enum json_type_lib_shared_lib_error_type_t r =
-        error->type;
+    STATIC(TYPEOF_IS_UNSIGNED_INT(error->type));
+    size_t r = error->type;
 
     if (error->type == DYN_ERR(symbol_not_found)) {
         ASSERT(error->sym < 2);
@@ -9158,7 +9165,8 @@ static enum json_type_lib_shared_lib_error_type_t
     if (error->type == DYN_ERR(wrong_lib_version))
         r ++;
 
-    return r;
+    return
+        (enum json_type_lib_shared_lib_error_type_t) r;
 
 #undef DYN_ERR
 #undef SHR_ERR

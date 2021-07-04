@@ -321,17 +321,21 @@ static void options_dump(const struct options_t* opts)
 
 static void options_usage_sizes(void)
 {
-    enum {
-        BUF   = su_size_param_su,
-        STACK = su_size_param_su,
-        POOL  = su_size_param_su,
-        PLAIN = su_size_param_plain,
-    };
     static const struct su_size_param_t params[] = {
+#define BUF   su_size_param_su
+#define STACK su_size_param_su
+#define POOL  su_size_param_su
+#define PLAIN su_size_param_plain
+
 #undef  CASE
 #define CASE(type, id, name, pad, desc, min, max, def) \
         { type, name, desc, min, max, def },
 #include "test-expr-sizes.def"
+
+#undef PLAIN
+#undef POOL
+#undef STACK
+#undef BUF
     };
 
     su_size_print_sizes(params, ARRAY_SIZE(params), stdout);

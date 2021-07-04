@@ -692,17 +692,21 @@ static void usage(void)
 
 static void usage_sizes(void)
 {
-    enum {
-        BUF   = su_size_param_su,
-        STACK = su_size_param_su,
-        POOL  = su_size_param_su,
-        WIDTH = su_size_param_plain,
-    };
     static const struct su_size_param_t params[] = {
+#define BUF   su_size_param_su
+#define STACK su_size_param_su
+#define POOL  su_size_param_su
+#define WIDTH su_size_param_plain
+
 #undef  CASE
 #define CASE(type, id, name, pad, letter, desc, help, min, max, def) \
         { type, name, desc, min, max, def },
 #include "opt-sizes.def"
+
+#undef WIDTH
+#undef POOL
+#undef STACK
+#undef BUF
     };
 
     su_size_print_sizes(params, ARRAY_SIZE(params), stdout);
