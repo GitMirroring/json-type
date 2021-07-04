@@ -51,7 +51,7 @@ enum {
     json_utf8_esc_bit    = 0x80u,
 };
 
-const uchar_t json_utf8_escapes[json_utf8_ascii_size];
+extern const uchar_t json_utf8_escapes[json_utf8_ascii_size];
 
 #endif/*__JSON_UTF8_H*/
 
