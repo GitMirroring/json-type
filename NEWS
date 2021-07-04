@@ -1,5 +1,22 @@
 --------------------------------------------------------------------------------
 
+Released Json-Type v0.12.8
+
+Sun Jul  4 19:34:17 EEST 2021
+
+Work done in the front-end program and in the back-end libraries:
+
+* refactored code that make GCC 10.2.1 produce undesired warnings.
+
+Current version numbers:
+
+- json:           0.9.5;
+- json.so:        0.12.6;
+- filter library: 0.1.0;
+- json-litex.so:  0.1.6.
+
+--------------------------------------------------------------------------------
+
 Released Json-Type v0.12.7
 
 Thu Jul  1 13:44:46 EEST 2021
