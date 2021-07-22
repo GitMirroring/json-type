@@ -24,6 +24,38 @@
 --------------------------------------------------------------------------------
 
 $ date
+Thu Jul 22 10:37:14 EEST 2021
+
+# stev: BUG: each of the commands below should have failed with an error
+# message like: "option '--help' does not allow an argument"
+
+$ json -F -- json-litex.so --help= && echo OK
+...
+OK
+$ json -F -- json-litex.so --help=foo && echo OK
+...
+OK
+$
+
+--------------------------------------------------------------------------------
+
+$ date
+Thu Jul 22 10:37:14 EEST 2021
+
+# stev: BUG: each of the commands below should have failed with an error
+# message like: "option '--help' does not allow an argument"
+
+$ json --help= && echo OK
+...
+OK
+$ json --help=foo && echo OK
+...
+OK
+$
+
+--------------------------------------------------------------------------------
+
+$ date
 Wed May 12 11:35:46 EEST 2021
 
 $ norm() { sed -r '\|^//\|^\s*$|d' ${1:+"$1"}; }
