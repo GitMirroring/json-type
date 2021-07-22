@@ -169,6 +169,11 @@ its own. It will produce a diff between expected and actual output of 'json'.
 Note that any user's explicit invocation of these bash test scripts must be
 initiated from within the 'test' directory.
 
+Also note that the test group 'bugs' contains (as of this release) the set of
+test cases pertaining to the bugs of Json-Litex too. Therefore, if one chooses
+not to build Json-Litex, then a few of the test cases of the 'bugs' test group
+will fail due to the shared library 'json-litex.so' not being built.
+
 The programs used by the testing scripts 'test/test*.sh' and 'test/*/test-*.sh'
 are the following:
 
