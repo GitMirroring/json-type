@@ -947,7 +947,7 @@ static void gen_value_gen(
     size_t level)
 {
     struct gen_value_expr_t* e;
-    size_t s[nkey];
+    size_t s[nkey ? nkey : 1];
     size_t i, n;
 
     e = GEN_EXPR_AS_IF_CONST(&gen->expr, value);
