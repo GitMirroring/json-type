@@ -202,19 +202,19 @@ void options_parse_args(void* opts,
         inv_opt:
             if (optopt == 0)
                 invalid_opt_str(argv_optind());
-            else
-            if (optopt != '?') {
+            else {
                 char* opt = argv_optind();
-                if (opt[0] == '-' && opt[1] == '-') {
+                if (opt[0] != '-' || opt[1] != '-')
+                    invalid_opt_ch(optopt_char());
+                else {
                     char* end = strchr(opt, '=');
                     if (end) *end = '\0';
-                    not_allowed_opt_arg(opt);
+                    if (end || optopt != '?')
+                        not_allowed_opt_arg(opt);
+                    else
+                        bits.usage = true;
                 }
-                else
-                    invalid_opt_ch(optopt_char());
             }
-            else
-                bits.usage = true;
             break;
         default:
             if (!call_func(parse, opt, optarg))

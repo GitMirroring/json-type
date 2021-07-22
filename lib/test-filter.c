@@ -329,19 +329,19 @@ static bool test_options_parse(
         default:
             if (optopt == 0)
                 return invalid_opt_str(argv_optind());
-            else
-            if (optopt != '?') {
+            else {
                 char* opt = argv_optind();
-                if (opt[0] == '-' && opt[1] == '-') {
+                if (opt[0] != '-' || opt[1] != '-')
+                    return invalid_opt_ch(optopt_char());
+                else {
                     char* end = strchr(opt, '=');
                     if (end) *end = '\0';
-                    return not_allowed_opt_arg(opt);
+                    if (end || optopt != '?')
+                        return not_allowed_opt_arg(opt);
+                    else
+                        opts->usage = true;
                 }
-                else
-                    return invalid_opt_ch(optopt_char());
             }
-            else
-                opts->usage = true;
             break;
         }
     }

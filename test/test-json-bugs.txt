@@ -920,4 +920,32 @@ $ norm() { sed -r '\|^//\|^\s*$|d' ${1:+"$1"}; }
 $ diff -u1000 -Lold <(norm libs/test-expr-dup/test-expr-dup.def) -Lnew <(json -F -- json-litex.so -p libs/test-expr-dup/test-expr-dup.so -D|norm)
 $
 
+--[ 48 ]------------------------------------------------------------------------
+
+# each of the commands below should have failed with an error
+# message like: "option '--help' does not allow an argument"
+# [FIXED]
+$ json --help= && echo OK
+json: error: option '--help' does not allow an argument
+command failed: json --help= && echo OK
+# [FIXED]
+$ json --help=foo && echo OK
+json: error: option '--help' does not allow an argument
+command failed: json --help=foo && echo OK
+$
+
+--[ 49 ]------------------------------------------------------------------------
+
+# each of the commands below should have failed with an error
+# message like: "option '--help' does not allow an argument"
+# [FIXED]
+$ json -F -- json-litex.so --help= && echo OK
+json: error: json-litex.so: filter library: option '--help' does not allow an argument
+command failed: json -F -- json-litex.so --help= && echo OK
+# [FIXED]
+$ json -F -- json-litex.so --help=foo && echo OK
+json: error: json-litex.so: filter library: option '--help' does not allow an argument
+command failed: json -F -- json-litex.so --help=foo && echo OK
+$
+
 
