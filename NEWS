@@ -1,5 +1,24 @@
 --------------------------------------------------------------------------------
 
+Released Json-Type v0.12.9
+
+Thu Jul 22 13:13:12 EEST 2021
+
+Work touching the front-end program and the back-end library Json-Litex:
+
+* found and fixed related minor bugs #48 and #49 (see the BUGS file);
+* closed an (unessential) issue repoted by GCC's UBSAN in one of the
+  test programs (affecting no components of Json-Type).
+
+Current version numbers:
+
+- json:           0.9.6;
+- json.so:        0.12.6;
+- filter library: 0.1.0;
+- json-litex.so:  0.1.7.
+
+--------------------------------------------------------------------------------
+
 Released Json-Type v0.12.8
 
 Sun Jul  4 19:34:17 EEST 2021
